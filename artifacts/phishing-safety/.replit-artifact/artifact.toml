@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Phishing Safety Simulator"
+description = "A friendly landing page for an interactive phishing-awareness training experience that helps people recognize suspicious emails through realistic, educational simulations."
+version = "1.0.0"
+id = "artifacts/phishing-safety"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23137
+
+[services.development]
+run = "pnpm --filter @workspace/phishing-safety run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/phishing-safety", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/phishing-safety/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23137"
+BASE_PATH = "/"
