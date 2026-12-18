@@ -1,11 +1,22 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { once } from "node:events";
 import { createServer, type Server } from "node:http";
+import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { eq, inArray } from "drizzle-orm";
 import app from "../app";
-import { db, getScenarioContentHash, simulationScenariosTable } from "@workspace/db";
+import {
+  SIMULATION_CSV_COLUMNS,
+  db,
+  formatSimulationScenariosCsv,
+  getScenarioContentHash,
+  scenarioContentSchema,
+  seedSimulationScenarios,
+  simulationScenariosTable,
+  simulationSeedScenarios,
+} from "@workspace/db";
 
 let server: Server | undefined;
 let origin = "";
@@ -13,6 +24,7 @@ const cleanupHashes = new Set<string>();
 const deactivatedIds: string[] = [];
 
 function listen(): Promise<void> {
+  if (server) return Promise.resolve();
   server = createServer(app);
   server.listen(0, "127.0.0.1");
   return once(server, "listening").then(() => {
@@ -52,13 +64,15 @@ function makeScenario(
         url: `https://link-${suffix}.example.invalid/check`,
         httpsNote: `Notatka HTTPS ${suffix}`,
         isSuspicious: verdict === "suspicious",
-        suspiciousDomainPart: verdict === "suspicious" ? `link-${suffix}.example.invalid` : undefined,
+        suspiciousDomainPart:
+          verdict === "suspicious" ? `link-${suffix}.example.invalid` : undefined,
       },
     ],
     attachments: [
       {
         displayName: `Dokument-${suffix}.pdf`,
-        realName: verdict === "suspicious" ? `dokument-${suffix}.pdf.exe` : `dokument-${suffix}.pdf`,
+        realName:
+          verdict === "suspicious" ? `dokument-${suffix}.pdf.exe` : `dokument-${suffix}.pdf`,
         size: "24 KB",
         explanation: `Opis załącznika ${suffix}`,
         isSuspicious: verdict === "suspicious",
@@ -72,6 +86,191 @@ function makeScenario(
     active,
   };
 }
+
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else {
+          quoted = false;
+        }
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+
+    if (ch === '"' && cell.length === 0) {
+      quoted = true;
+      continue;
+    }
+    if (ch === ",") {
+      row.push(cell);
+      cell = "";
+      continue;
+    }
+    if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && text[i + 1] === "\n") i += 1;
+      row.push(cell);
+      cell = "";
+      if (row.length > 1 || row[0] !== "") {
+        rows.push(row);
+      }
+      row = [];
+      continue;
+    }
+    cell += ch;
+  }
+
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+test("seedSimulationScenarios is idempotent and CSV export matches admin 15-column schema", async () => {
+  const firstSeed = await seedSimulationScenarios();
+  assert.equal(firstSeed.totalCount, simulationSeedScenarios.length);
+
+  const secondSeed = await seedSimulationScenarios();
+  assert.equal(secondSeed.insertedCount, 0);
+  assert.equal(secondSeed.existingCount, simulationSeedScenarios.length);
+
+  // Verify exported CSV file in workspace parses cleanly and matches schema
+  const csvPath = path.resolve(
+    process.cwd(),
+    "../../exports/simulation-scenarios-production.csv",
+  );
+  const diskCsv = await readFile(csvPath, "utf8");
+  const freshCsv = formatSimulationScenariosCsv(simulationSeedScenarios);
+  assert.equal(diskCsv, freshCsv, "Workspace CSV export should match current seed dataset");
+
+  const rows = parseCsv(diskCsv);
+  assert.equal(rows.length, simulationSeedScenarios.length + 1);
+  assert.deepEqual(rows[0], [...SIMULATION_CSV_COLUMNS]);
+
+  for (let i = 1; i < rows.length; i += 1) {
+    const cells = rows[i];
+    assert.equal(cells.length, SIMULATION_CSV_COLUMNS.length, `Row ${i} must have 15 columns`);
+    const record: Record<string, unknown> = {};
+    SIMULATION_CSV_COLUMNS.forEach((col, colIdx) => {
+      const raw = cells[colIdx];
+      if (col === "links" || col === "attachments" || col === "clues" || col === "tips") {
+        record[col] = JSON.parse(raw);
+      } else if (col === "active") {
+        record[col] = raw === "true";
+      } else {
+        record[col] = raw;
+      }
+    });
+    const parsed = scenarioContentSchema.safeParse(record);
+    assert.equal(parsed.success, true, `Row ${i} failed schema validation`);
+  }
+});
+
+test("10-email session enforces 3/4/3 difficulty and 5/5 verdict balance with deterministic dev mode and randomized production mode", async () => {
+  await listen();
+  await seedSimulationScenarios();
+
+  const previousNodeEnv = process.env.NODE_ENV;
+  try {
+    // 1. Development mode: deterministic, identical 10 scenarios in identical order
+    process.env.NODE_ENV = "development";
+    const devRes1 = await fetch(`${origin}/api/simulation/session`);
+    const devRes2 = await fetch(`${origin}/api/simulation/session`);
+    assert.equal(devRes1.status, 200);
+    assert.equal(devRes2.status, 200);
+
+    const devData1 = (await devRes1.json()) as {
+      status: string;
+      scenarios: Array<{ id: string; difficulty: string }>;
+    };
+    const devData2 = (await devRes2.json()) as {
+      status: string;
+      scenarios: Array<{ id: string; difficulty: string }>;
+    };
+
+    assert.equal(devData1.status, "ready");
+    assert.equal(devData1.scenarios.length, 10);
+    assert.deepEqual(
+      devData1.scenarios.map((s) => s.id),
+      devData2.scenarios.map((s) => s.id),
+      "Development mode must return the exact same 10 scenarios in the exact same order",
+    );
+
+    const devEvalRes = await fetch(`${origin}/api/simulation/evaluate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        answers: devData1.scenarios.map((s) => ({ scenarioId: s.id, decision: "safe" })),
+      }),
+    });
+    assert.equal(devEvalRes.status, 200);
+    const devEval = (await devEvalRes.json()) as {
+      items: Array<{ difficulty: string; verdict: string }>;
+    };
+
+    assert.equal(devEval.items.filter((i) => i.difficulty === "beginner").length, 3);
+    assert.equal(devEval.items.filter((i) => i.difficulty === "intermediate").length, 4);
+    assert.equal(devEval.items.filter((i) => i.difficulty === "advanced").length, 3);
+    assert.equal(devEval.items.filter((i) => i.verdict === "safe").length, 5);
+    assert.equal(devEval.items.filter((i) => i.verdict === "suspicious").length, 5);
+
+    // 2. Production mode: randomized draws preserving exact 3/4/3 difficulty and 5/5 verdict balance
+    process.env.NODE_ENV = "production";
+    const prodRuns: string[][] = [];
+    for (let run = 0; run < 5; run += 1) {
+      const prodRes = await fetch(`${origin}/api/simulation/session`);
+      assert.equal(prodRes.status, 200);
+      const prodData = (await prodRes.json()) as {
+        status: string;
+        scenarios: Array<{ id: string; difficulty: string }>;
+      };
+      assert.equal(prodData.status, "ready");
+      assert.equal(prodData.scenarios.length, 10);
+      prodRuns.push(prodData.scenarios.map((s) => s.id));
+
+      const evalRes = await fetch(`${origin}/api/simulation/evaluate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers: prodData.scenarios.map((s) => ({ scenarioId: s.id, decision: "safe" })),
+        }),
+      });
+      assert.equal(evalRes.status, 200);
+      const evalData = (await evalRes.json()) as {
+        items: Array<{ difficulty: string; verdict: string }>;
+      };
+      assert.equal(evalData.items.filter((i) => i.difficulty === "beginner").length, 3);
+      assert.equal(evalData.items.filter((i) => i.difficulty === "intermediate").length, 4);
+      assert.equal(evalData.items.filter((i) => i.difficulty === "advanced").length, 3);
+      assert.equal(evalData.items.filter((i) => i.verdict === "safe").length, 5);
+      assert.equal(evalData.items.filter((i) => i.verdict === "suspicious").length, 5);
+    }
+
+    const uniqueOrders = new Set(prodRuns.map((ids) => ids.join(",")));
+    assert.ok(
+      uniqueOrders.size > 1,
+      "Production mode should randomize session draws across repeated requests",
+    );
+  } finally {
+    if (previousNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = previousNodeEnv;
+    }
+  }
+});
 
 test("public simulation session draws active balanced scenarios without leaking answers and evaluates once per scenario", async () => {
   await listen();
@@ -94,8 +293,8 @@ test("public simulation session draws active balanced scenarios without leaking 
     const badCount2 = await fetch(`${origin}/api/simulation/session?count=abc`);
     assert.equal(badCount2.status, 400);
 
-    // 2. Public session returns randomized active set without admin auth
-    const sessionRes = await fetch(`${origin}/api/simulation/session?count=6`);
+    // 2. Public session returns balanced active set without admin auth
+    const sessionRes = await fetch(`${origin}/api/simulation/session?count=10`);
     assert.equal(sessionRes.status, 200);
     assert.match(sessionRes.headers.get("cache-control") ?? "", /no-store/);
     const sessionData = (await sessionRes.json()) as {
@@ -106,7 +305,7 @@ test("public simulation session draws active balanced scenarios without leaking 
     };
 
     assert.equal(sessionData.status, "ready");
-    assert.equal(sessionData.scenarios.length, 6);
+    assert.equal(sessionData.scenarios.length, 10);
     assert.ok(sessionData.availableSafe >= 1);
     assert.ok(sessionData.availableSuspicious >= 1);
 
@@ -154,13 +353,13 @@ test("public simulation session draws active balanced scenarios without leaking 
       }>;
     };
 
-    assert.equal(evalData.total, 6);
+    assert.equal(evalData.total, 10);
     const safeReturned = evalData.items.filter((i) => i.verdict === "safe").length;
     const suspiciousReturned = evalData.items.filter((i) => i.verdict === "suspicious").length;
-    assert.ok(safeReturned >= 1, "Session must include at least one safe scenario");
-    assert.ok(suspiciousReturned >= 1, "Session must include at least one suspicious scenario");
+    assert.equal(safeReturned, 5, "10-question session must include 5 safe scenarios");
+    assert.equal(suspiciousReturned, 5, "10-question session must include 5 suspicious scenarios");
     assert.equal(evalData.correctCount, safeReturned);
-    assert.equal(evalData.scorePercent, Math.round((safeReturned / 6) * 100));
+    assert.equal(evalData.scorePercent, Math.round((safeReturned / 10) * 100));
     for (const item of evalData.items) {
       assert.equal(item.isCorrect, item.verdict === item.playerDecision);
       assert.ok(Array.isArray(item.clues));
@@ -235,10 +434,10 @@ test("public simulation session draws active balanced scenarios without leaking 
         .delete(simulationScenariosTable)
         .where(inArray(simulationScenariosTable.contentHash, [...cleanupHashes]));
     }
-    await closeServer();
   }
 });
 
 after(async () => {
+  await closeServer();
   await db.$client.end();
 });

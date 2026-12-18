@@ -9,7 +9,7 @@ import { csvSimulationSeedScenarios } from "./simulation-seed-csv";
 
 const coreSimulationSeedScenarios: ScenarioContent[] = [
   // =========================================================================
-  // BEGINNER — SAFE (5)
+  // BEGINNER — SAFE (12)
   // =========================================================================
   {
     senderName: "Miejska Biblioteka — informacja",
@@ -163,9 +163,227 @@ const coreSimulationSeedScenarios: ScenarioContent[] = [
     difficulty: "beginner",
     active: true,
   },
+  {
+    senderName: "Poczta Krajowa — e-Awizo",
+    senderEmail: "awizo@poczta-krajowa.example.invalid",
+    senderExplanation:
+      "Neutralne zawiadomienie z właściwej domeny operatora pocztowego, które informuje o odbiorze listu w placówce bez linków płatniczych.",
+    recipient: "adresat@example.invalid",
+    subject: "List polecony nr RR84920144PL czeka w placówce",
+    body: "Dzień dobry,\n\nInformujemy, że przesyłka polecona nr RR84920144PL jest gotowa do odbioru osobistego w Urzędzie Pocztowym nr 14 (ul. Lipowa 8) przez najbliższe 14 dni.\n\nDo odbioru wystarczy okazać dokument tożsamości. Nie pobieramy żadnych opłat przez e-mail ani SMS.\n\nPozdrawiamy,\nPoczta Krajowa",
+    receivedAt: "Dzisiaj, 08:25",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Brak linku do płatności lub formularza",
+        explanation: "Wiadomość informuje wyłącznie o odbiorze osobistym w konkretnej placówce i nie wymaga podawania żadnych danych.",
+      },
+      {
+        title: "Standardowy 14-dniowy termin",
+        explanation: "Nadawca nie wywiera sztucznej presji czasu ani nie straszy natychmiastowym zwrotem przesyłki.",
+      },
+    ],
+    tips: [
+      "Prawdziwe e-awizo nie wymaga dopłat kartą płatniczą ani logowania do banku.",
+    ],
+    category: "dostawa",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "Szkoła Językowa Lingua — sekretariat",
+    senderEmail: "sekretariat@lingua-szkola.example.invalid",
+    senderExplanation:
+      "Adres nadawcy i link do harmonogramu zajęć należą do tej samej domeny szkoły językowej, a treść ma charakter organizacyjny.",
+    recipient: "kursant@example.invalid",
+    subject: "Zmiana sali na środowe zajęcia angielskiego (grupa B1)",
+    body: "Cześć,\n\nW najbliższą środę zajęcia grupy B1 (godz. 18:00) odbędą się wyjątkowo w sali 204 na drugim piętrze zamiast w sali 108.\n\nAktualny rozkład sal znajdziesz również w planie zajęć na stronie naszej szkoły. Na tę wiadomość nie trzeba odpowiadać.\n\nPozdrawiamy,\nSekretariat Lingua",
+    receivedAt: "Wczoraj, 17:10",
+    links: [
+      {
+        label: "Zobacz plan zajęć i sal",
+        url: "https://lingua-szkola.example.invalid/plan-zajec",
+        httpsNote: "Link prowadzi do tej samej domeny co adres nadawcy i nie zawiera formularza logowania.",
+        isSuspicious: false,
+      },
+    ],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Spójna domena nadawcy i linku",
+        explanation: "Zarówno adres sekretariatu, jak i link do planu sal korzystają z domeny lingua-szkola.example.invalid.",
+      },
+      {
+        title: "Brak żądania danych lub wpłat",
+        explanation: "Wiadomość przekazuje jedynie informację organizacyjną o zmianie sali.",
+      },
+    ],
+    tips: [
+      "Zawsze sprawdzaj, czy domena w linku pokrywa się z domeną instytucji, od której spodziewasz się wiadomości.",
+    ],
+    category: "edukacja",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "Kino Miejskie — bilety",
+    senderEmail: "bilety@kinomiejskie.example.invalid",
+    senderExplanation:
+      "Standardowe potwierdzenie zakupu biletów z właściwej domeny kina oraz czystym załącznikiem PDF bez próśb o dodatkowe płatności.",
+    recipient: "widz@example.invalid",
+    subject: "Twoje bilety na seans „Nocne niebo” — piątek, 19:30",
+    body: "Dzień dobry,\n\nDziękujemy za zakup 2 biletów na seans „Nocne niebo” (piątek, godz. 19:30, sala nr 3, rząd F, miejsca 7–8).\n\nBilety z kodem QR załączamy w pliku PDF. Wystarczy okazać je na ekranie telefonu przy wejściu na salę.\n\nMiłego seansu,\nKino Miejskie",
+    receivedAt: "Dzisiaj, 13:15",
+    links: [],
+    attachments: [
+      {
+        displayName: "Bilety_Kino_9921.pdf",
+        realName: "Bilety_Kino_9921.pdf",
+        size: "84 KB",
+        explanation: "Zwykły dokument PDF ze zgodną nazwą wyświetlaną i rzeczywistą.",
+        isSuspicious: false,
+      },
+    ],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Konkretne szczegóły seansu bez dopłat",
+        explanation: "Wiadomość podaje salę, rząd i miejsca oraz nie wymaga klikania w linki płatnicze.",
+      },
+      {
+        title: "Czysty załącznik PDF",
+        explanation: "Plik ma pojedyncze rozszerzenie .pdf i typowy rozmiar biletu elektronicznego.",
+      },
+    ],
+    tips: [
+      "Przy biletach w załączniku zawsze upewnij się, że rzeczywista nazwa pliku kończy się na .pdf.",
+    ],
+    category: "kultura i rozrywka",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "Klub Fitness Forma — recepcja",
+    senderEmail: "recepcja@klubforma.example.invalid",
+    senderExplanation:
+      "Rutynowa informacja organizacyjna ze spójnej domeny klubu fitness, bez linków do formularzy i bez żądania danych.",
+    recipient: "klubowicz@example.invalid",
+    subject: "Zmiana godziny jutrzejszych zajęć jogi",
+    body: "Cześć,\n\nInformujemy, że jutrzejsze poranne zajęcia jogi (08:00) zostały przeniesione na godzinę 18:30 w tej samej sali.\n\nJeśli nowa pora Ci nie odpowiada, możesz bezpłatnie wypisać się z listy w aplikacji klubu lub w recepcji.\n\nPozdrawiamy,\nKlub Fitness Forma",
+    receivedAt: "Wczoraj, 18:45",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Neutralna wiadomość organizacyjna",
+        explanation: "Nadawca informuje o zmianie grafiku bez pośpiechu, gróźb ani próśb o dane płatnicze.",
+      },
+      {
+        title: "Odesłanie do znanej aplikacji lub recepcji",
+        explanation: "Brak podejrzanych linków do logowania w treści wiadomości.",
+      },
+    ],
+    tips: [
+      "Zmiany w rezerwacjach zawsze najlepiej potwierdzać bezpośrednio w oficjalnej aplikacji usługi.",
+    ],
+    category: "usługi lokalne",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "AutoSerwis Centrum — obsługa",
+    senderEmail: "serwis@autoserwis-centrum.example.invalid",
+    senderExplanation:
+      "Spokojna wiadomość o zakończeniu przeglądu ze spójnej domeny warsztatu, bez linków do przedpłat online.",
+    recipient: "klient@example.invalid",
+    subject: "Samochód gotowy do odbioru po przeglądzie okresowym",
+    body: "Dzień dobry,\n\nInformujemy, że przegląd okresowy oraz wymiana filtrów zostały zakończone. Samochód czeka na odbiór dzisiaj do godz. 18:00 lub jutro od 08:00.\n\nRozliczenie nastąpi na miejscu przy odbiorze kluczyków. W razie pytań prosimy o telefon pod numer serwisu z protokołu przyjęcia.\n\nAutoSerwis Centrum",
+    receivedAt: "Dzisiaj, 14:20",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Brak prośby o przelew przez link",
+        explanation: "Warsztat zaprasza do rozliczenia na miejscu i nie podsuwa formularza płatności online.",
+      },
+      {
+        title: "Spójny kontekst i spokojny ton",
+        explanation: "Wiadomość nie wywiera presji czasu ani nie prosi o dane osobowe.",
+      },
+    ],
+    tips: [
+      "W przypadku usług lokalnych zawsze weryfikuj ewentualne prośby o przedpłatę znanym numerem telefonu.",
+    ],
+    category: "usługi lokalne",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "Szkoła Podstawowa nr 12 — sekretariat",
+    senderEmail: "sekretariat@sp12-miasto.example.invalid",
+    senderExplanation:
+      "Standardowe zaproszenie na zebranie z rodzicami bez załączników, linków logowania ani próśb o wpłaty.",
+    recipient: "rodzic@example.invalid",
+    subject: "Zaproszenie na zebranie z rodzicami — czwartek, 17:30",
+    body: "Dzień dobry,\n\nZapraszamy na okresowe zebranie z wychowawcą klasy 4B w najbliższy czwartek o godz. 17:30 w sali nr 15.\n\nOmówimy postępy uczniów oraz plan wycieczki wiosennej. Informacja została zamieszczona również w dzienniku elektronicznym.\n\nPozdrawiamy,\nSekretariat SP nr 12",
+    receivedAt: "Poniedziałek, 12:15",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Odesłanie do dziennika elektronicznego bez linku",
+        explanation: "Szkoła nie podsuwa fałszywego formularza logowania do e-dziennika.",
+      },
+      {
+        title: "Brak presji i żądania danych",
+        explanation: "Wiadomość zawiera wyłącznie datę, godzinę i numer sali.",
+      },
+    ],
+    tips: [
+      "Do dziennika elektronicznego loguj się zawsze przez ręcznie wpisany adres lub zapisaną zakładkę.",
+    ],
+    category: "edukacja",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "Palarnia Kawy — godziny otwarcia",
+    senderEmail: "kontakt@palarnia-kawy.example.invalid",
+    senderExplanation:
+      "Zwykły komunikat informacyjny z domeny lokalu bez żadnych linków, załączników czy próśb o dane.",
+    recipient: "klient@example.invalid",
+    subject: "Świąteczne godziny otwarcia naszej kawiarni",
+    body: "Dzień dobry,\n\nInformujemy, że w najbliższą sobotę nasza kawiarnia przy ul. Długiej 12 będzie otwarta krócej — w godzinach 09:00–15:00.\n\nOd poniedziałku wracamy do stałych godzin pracy. Zapraszamy na świeżo paloną kawę!\n\nZespół Palarni Kawy",
+    receivedAt: "Czwartek, 11:00",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Czysto informacyjna treść",
+        explanation: "Brak jakichkolwiek wezwań do działania, logowania lub płatności.",
+      },
+      {
+        title: "Brak linków i załączników",
+        explanation: "Wiadomość nie próbuje przekierować odbiorcy na żadną stronę.",
+      },
+    ],
+    tips: [
+      "Proste komunikaty informacyjne bez linków i żądań danych z reguły nie stanowią zagrożenia.",
+    ],
+    category: "usługi lokalne",
+    difficulty: "beginner",
+    active: true,
+  },
 
   // =========================================================================
-  // BEGINNER — SUSPICIOUS (5)
+  // BEGINNER — SUSPICIOUS (7)
   // =========================================================================
   {
     senderName: "Paczkomat — dopłata",
@@ -353,9 +571,83 @@ const coreSimulationSeedScenarios: ScenarioContent[] = [
     difficulty: "beginner",
     active: true,
   },
+  {
+    senderName: "Aplikacja Zdrowie — e-Recepta",
+    senderEmail: "erecepta@zdrowie-kod-sms.example.invalid",
+    senderExplanation:
+      "Nieoficjalna domena podszywająca się pod system ochrony zdrowia, która żąda numeru PESEL i logowania przez nieszyfrowany link HTTP.",
+    recipient: "pacjent@example.invalid",
+    subject: "Twoja e-Recepta wygasa dziś o 20:00 — pobierz kod",
+    body: "Szanowny Pacjencie,\n\nW systemie oczekuje Twoja pilna e-Recepta, która zostanie anulowana dzisiaj o godzinie 20:00.\n\nAby odblokować 4-cyfrowy kod odbioru w aptece, wejdź w poniższy link i potwierdź swój numer PESEL oraz dane logowania do bankowości.",
+    receivedAt: "Dzisiaj, 09:05",
+    links: [
+      {
+        label: "Odbierz kod e-Recepty",
+        url: "http://zdrowie-kod-sms.example.invalid/recepta/kod",
+        httpsNote: "Nieszyfrowany link HTTP w obcej domenie niezwiązanej z oficjalnym serwisem pacjenta.",
+        isSuspicious: true,
+        suspiciousDomainPart: "zdrowie-kod-sms.example.invalid",
+      },
+    ],
+    attachments: [],
+    verdict: "suspicious",
+    clues: [
+      {
+        title: "Żądanie PESEL i logowania do banku przez link",
+        explanation: "Kod e-Recepty nie wymaga wpisywania danych bankowych na zewnętrznych stronach z e-maila.",
+      },
+      {
+        title: "Brak HTTPS i nieoficjalna domena",
+        explanation: "Adres http://zdrowie-kod-sms.example.invalid nie należy do oficjalnego portalu zdrowia.",
+      },
+    ],
+    tips: [
+      "Recepty sprawdzaj wyłącznie po samodzielnym zalogowaniu się w oficjalnej aplikacji lub serwisie pacjenta.",
+    ],
+    category: "zdrowie",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "Operator GSM — zwrot nadpłaty",
+    senderEmail: "zwrot@nadplata-gsm-2026.example.invalid",
+    senderExplanation:
+      "Przypadkowa domena z rokiem w nazwie podszywa się pod operatora komórkowego i wymusza podanie danych karty w krótkim czasie.",
+    recipient: "abonent@example.invalid",
+    subject: "Nadpłata na rachunku 87,50 zł — odbierz zwrot na kartę",
+    body: "Dzień dobry,\n\nW ostatnim okresie rozliczeniowym pobraliśmy podwójną opłatę za Twój abonament telefoniczny (nadpłata 87,50 zł).\n\nWypełnij formularz zwrotu w ciągu 3 godzin i podaj dane karty płatniczej, aby otrzymać natychmiastowy przelew zwrotny.",
+    receivedAt: "Dzisiaj, 11:40",
+    links: [
+      {
+        label: "Odbierz zwrot 87,50 zł",
+        url: "https://nadplata-gsm-2026.example.invalid/zwrot-karta",
+        httpsNote: "Obca domena stworzona pod kampanię wyłudzania danych kart płatniczych.",
+        isSuspicious: true,
+        suspiciousDomainPart: "nadplata-gsm-2026.example.invalid",
+      },
+    ],
+    attachments: [],
+    verdict: "suspicious",
+    clues: [
+      {
+        title: "Prośba o kartę płatniczą do odbioru nadpłaty",
+        explanation: "Operatorzy rozliczają nadpłaty automatycznie na poczet kolejnej faktury i nie wymagają podawania karty przez link.",
+      },
+      {
+        title: "Sztuczny 3-godzinny limit czasu",
+        explanation: "Krótki termin ma zmusić odbiorcę do działania bez sprawdzenia salda w oficjalnej aplikacji.",
+      },
+    ],
+    tips: [
+      "Stan rozliczeń z operatorem sprawdzaj bezpośrednio w oficjalnej aplikacji abonenckiej.",
+    ],
+    category: "energetyka i rachunki",
+    difficulty: "beginner",
+    active: true,
+  },
 
   // =========================================================================
-  // INTERMEDIATE — SAFE (5)
+  // INTERMEDIATE — SAFE (13)
   // =========================================================================
   {
     senderName: "Sklep Nordik — potwierdzenie",
@@ -525,9 +817,287 @@ const coreSimulationSeedScenarios: ScenarioContent[] = [
     difficulty: "intermediate",
     active: true,
   },
+  {
+    senderName: "Księgarnia Czytelnia — zamówienia",
+    senderEmail: "sklep@ksiegarnia-czytelnia.example.invalid",
+    senderExplanation:
+      "Spójna domena księgarni w adresie nadawcy i linku do biblioteki użytkownika oraz czysty dokument PDF z potwierdzeniem zakupu.",
+    recipient: "klient@example.invalid",
+    subject: "Twój e-book jest gotowy do pobrania (zamówienie #CZ-7731)",
+    body: "Dzień dobry,\n\nDziękujemy za zakup e-booka „Praktyczna higiena cyfrowa”. Plik w formacie EPUB i MOBI jest już dostępny na Twojej półce po zalogowaniu na konto w księgarni.\n\nW załączniku przesyłamy elektroniczne potwierdzenie zakupu w formacie PDF.\n\nZespół Księgarni Czytelnia",
+    receivedAt: "Wczoraj, 19:20",
+    links: [
+      {
+        label: "Przejdź do swojej półki e-booków",
+        url: "https://ksiegarnia-czytelnia.example.invalid/konto/polka",
+        httpsNote: "Link korzysta z tej samej domeny co adres nadawcy.",
+        isSuspicious: false,
+      },
+    ],
+    attachments: [
+      {
+        displayName: "Potwierdzenie_CZ_7731.pdf",
+        realName: "Potwierdzenie_CZ_7731.pdf",
+        size: "78 KB",
+        explanation: "Standardowy plik PDF ze zgodną nazwą wyświetlaną i rzeczywistą.",
+        isSuspicious: false,
+      },
+    ],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Zgodna domena sklepu w e-mailu i linku",
+        explanation: "Zarówno adres nadawcy, jak i link kierują do ksiegarnia-czytelnia.example.invalid.",
+      },
+      {
+        title: "Czysty załącznik PDF bez presji",
+        explanation: "Załącznik ma pojedyncze rozszerzenie .pdf, a treść nie wymusza dopłat ani podawania karty.",
+      },
+    ],
+    tips: [
+      "Jeśli nie pamiętasz takiego zakupu, wejdź na stronę sklepu ręcznie z zakładek i sprawdź historię zamówień.",
+    ],
+    category: "zakupy",
+    difficulty: "intermediate",
+    active: true,
+  },
+  {
+    senderName: "Wspólnota Mieszkaniowa Słoneczna",
+    senderEmail: "zarzad@wspolnota-sloneczna.example.invalid",
+    senderExplanation:
+      "Spójny adres zarządu wspólnoty, brak linków zewnętrznych i czytelny dokument PDF z porządkiem rocznego zebrania.",
+    recipient: "wlasciciel@example.invalid",
+    subject: "Zawiadomienie o rocznym zebraniu wspólnoty — 28 stycznia",
+    body: "Dzień dobry,\n\nZapraszamy właścicieli lokali na roczne zebranie sprawozdawcze Wspólnoty Mieszkaniowej Słoneczna, które odbędzie się 28 stycznia o godz. 18:00 w świetlicy osiedlowej.\n\nPorządek obrad oraz projekt planu gospodarczego zamieszczamy w załączonym pliku PDF. Indywidualne rachunki czynszowe pozostają bez zmian.\n\nZarząd Wspólnoty",
+    receivedAt: "Poniedziałek, 16:05",
+    links: [],
+    attachments: [
+      {
+        displayName: "Porzadek_obrad_2027.pdf",
+        realName: "Porzadek_obrad_2027.pdf",
+        size: "164 KB",
+        explanation: "Zwykły plik PDF o typowym rozmiarze i pojedynczym rozszerzeniu.",
+        isSuspicious: false,
+      },
+    ],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Brak nagłej zmiany rachunku czynszowego",
+        explanation: "Wiadomość wyraźnie podkreśla, że numery rachunków nie uległy zmianie i nie wymaga pilnych przelewów.",
+      },
+      {
+        title: "Bezpieczny załącznik i brak podejrzanych linków",
+        explanation: "Załącznik to standardowy plik PDF, a w treści nie ma odnośników do formularzy.",
+      },
+    ],
+    tips: [
+      "Przed otwarciem załączników od administracji zawsze upewnij się, że plik ma pojedyncze rozszerzenie .pdf.",
+    ],
+    category: "usługi publiczne",
+    difficulty: "intermediate",
+    active: true,
+  },
+  {
+    senderName: "Apteka Rodzinna — rezerwacje",
+    senderEmail: "zamowienia@apteka-rodzinna.example.invalid",
+    senderExplanation:
+      "Spójna domena apteki i standardowe potwierdzenie rezerwacji z płatnością dopiero przy odbiorze osobistym.",
+    recipient: "klient@example.invalid",
+    subject: "Rezerwacja nr AP-3109 jest gotowa do odbioru w aptece",
+    body: "Dzień dobry,\n\nTwoje zamówienie nr AP-3109 czeka na odbiór w Aptece Rodzinnej (ul. Krótka 4) przez najbliższe 3 dni robocze.\n\nPłatność odbywa się wyłącznie na miejscu przy okienku. Nie wymagamy wcześniejszego podawania danych karty ani numeru PESEL w sieci.\n\nPozdrawiamy,\nApteka Rodzinna",
+    receivedAt: "Dzisiaj, 10:12",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Płatność wyłącznie na miejscu",
+        explanation: "Wiadomość nie kieruje do żadnego formularza płatności ani nie prosi o dane wrażliwe.",
+      },
+      {
+        title: "Spójny nadawca i spokojny ton",
+        explanation: "Adres pasuje do nazwy apteki, a termin odbioru jest standardowy.",
+      },
+    ],
+    tips: [
+      "Jeśli otrzymasz potwierdzenie rezerwacji, której nie składałeś, po prostu ją zignoruj lub zadzwoń do placówki.",
+    ],
+    category: "zdrowie",
+    difficulty: "intermediate",
+    active: true,
+  },
+  {
+    senderName: "Światłowód Dom — e-Faktura",
+    senderEmail: "rozliczenia@swiatlowod-dom.example.invalid",
+    senderExplanation:
+      "Regularne rozliczenie z właściwej domeny operatora, 14-dniowy termin płatności na stały rachunek i bezpieczny załącznik PDF.",
+    recipient: "abonent@example.invalid",
+    subject: "E-Faktura za internet nr NET/2026/12/4401",
+    body: "Dzień dobry,\n\nWystawiliśmy miesięczną fakturę za usługę internetu światłowodowego na kwotę 79,00 zł. Termin płatności upływa za 14 dni.\n\nDokument PDF znajduje się w załączniku. Przelew możesz wykonać na dotychczasowy indywidualny numer rachunku lub sprawdzić saldo po samodzielnym zalogowaniu w panelu klienta.\n\nŚwiatłowód Dom Sp. z o.o.",
+    receivedAt: "Wczoraj, 08:50",
+    links: [],
+    attachments: [
+      {
+        displayName: "Faktura_NET_2026_12_4401.pdf",
+        realName: "Faktura_NET_2026_12_4401.pdf",
+        size: "118 KB",
+        explanation: "Poprawny dokument PDF ze zgodną nazwą wyświetlaną i rzeczywistą.",
+        isSuspicious: false,
+      },
+    ],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Brak groźby odłączenia usługi",
+        explanation: "Wiadomość podaje normalny 14-dniowy termin i nie zawiera linków do szybkiej płatności.",
+      },
+      {
+        title: "Czysty załącznik PDF",
+        explanation: "Nazwa rzeczywista nie ukrywa pliku wykonywalnego ani archiwum.",
+      },
+    ],
+    tips: [
+      "Przed opłaceniem nowej faktury zawsze sprawdź, czy numer rachunku zgadza się z poprzednim miesiącem.",
+    ],
+    category: "energetyka i rachunki",
+    difficulty: "intermediate",
+    active: true,
+  },
+  {
+    senderName: "Urząd Miasta — sprawy obywatelskie",
+    senderEmail: "sprawy-obywatelskie@miasto.gov.example.invalid",
+    senderExplanation:
+      "Komunikat z urzędowej domeny informujący o odbiorze dokumentu w placówce bez linków do logowania i bez opłat.",
+    recipient: "mieszkaniec@example.invalid",
+    subject: "Twój nowy dowód osobisty jest gotowy do odbioru",
+    body: "Dzień dobry,\n\nInformujemy, że wyrobiony dowód osobisty (wniosek nr DO/2026/19402) jest gotowy do odbioru osobistego w Wydziale Spraw Obywatelskich, pokój 18.\n\nProsimy o zabranie dotychczasowego dokumentu tożsamości. Odbiór dowodu osobistego jest bezpłatny.\n\nUrząd Miasta",
+    receivedAt: "Wczoraj, 14:15",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Brak linków i żądań danych osobowych",
+        explanation: "Urząd informuje jedynie o gotowości dokumentu i nie prosi o wpisanie numeru PESEL w sieci.",
+      },
+      {
+        title: "Zgodna domena urzędowa",
+        explanation: "Adres nadawcy jest spójny z nazwą instytucji i nie zawiera przypadkowych dopisków.",
+      },
+    ],
+    tips: [
+      "Urzędy nie pobierają opłat za odbiór dowodu osobistego przez linki przesyłane e-mailem.",
+    ],
+    category: "urzędy",
+    difficulty: "intermediate",
+    active: true,
+  },
+  {
+    senderName: "Serwis Rowerowy Koło — biuro",
+    senderEmail: "biuro@serwis-kolo.example.invalid",
+    senderExplanation:
+      "Spójny adres serwisu, konkretny kosztorys w czystym pliku PDF bez linków płatniczych i prośba o potwierdzenie zakresu prac.",
+    recipient: "klient@example.invalid",
+    subject: "Kosztorys przeglądu roweru — do akceptacji przed naprawą",
+    body: "Cześć,\n\nZgodnie z ustaleniami przy oddawaniu roweru przesyłam w załączniku wstępny kosztorys przeglądu napędu i wymiany klocków hamulcowych.\n\nDaj proszę znać w odpowiedzi lub telefonicznie, czy możemy zaczynać prace. Płatność jak zawsze przy odbiorze roweru.\n\nPozdrawiam,\nTomek — Serwis Koło",
+    receivedAt: "Wtorek, 15:40",
+    links: [],
+    attachments: [
+      {
+        displayName: "Kosztorys_przegladu_2026.pdf",
+        realName: "Kosztorys_przegladu_2026.pdf",
+        size: "105 KB",
+        explanation: "Bezpieczny plik PDF bez makr i bez ukrytego rozszerzenia.",
+        isSuspicious: false,
+      },
+    ],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Realistyczny kontekst i brak przedpłaty",
+        explanation: "Serwis prosi wyłącznie o akceptację zakresu prac, a rozliczenie odbywa się przy odbiorze.",
+      },
+      {
+        title: "Zgodna nazwa załącznika",
+        explanation: "Rzeczywista nazwa pliku odpowiada nazwie wyświetlanej i kończy się na .pdf.",
+      },
+    ],
+    tips: [
+      "Zawsze sprawdzaj rzeczywiste rozszerzenie załączonych kosztorysów i ofert przed ich otwarciem.",
+    ],
+    category: "usługi lokalne",
+    difficulty: "intermediate",
+    active: true,
+  },
+  {
+    senderName: "Platforma EduPlus — kursy",
+    senderEmail: "kursy@eduplus-nauka.example.invalid",
+    senderExplanation:
+      "Powiadomienie ze spójnej domeny platformy edukacyjnej z linkiem prowadzącym do tej samej domeny.",
+    recipient: "uczestnik@example.invalid",
+    subject: "Zaświadczenie z kursu „Podstawy Excela” jest dostępne",
+    body: "Dzień dobry,\n\nGratulujemy ukończenia kursu „Podstawy Excela w pracy biurowej”. Twoje imienne zaświadczenie zostało wygenerowane i czeka w zakładce Moje certyfikaty.\n\nMożesz pobrać je w dowolnym momencie — dostęp do materiałów kursu pozostaje aktywny bezterminowo.\n\nZespół EduPlus",
+    receivedAt: "Poniedziałek, 19:05",
+    links: [
+      {
+        label: "Otwórz zakładkę Moje certyfikaty",
+        url: "https://eduplus-nauka.example.invalid/konto/certyfikaty",
+        httpsNote: "Link prowadzi dokładnie do tej samej domeny co adres nadawcy.",
+        isSuspicious: false,
+      },
+    ],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Zgodność domeny nadawcy i linku",
+        explanation: "Oba adresy należą do domeny eduplus-nauka.example.invalid bez obcych przekierowań.",
+      },
+      {
+        title: "Brak sztucznego pośpiechu",
+        explanation: "Wiadomość podkreśla, że zaświadczenie można pobrać w dowolnym momencie.",
+      },
+    ],
+    tips: [
+      "Dla jeszcze większej pewności możesz wejść na platformę kursową bezpośrednio z zakładek w przeglądarce.",
+    ],
+    category: "edukacja",
+    difficulty: "intermediate",
+    active: true,
+  },
+  {
+    senderName: "Hotel Panorama — recepcja",
+    senderEmail: "recepcja@hotel-panorama.example.invalid",
+    senderExplanation:
+      "Standardowe informacje przed przyjazdem ze spójnej domeny hotelu bez próśb o ponowną weryfikację karty płatniczej.",
+    recipient: "gosc@example.invalid",
+    subject: "Informacje przed przyjazdem — rezerwacja nr HP-6120",
+    body: "Dzień dobry,\n\nCieszymy się na Twój pobyt w Hotelu Panorama w najbliższy weekend (zameldowanie od godz. 15:00, wymeldowanie do 11:00).\n\nParking podziemny jest dostępny dla gości bez wcześniejszej rezerwacji. Nie wymagamy żadnych dodatkowych opłat ani potwierdzania karty przez internet — wszystkie formalności dopełnimy w recepcji.\n\nDo zobaczenia,\nHotel Panorama",
+    receivedAt: "Środa, 13:10",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Brak prośby o ponowną autoryzację karty",
+        explanation: "Oszuści często podszywają się pod hotele, żądając pilnego podania danych karty — tutaj wyraźnie wskazano formalności w recepcji.",
+      },
+      {
+        title: "Spójny adres i praktyczne szczegóły",
+        explanation: "Wiadomość pochodzi z domeny hotelu i podaje konkretny numer rezerwacji.",
+      },
+    ],
+    tips: [
+      "Jeśli hotel poprosi e-mailem o pilne podanie danych karty pod groźbą anulowania pobytu, zadzwoń bezpośrednio na oficjalną recepcję.",
+    ],
+    category: "podróże",
+    difficulty: "intermediate",
+    active: true,
+  },
 
   // =========================================================================
-  // INTERMEDIATE — SUSPICIOUS (5)
+  // INTERMEDIATE — SUSPICIOUS (7)
   // =========================================================================
   {
     senderName: "Bank — bezpieczeństwo",
@@ -714,9 +1284,83 @@ const coreSimulationSeedScenarios: ScenarioContent[] = [
     difficulty: "intermediate",
     active: true,
   },
+  {
+    senderName: "System Opłat Drogowych — windykacja",
+    senderEmail: "windykacja@autostrada-mandat-pl.example.invalid",
+    senderExplanation:
+      "Fałszywa domena „autostrada-mandat-pl” nie należy do żadnego oficjalnego systemu opłat drogowych, a treść straszy wysoką karą w 12 godzin.",
+    recipient: "kierowca@example.invalid",
+    subject: "Nieopłacony przejazd autostradą (16,20 zł) — uniknij kary 500 zł",
+    body: "Informujemy, że kamera odcinkowa zarejestrowała nieopłacony przejazd pojazdu osobowego na kwotę 16,20 zł.\n\nJeśli nie opłacisz zaległości w ciągu 12 godzin za pomocą szybkiego linku poniżej, zostanie naliczona kara administracyjna w wysokości 500 zł.",
+    receivedAt: "Dzisiaj, 12:12",
+    links: [
+      {
+        label: "Opłać przejazd 16,20 zł",
+        url: "https://autostrada-mandat-pl.example.invalid/platnosc",
+        httpsNote: "Obca domena z frazą „mandat” próbująca wyłudzić dane karty pod pretekstem drobnej opłaty.",
+        isSuspicious: true,
+        suspiciousDomainPart: "autostrada-mandat-pl.example.invalid",
+      },
+    ],
+    attachments: [],
+    verdict: "suspicious",
+    clues: [
+      {
+        title: "Brak numeru rejestracyjnego i odcinka drogi",
+        explanation: "Wiadomość nie podaje ani numeru pojazdu, ani daty czy konkretnej autostrady.",
+      },
+      {
+        title: "Groźba wysokiej kary w 12 godzin",
+        explanation: "Skontrastowanie małej kwoty (16,20 zł) z dużą karą (500 zł) ma zmusić do szybkiego kliknięcia.",
+      },
+    ],
+    tips: [
+      "Ewentualne opłaty drogowe sprawdzaj wyłącznie w oficjalnej aplikacji przewoźnika lub na rządowym portalu wpisanym ręcznie.",
+    ],
+    category: "podróże",
+    difficulty: "intermediate",
+    active: true,
+  },
+  {
+    senderName: "ePodpis — Dokument do podpisania",
+    senderEmail: "dokumenty@epodpis-weryfikacja-konta.example.invalid",
+    senderExplanation:
+      "Zewnętrzna domena udająca usługę podpisu elektronicznego wymaga zalogowania się hasłem do skrzynki pocztowej.",
+    recipient: "pracownik@firma.example.invalid",
+    subject: "Masz 1 pilny dokument do podpisu: Umowa_poufnosci_2026.pdf",
+    body: "Dzień dobry,\n\nKontrahent przesłał Ci dokument wymagający akceptacji elektronicznej do końca dnia.\n\nKliknij poniższy przycisk i zaloguj się swoim służbowym adresem e-mail oraz hasłem do poczty, aby otworzyć i podpisać plik.",
+    receivedAt: "Dzisiaj, 10:52",
+    links: [
+      {
+        label: "Otwórz i podpisz dokument",
+        url: "https://epodpis-weryfikacja-konta.example.invalid/sign/login",
+        httpsNote: "Podejrzana domena zewnętrzna zbierająca firmowe dane logowania.",
+        isSuspicious: true,
+        suspiciousDomainPart: "epodpis-weryfikacja-konta.example.invalid",
+      },
+    ],
+    attachments: [],
+    verdict: "suspicious",
+    clues: [
+      {
+        title: "Prośba o hasło do poczty, by otworzyć PDF",
+        explanation: "Usługi podpisu elektronicznego nigdy nie wymagają podawania hasła do Twojej firmowej skrzynki pocztowej.",
+      },
+      {
+        title: "Brak nazwy kontrahenta i podejrzana domena",
+        explanation: "Ogólnikowy opis „Kontrahent” i obca domena epodpis-weryfikacja-konta.example.invalid wskazują na phishing.",
+      },
+    ],
+    tips: [
+      "Nigdy nie wpisuj hasła do służbowej poczty na stronach udających podgląd dokumentu lub podpis elektroniczny.",
+    ],
+    category: "praca",
+    difficulty: "intermediate",
+    active: true,
+  },
 
   // =========================================================================
-  // ADVANCED — SAFE (5)
+  // ADVANCED — SAFE (13)
   // =========================================================================
   {
     senderName: "Konto Chmurowe — bezpieczeństwo",
@@ -886,9 +1530,293 @@ const coreSimulationSeedScenarios: ScenarioContent[] = [
     difficulty: "advanced",
     active: true,
   },
+  {
+    senderName: "Inspektor Ochrony Danych — Firma",
+    senderEmail: "iod@firma.example.invalid",
+    senderExplanation:
+      "Rutynowy półroczny przegląd uprawnień z oficjalnej domeny firmowej z linkiem do wewnętrznego panelu oraz wyraźnym zakazem przesyłania haseł.",
+    recipient: "kierownik@firma.example.invalid",
+    subject: "Półroczny przegląd uprawnień zespołu w systemie CRM",
+    body: "Cześć,\n\nZbliża się planowany półroczny przegląd dostępów do zasobów działowych. Prosimy o potwierdzenie do piątku, które osoby w Twoim zespole nadal potrzebują roli edytora w CRM.\n\nListę uprawnień znajdziesz w panelu audytowym w firmowej sieci. Przypominamy, że nigdy nie prosimy o przesyłanie haseł ani danych osobowych klientów w treści e-maila.\n\nPozdrawiam,\nInspektor Ochrony Danych",
+    receivedAt: "Wtorek, 11:05",
+    links: [
+      {
+        label: "Otwórz panel przeglądu dostępów",
+        url: "https://audyt.firma.example.invalid/uprawnienia/crm",
+        httpsNote: "Link prowadzi do wewnętrznej poddomeny audyt w firmowej domenie firma.example.invalid.",
+        isSuspicious: false,
+      },
+    ],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Spójna domena nadawcy i panelu",
+        explanation: "Zarówno nadawca (iod@firma.example.invalid), jak i link (audyt.firma.example.invalid) należą do tej samej domeny firmowej.",
+      },
+      {
+        title: "Realistyczny termin i zasady higieny danych",
+        explanation: "Wiadomość nie wymusza natychmiastowej reakcji i wyraźnie przestrzega przed wysyłaniem haseł mailem.",
+      },
+    ],
+    tips: [
+      "Przy wewnętrznych prośbach o audyt zawsze porównuj pełną domenę główną linku z domeną Twojej firmy.",
+    ],
+    category: "praca",
+    difficulty: "advanced",
+    active: true,
+  },
+  {
+    senderName: "Ubezpieczenia Pewność — obsługa polis",
+    senderEmail: "polisy@ubezpieczenia-pewnosc.example.invalid",
+    senderExplanation:
+      "Spójna domena ubezpieczyciela, bezpieczny załącznik PDF z ofertą oraz odesłanie do samodzielnego kontaktu z doradcą lub portalu klienta.",
+    recipient: "klient@example.invalid",
+    subject: "Przypomnienie o wygaśnięciu polisy OC nr POL/2026/5541 za 21 dni",
+    body: "Dzień dobry,\n\nPrzypominamy, że za 21 dni kończy się okres ochrony Twojej polisy OC nr POL/2026/5541.\n\nW załączniku przesyłamy podsumowanie wariantów odnowienia w formacie PDF. Jeśli zechcesz wprowadzić zmiany w zakresie ochrony, zaloguj się samodzielnie w portalu klienta lub skontaktuj ze swoim stałym doradcą.\n\nUbezpieczenia Pewność S.A.",
+    receivedAt: "Wczoraj, 10:28",
+    links: [],
+    attachments: [
+      {
+        displayName: "Oferta_odnowienia_POL_2026_5541.pdf",
+        realName: "Oferta_odnowienia_POL_2026_5541.pdf",
+        size: "245 KB",
+        explanation: "Czysty dokument PDF o zgodnej nazwie wyświetlanej i rzeczywistej.",
+        isSuspicious: false,
+      },
+    ],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Wyprzedzenie 21 dni bez presji",
+        explanation: "Wiadomość daje dużo czasu na decyzję i nie straszy natychmiastową karą ani blokadą.",
+      },
+      {
+        title: "Brak linków płatniczych i czysty PDF",
+        explanation: "Nadawca odsyła do samodzielnego logowania w portalu klienta, a załącznik nie ukrywa podwójnego rozszerzenia.",
+      },
+    ],
+    tips: [
+      "Przed opłaceniem odnowienia polisy zawsze zweryfikuj numer rachunku w portalu ubezpieczyciela.",
+    ],
+    category: "finanse",
+    difficulty: "advanced",
+    active: true,
+  },
+  {
+    senderName: "Dział Prawny — Firma",
+    senderEmail: "prawny@firma.example.invalid",
+    senderExplanation:
+      "Wewnętrzny komunikat z oficjalnej domeny firmy z linkiem do firmowego intranetu, rozsądnym terminem i bez żądania hasła.",
+    recipient: "pracownik@firma.example.invalid",
+    subject: "Aktualizacja regulaminu pracy zdalnej — do zapoznania do końca miesiąca",
+    body: "Cześć,\n\nW firmowym intranecie opublikowaliśmy zaktualizowany tekst regulaminu pracy zdalnej, który wejdzie w życie od nowego kwartału.\n\nProsimy o zapoznanie się z dokumentem w wolnej chwili do końca miesiąca. W razie pytań prawnych zapraszamy na otwarty dyżur w środę na firmowym komunikatorze.\n\nPozdrawiamy,\nDział Prawny",
+    receivedAt: "Środa, 09:40",
+    links: [
+      {
+        label: "Przeczytaj regulamin w intranecie",
+        url: "https://intranet.firma.example.invalid/dokumenty/praca-zdalna",
+        httpsNote: "Link prowadzi do wewnętrznej poddomeny intranet w firmowej domenie firma.example.invalid.",
+        isSuspicious: false,
+      },
+    ],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Spójna domena nadawcy i intranetu",
+        explanation: "Adres prawny@firma.example.invalid oraz link intranet.firma.example.invalid należą do tej samej firmowej domeny.",
+      },
+      {
+        title: "Brak pilnej presji i brak formularza hasła",
+        explanation: "Wiadomość daje czas do końca miesiąca i odsyła pytania na firmowy komunikator.",
+      },
+    ],
+    tips: [
+      "Zawsze sprawdzaj, czy poddomena intranetu rzeczywiście kończy się właściwą domeną główną Twojej firmy.",
+    ],
+    category: "praca",
+    difficulty: "advanced",
+    active: true,
+  },
+  {
+    senderName: "Bank Wspólny — powiadomienia",
+    senderEmail: "powiadomienia@bankwspolny.example.invalid",
+    senderExplanation:
+      "Prawidłowo skonstruowane powiadomienie bankowe: właściwa domena banku, brak linków logowania i wyraźne odesłanie do ręcznego wejścia w bankowość.",
+    recipient: "klient@example.invalid",
+    subject: "Roczne zestawienie opłat za 2026 rok jest gotowe w bankowości",
+    body: "Dzień dobry,\n\nW Twojej skrzynce wiadomości w bankowości internetowej udostępniliśmy ustawowe zestawienie opłat za prowadzenie rachunku za miniony rok.\n\nDokument ma charakter wyłącznie informacyjny. Aby go pobrać, zaloguj się samodzielnie w aplikacji mobilnej lub wpisując adres banku w przeglądarce — ta wiadomość nie zawiera linków logowania.\n\nBank Wspólny",
+    receivedAt: "Dzisiaj, 08:10",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Brak linku logowania i brak załączników",
+        explanation: "Wiadomość informuje o dokumencie w systemie bankowym bez podsuwania zewnętrznego przycisku logowania.",
+      },
+      {
+        title: "Dokładna, niezmieniona domena banku",
+        explanation: "Adres bankwspolny.example.invalid nie zawiera podejrzanych dopisków typu „-weryfikacja” ani „-bezpieczenstwo”.",
+      },
+    ],
+    tips: [
+      "Do bankowości internetowej zawsze wchodź ręcznie lub przez oficjalną aplikację, nawet gdy komunikat wygląda wiarygodnie.",
+    ],
+    category: "bankowość",
+    difficulty: "advanced",
+    active: true,
+  },
+  {
+    senderName: "Dział Finansów — Firma",
+    senderEmail: "finanse@firma.example.invalid",
+    senderExplanation:
+      "Rutynowe przypomnienie o rozliczeniu delegacji z oficjalnej domeny firmowej z linkiem do wewnętrznego systemu finansowego.",
+    recipient: "pracownik@firma.example.invalid",
+    subject: "Przypomnienie: rozliczenie wyjazdów służbowych za listopad",
+    body: "Cześć,\n\nPrzypominamy o uzupełnieniu rachunków za listopadowe delegacje w naszym systemie finansowym do piątku do godz. 15:00.\n\nSkany faktur dodajemy bezpośrednio w panelu rozliczeń — nie wysyłaj proszę danych kart firmowych w odpowiedzi na ten e-mail.\n\nPozdrawiamy,\nDział Finansów",
+    receivedAt: "Czwartek, 10:05",
+    links: [
+      {
+        label: "Otwórz panel rozliczeń delegacji",
+        url: "https://finanse.firma.example.invalid/delegacje",
+        httpsNote: "Link prowadzi do wewnętrznej poddomeny finanse w firmowej domenie.",
+        isSuspicious: false,
+      },
+    ],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Wewnętrzna domena i brak prośby o dane karty",
+        explanation: "Wiadomość pochodzi z domeny firmy i wyraźnie prosi, aby nie wysyłać danych kart e-mailem.",
+      },
+      {
+        title: "Brak nietypowego przelewu zewnętrznego",
+        explanation: "Treść dotyczy standardowej procedury rozliczeniowej, a nie pilnego przelewu do nowego kontrahenta.",
+      },
+    ],
+    tips: [
+      "Wewnętrzne linki zawsze weryfikuj pod kątem literówek i dodatkowych myślników w głównej domenie.",
+    ],
+    category: "finanse",
+    difficulty: "advanced",
+    active: true,
+  },
+  {
+    senderName: "Kancelaria Notarialna Kowalczyk",
+    senderEmail: "kancelaria@notariusz-kowalczyk.example.invalid",
+    senderExplanation:
+      "Spójna domena kancelarii, bezpieczny projekt dokumentu PDF oraz brak linków i próśb o pilne przelewy przed spotkaniem.",
+    recipient: "klient@example.invalid",
+    subject: "Projekt pełnomocnictwa przed piątkowym spotkaniem w kancelarii",
+    body: "Dzień dobry,\n\nW załączniku przesyłam do wglądu projekt pełnomocnictwa przygotowany przed naszym piątkowym spotkaniem o godz. 11:00.\n\nProszę o sprawdzenie poprawności danych osobowych oraz zabranie ze sobą ważnego dowodu osobistego. Ewentualne uwagi wprowadzimy na miejscu przed podpisaniem aktu.\n\nZ poważaniem,\nJan Kowalczyk — Kancelaria Notarialna",
+    receivedAt: "Wczoraj, 16:30",
+    links: [],
+    attachments: [
+      {
+        displayName: "Projekt_pelnomocnictwa.pdf",
+        realName: "Projekt_pelnomocnictwa.pdf",
+        size: "132 KB",
+        explanation: "Zwykły dokument PDF bez makr i bez ukrytego rozszerzenia.",
+        isSuspicious: false,
+      },
+    ],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Brak żądania zaliczki ani skanu dowodu mailem",
+        explanation: "Notariusz prosi o okazanie dowodu na miejscu, a nie o przesłanie jego zdjęcia w odpowiedzi.",
+      },
+      {
+        title: "Czysty załącznik PDF",
+        explanation: "Rzeczywista nazwa pliku kończy się na .pdf i jest zgodna z nazwą wyświetlaną.",
+      },
+    ],
+    tips: [
+      "Nie wysyłaj skanów dowodu osobistego na niezweryfikowane adresy e-mail — w razie wątpliwości zadzwoń do kancelarii.",
+    ],
+    category: "usługi publiczne",
+    difficulty: "advanced",
+    active: true,
+  },
+  {
+    senderName: "Zespół DevOps — Firma",
+    senderEmail: "devops@firma.example.invalid",
+    senderExplanation:
+      "Zapowiedź planowanej rotacji kluczy z firmowego adresu, 10-dniowy zapas czasu, link do wewnętrznej dokumentacji i wyraźny zakaz przesyłania kluczy prywatnych.",
+    recipient: "programista@firma.example.invalid",
+    subject: "Planowana rotacja kluczy SSH na środowisku testowym (za 10 dni)",
+    body: "Cześć,\n\nZa 10 dni przeprowadzimy rutynową rotację kluczy dostępowych SSH na serwerach testowych zgodnie z polityką bezpieczeństwa.\n\nInstrukcję wygenerowania nowej pary kluczy i dodania klucza publicznego znajdziesz w wewnętrznej dokumentacji. Przypominamy: nigdy nie przesyłaj klucza prywatnego ani hasła przez e-mail ani komunikator.\n\nZespół DevOps",
+    receivedAt: "Wtorek, 14:00",
+    links: [
+      {
+        label: "Instrukcja rotacji kluczy SSH",
+        url: "https://docs.firma.example.invalid/devops/rotacja-ssh",
+        httpsNote: "Link prowadzi do wewnętrznej poddomeny docs w firmowej domenie firma.example.invalid.",
+        isSuspicious: false,
+      },
+    ],
+    attachments: [],
+    verdict: "safe",
+    clues: [
+      {
+        title: "10-dniowy termin i brak prośby o dane poufne",
+        explanation: "Wiadomość nie wywiera panicznej presji i wyraźnie przypomina o nieudostępnianiu klucza prywatnego.",
+      },
+      {
+        title: "Spójność domeny firmowej",
+        explanation: "Zarówno nadawca, jak i link do dokumentacji należą do domeny firma.example.invalid.",
+      },
+    ],
+    tips: [
+      "Prawdziwy zespół IT lub DevOps nigdy nie prosi o przesłanie hasła, kodu MFA ani klucza prywatnego.",
+    ],
+    category: "konta i bezpieczeństwo",
+    difficulty: "advanced",
+    active: true,
+  },
+  {
+    senderName: "Fundacja Pomocna Dłoń — podsumowanie",
+    senderEmail: "darczyncy@fundacja-dlon.example.invalid",
+    senderExplanation:
+      "Neutralne zestawienie rocznych darowizn w bezpiecznym PDF ze spójnej domeny fundacji, bez linków płatniczych ani próśb o dane.",
+    recipient: "darczynca@example.invalid",
+    subject: "Roczne zestawienie darowizn za 2026 rok do rozliczenia PIT",
+    body: "Dzień dobry,\n\nDziękujemy za regularne wsparcie naszej fundacji w 2026 roku. W załączniku przesyłamy zbiorcze zestawienie przekazanych darowizn, które może ułatwić roczne rozliczenie podatkowe.\n\nWiadomość ma charakter informacyjny — nie wymaga żadnej odpowiedzi ani wpłaty.\n\nZ wyrazami wdzięczności,\nFundacja Pomocna Dłoń",
+    receivedAt: "Poniedziałek, 10:20",
+    links: [],
+    attachments: [
+      {
+        displayName: "Zestawienie_darowizn_2026.pdf",
+        realName: "Zestawienie_darowizn_2026.pdf",
+        size: "112 KB",
+        explanation: "Bezpieczny dokument PDF ze zgodną nazwą wyświetlaną i rzeczywistą.",
+        isSuspicious: false,
+      },
+    ],
+    verdict: "safe",
+    clues: [
+      {
+        title: "Brak linków do logowania i płatności",
+        explanation: "Wiadomość nie kieruje na żaden formularz ani nie prosi o numer PESEL lub dane bankowe.",
+      },
+      {
+        title: "Spójny nadawca i czysty plik PDF",
+        explanation: "Domena odpowiada nazwie fundacji, a załącznik ma pojedyncze rozszerzenie .pdf.",
+      },
+    ],
+    tips: [
+      "Przed uwzględnieniem zestawienia w rozliczeniu PIT porównaj kwoty z historią własnych przelewów w banku.",
+    ],
+    category: "finanse",
+    difficulty: "advanced",
+    active: true,
+  },
 
   // =========================================================================
-  // ADVANCED — SUSPICIOUS (5)
+  // ADVANCED — SUSPICIOUS (7)
   // =========================================================================
   {
     senderName: "Księgowość — faktura",
@@ -1066,6 +1994,81 @@ const coreSimulationSeedScenarios: ScenarioContent[] = [
       "Czytaj domenę od prawej strony — liczy się główna nazwa domeny, a nie słowa przed myślnikiem lub kropką.",
     ],
     category: "bankowość",
+    difficulty: "advanced",
+    active: true,
+  },
+  {
+    senderName: "Hurtownia BiuroPlus — rozliczenia",
+    senderEmail: "rozliczenia@hurtownia-biuro-pl.example.invalid",
+    senderExplanation:
+      "Atak typu Vendor Email Compromise: obca domena z dopiskiem „-pl” podszywa się pod dostawcę, żąda nagłej zmiany numeru rachunku przed przelewem i dołącza dokument Word z makrami (.docm).",
+    recipient: "ksiegowosc@firma.example.invalid",
+    subject: "Aktualizacja numeru konta bankowego — prośba przed dzisiejszym przelewem",
+    body: "Dzień dobry,\n\nW związku z trwającym audytem w naszym dotychczasowym banku uprzejmie prosimy o skierowanie dzisiejszej płatności za fakturę FV/12/402 na nasz tymczasowy rachunek techniczny.\n\nZaktualizowane oświadczenie z nowym numerem konta zamieszczamy w załączonym dokumencie — po otwarciu prosimy o włączenie edycji, aby wyświetlić pieczęć księgową.\n\nPozdrawiamy,\nDział Rozliczeń BiuroPlus",
+    receivedAt: "Dzisiaj, 11:34",
+    links: [],
+    attachments: [
+      {
+        displayName: "Oswiadczenie_zmiana_rachunku.docx",
+        realName: "Oswiadczenie_zmiana_rachunku.docm",
+        size: "92 KB",
+        explanation: "Plik udaje zwykły dokument .docx, ale w rzeczywistości jest plikiem .docm obsługującym makra mogące uruchomić złośliwy kod.",
+        isSuspicious: true,
+      },
+    ],
+    verdict: "suspicious",
+    clues: [
+      {
+        title: "Nagła prośba o zmianę rachunku przed przelewem",
+        explanation: "Przekierowanie płatności na „tymczasowy rachunek techniczny” w ostatniej chwili to klasyczny schemat wyłudzenia przelewów firmowych.",
+      },
+      {
+        title: "Ukryte rozszerzenie .docm z makrami",
+        explanation: "Rzeczywista nazwa pliku kończy się na .docm, a treść nakłania do włączenia edycji/makr.",
+      },
+    ],
+    tips: [
+      "Każdą prośbę o zmianę numeru konta kontrahenta potwierdzaj telefonicznie pod numerem zapisanym wcześniej w umowie.",
+      "Nie uruchamiaj makr w dokumentach .docm i .xlsm otrzymanych e-mailem.",
+    ],
+    category: "faktury",
+    difficulty: "advanced",
+    active: true,
+  },
+  {
+    senderName: "Panel Chmurowy — wygasający token SSO",
+    senderEmail: "sso@logowanie.firma-auth.example.invalid",
+    senderExplanation:
+      "Podstępna domena z nazwą firmy przed myślnikiem: główna domena to firma-auth.example.invalid, a nie firmowa domena firma.example.invalid.",
+    recipient: "pracownik@firma.example.invalid",
+    subject: "Wymagane odświeżenie sesji SSO — wygaśnięcie za 20 minut",
+    body: "Cześć,\n\nTwój token jednokrotnego logowania (SSO) wymaga pilnego odnowienia po migracji serwera poczty i kalendarza.\n\nJeśli nie zatwierdzisz sesji w ciągu 20 minut i nie wpiszesz bieżącego 6-cyfrowego kodu z aplikacji uwierzytelniającej, utracisz dostęp do spotkań oraz plików zespołowych.",
+    receivedAt: "Dzisiaj, 13:22",
+    links: [
+      {
+        label: "Odśwież sesję SSO teraz",
+        url: "https://logowanie.firma-auth.example.invalid/sso/verify",
+        httpsNote: "Mimo HTTPS główna domena to firma-auth.example.invalid, a nie właściwa domena firmy.",
+        isSuspicious: true,
+        suspiciousDomainPart: "firma-auth.example.invalid",
+      },
+    ],
+    attachments: [],
+    verdict: "suspicious",
+    clues: [
+      {
+        title: "Podszycie przez domenę z myślnikiem",
+        explanation: "Adres logowanie.firma-auth.example.invalid należy do obcej domeny firma-auth, a nie do firma.example.invalid.",
+      },
+      {
+        title: "Wymuszenie podania kodu MFA pod presją 20 minut",
+        explanation: "Wyłudzenie 6-cyfrowego kodu jednorazowego na podstawionej stronie pozwala atakującemu przejąć aktywną sesję.",
+      },
+    ],
+    tips: [
+      "Sprawdzaj główną domenę linku przed wpisaniem hasła lub kodu MFA — samo słowo „firma” przed myślnikiem nie czyni adresu bezpiecznym.",
+    ],
+    category: "konta i bezpieczeństwo",
     difficulty: "advanced",
     active: true,
   },
