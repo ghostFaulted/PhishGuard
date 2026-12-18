@@ -437,45 +437,83 @@
   }
 }
 
-/* PhishGuard dark mail console */
+/* Obsidian Sentinel — Mail Inspection Console */
 .email-viewer {
   background: var(--surface);
-  border-color: color-mix(in srgb, var(--teal) 18%, var(--line));
+  border-color: var(--line);
   box-shadow: var(--shadow-card);
 }
-.email-viewer-bar, .email-viewer-tools { background: var(--surface-soft); }
+.email-viewer-bar, .email-viewer-tools {
+  background: #040605;
+  font-family: var(--font-mono);
+}
 .email-viewer-header, .email-viewer-bar, .email-viewer-tools { border-color: var(--line); }
-.email-viewer-subject { color: var(--ink); }
-.email-viewer-bar-left svg, .email-zone-badge, .email-waveform span { color: var(--focus); }
-.email-zone-trigger, .email-voice-play {
-  color: var(--ink);
-  background: var(--surface-soft);
-  border-color: var(--line);
+.email-viewer-subject {
+  color: #ffffff;
+  font-family: var(--font-display);
+}
+.email-viewer-bar-left svg, .email-zone-badge, .email-waveform span { color: var(--teal); }
+.email-zone-trigger {
+  color: #ffffff;
+  background: #000000;
+  border-color: var(--line-strong);
 }
 .email-zone-trigger:hover, .email-zone-trigger.is-guided {
   border-color: var(--teal);
-  background: color-mix(in srgb, var(--teal) 11%, var(--surface));
+  background: rgba(45, 255, 114, 0.1);
 }
 .email-zone-trigger.is-checked {
-  border-color: var(--green);
-  background: color-mix(in srgb, var(--green) 11%, var(--surface));
+  border-color: rgba(45, 255, 114, 0.65);
+  background: rgba(45, 255, 114, 0.12);
 }
-.email-zone-trigger.is-flagged { border-color: var(--red); }
-.email-zone-badge { background: var(--surface-blue); }
+.email-zone-trigger.is-flagged {
+  border-color: var(--red);
+  background: rgba(255, 68, 93, 0.12);
+}
+.email-zone-badge {
+  background: rgba(45, 255, 114, 0.12);
+  font-family: var(--font-mono);
+}
 .email-zone-trigger.is-checked .email-zone-badge {
-  background: color-mix(in srgb, var(--green) 16%, var(--surface));
-  color: var(--green);
+  background: rgba(45, 255, 114, 0.2);
+  color: var(--teal);
 }
 .email-reveal-box, .email-voice-box, .email-transcript {
   color: var(--ink);
-  background: var(--surface-soft);
+  background: #040605;
   border-color: var(--line);
 }
-.email-reveal-box.is-warning { border-left-color: var(--red); }
-.email-reveal-code { color: var(--ink); background: var(--canvas); border-color: var(--line); }
-.email-link-row { background: var(--surface-soft); border-color: var(--line); }
-.email-fake-link { color: var(--focus); background: var(--surface); border-color: var(--teal); }
-.email-voice-play { color: #071512; background: var(--teal); border-color: var(--teal); }
+.email-reveal-box { border-left-color: var(--teal); }
+.email-reveal-box.is-warning {
+  border-left-color: var(--red);
+  background: rgba(255, 68, 93, 0.1);
+}
+.email-reveal-code {
+  color: var(--teal);
+  background: #000000;
+  border-color: var(--line);
+  font-family: var(--font-mono);
+}
+.email-flag-highlight {
+  background: rgba(255, 68, 93, 0.24);
+  border-bottom-color: var(--red);
+  color: #ffffff;
+}
+.email-flag-tag {
+  background: rgba(255, 68, 93, 0.18);
+  border-color: rgba(255, 68, 93, 0.5);
+  color: #ff94a2;
+  font-family: var(--font-mono);
+}
+.email-link-row { background: #040605; border-color: var(--line-strong); }
+.email-fake-link { color: var(--teal); background: #000000; border-color: var(--teal); }
+.email-voice-play {
+  color: #000000;
+  background: var(--teal);
+  border-color: var(--teal);
+  font-family: var(--font-display);
+  box-shadow: var(--glow);
+}
 .email-viewer-bar, .email-viewer-meta, .email-reveal-box,
 .email-attachment-meta, .email-voice-info span, .email-transcript,
 .email-viewer-tools-hint { font-size: max(16px, 1em); }

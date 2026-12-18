@@ -790,59 +790,75 @@
   }
 }
 
-/* Dark analyzer console — controls, OCR and analysis share one surface system. */
-.mail-grid label, .mail-grid summary, .mail-mode-fieldset legend { color: var(--ink); }
+/* Obsidian Sentinel — Mail Analyzer Console */
+.mail-grid label, .mail-grid summary, .mail-mode-fieldset legend { color: #ffffff; }
 .mail-grid :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select) {
-  background: var(--canvas);
-  border-color: var(--line);
-  color: var(--ink);
+  background: #000000;
+  border-color: var(--line-strong);
+  color: #ffffff;
+  font-size: 16px;
+}
+.mail-grid :is(input, textarea, select)::placeholder { color: var(--muted); opacity: 0.78; }
+.mail-grid :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select):focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(45, 255, 114, 0.18);
 }
 .mail-ocr-box, .mail-mode-option, .mail-privacy-box, .mail-preview-box,
 .mail-empty-signals, .mail-risk-card, .mail-actions-guide, .mail-signal-item {
-  background: var(--surface-soft);
-  border-color: color-mix(in srgb, var(--teal) 17%, var(--line));
+  background: #040605;
+  border-color: var(--line);
   color: var(--ink);
 }
+.mail-ocr-box { border-color: rgba(45, 255, 114, 0.34); }
 .mail-mode-option.is-active, .mail-signal-item:hover, .mail-signal-item.is-selected {
-  background: var(--surface-blue);
+  background: rgba(45, 255, 114, 0.09);
   border-color: var(--teal);
 }
 .mail-mode-option strong, .mail-signal-top strong, .mail-risk-head h4,
-.mail-preview-header strong, .mail-preview-text, .mail-row { color: var(--ink); }
+.mail-preview-header strong, .mail-preview-text, .mail-row { color: #ffffff; }
 .mail-mode-badge {
-  background: color-mix(in srgb, var(--green) 14%, var(--surface));
-  color: var(--green);
+  background: rgba(45, 255, 114, 0.14);
+  border: 1px solid rgba(45, 255, 114, 0.35);
+  color: var(--teal);
+  font-family: var(--font-mono);
 }
 .mail-link-button, .mail-fragment-chip, .mail-preview-text.is-body,
 .mail-score-card, .mail-report .mail-note {
-  background: var(--surface);
+  background: #000000;
   color: var(--ink);
   border-color: var(--line);
 }
+.mail-status-banner.is-info {
+  background: rgba(45, 255, 114, 0.08);
+  border-color: rgba(45, 255, 114, 0.3);
+}
 .mail-status-banner.is-success {
-  background: color-mix(in srgb, var(--green) 12%, var(--surface));
-  border-color: color-mix(in srgb, var(--green) 40%, var(--line));
+  background: rgba(45, 255, 114, 0.1);
+  border-color: rgba(45, 255, 114, 0.42);
 }
 .mail-status-banner.is-warning {
-  background: color-mix(in srgb, #c99a45 13%, var(--surface));
-  border-color: color-mix(in srgb, #c99a45 42%, var(--line));
+  background: rgba(255, 190, 59, 0.11);
+  border-color: rgba(255, 190, 59, 0.42);
 }
 .mail-status-banner.is-error {
-  background: color-mix(in srgb, var(--red) 12%, var(--surface));
-  border-color: color-mix(in srgb, var(--red) 48%, var(--line));
+  background: rgba(255, 68, 93, 0.11);
+  border-color: rgba(255, 68, 93, 0.46);
 }
-.mail-risk-pill.is-low { color: var(--green); background: color-mix(in srgb, var(--green) 14%, var(--surface)); }
-.mail-risk-pill.is-medium { color: #ffdc9e; background: #40351f; }
-.mail-risk-pill.is-high { color: #ffb8c0; background: #43262b; }
-.mail-risk-fill.is-low { background: var(--green); }
-.mail-score-card strong, .mail-report h3, .mail-checklist li strong { color: var(--ink); }
-.mail-mark, .mail-fragment-chip mark { background: #735b18; color: #fff0b7; }
-.mail-mark-active { background: #b17a16; color: #fff; outline-color: #f3c85b; }
+.mail-risk-pill { font-family: var(--font-mono); }
+.mail-risk-pill.is-low { color: var(--teal); background: rgba(45, 255, 114, 0.14); border: 1px solid rgba(45, 255, 114, 0.36); }
+.mail-risk-pill.is-medium { color: #ffd475; background: rgba(255, 190, 59, 0.16); border: 1px solid rgba(255, 190, 59, 0.4); }
+.mail-risk-pill.is-high { color: #ff94a2; background: rgba(255, 68, 93, 0.18); border: 1px solid rgba(255, 68, 93, 0.44); }
+.mail-risk-fill.is-low { background: var(--teal); }
+.mail-score-card strong, .mail-report h3, .mail-checklist li strong { color: #ffffff; }
+.mail-report h3 { font-family: var(--font-display); }
+.mail-score-card strong, .mail-score-key, .mail-raw-score, .mail-severity-tag { font-family: var(--font-mono); }
+.mail-mark, .mail-fragment-chip mark { background: rgba(255, 190, 59, 0.25); color: #ffe7ad; }
+.mail-mark-active { background: #d98216; color: #000000; outline-color: #ffd475; }
 .mail-ocr-sub, .mail-ocr-progress-row, .mail-mode-option strong,
 .mail-mode-option small, .mail-privacy-box p, .mail-status-banner,
 .mail-risk-card .mail-rationale p, .mail-signals-hint, .mail-signal-item p,
 .mail-preview-text, .mail-row, .mail-checklist, .mail-note { font-size: max(16px, 1em); }
 .mail-field-opt, .mail-ocr-limit, .mail-model-meta, .mail-raw-score,
 .mail-score-key, .mail-severity-tag, .mail-preview-label, .mail-preview-header span {
-  font-size: 16px;
+  font-size: 14px;
 }

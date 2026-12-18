@@ -56,9 +56,9 @@ export function MatrixLoader() {
     let drops: number[] = Array.from({ length: columns }, () => Math.floor(Math.random() * rows));
 
     const drawStep = () => {
-      ctx.fillStyle = 'rgba(3, 10, 8, 0.14)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
       ctx.fillRect(0, 0, width, height);
-      ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+      ctx.font = `600 ${fontSize}px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
 
       for (let i = 0; i < columns; i++) {
         const char = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
@@ -66,7 +66,7 @@ export function MatrixLoader() {
         const y = drops[i] * fontSize;
 
         if (y > 0) {
-          ctx.fillStyle = Math.random() > 0.85 ? '#c6ffdf' : '#18d86b';
+          ctx.fillStyle = Math.random() > 0.86 ? '#d9ffe6' : '#00ff41';
           ctx.fillText(char, x, y);
         }
 
@@ -89,7 +89,7 @@ export function MatrixLoader() {
       columns = Math.ceil(width / fontSize);
       rows = Math.ceil(height / fontSize);
       drops = Array.from({ length: columns }, (_, i) => drops[i] ?? Math.floor(Math.random() * rows));
-      ctx.fillStyle = '#030a08';
+      ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, width, height);
       for (let step = 0; step < 12; step++) {
         drawStep();
