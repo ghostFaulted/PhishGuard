@@ -27,6 +27,8 @@ import { CertificateSection } from './components/certificate-section';
 import './components/certificate-section.css';
 import { Button, Card, Modal, ProgressBar } from '@/components/phishguard-ui';
 
+import { TrainingModule } from '@/components/TrainingModule';
+
 const queryClient = new QueryClient();
 
 function Home() {
@@ -151,24 +153,9 @@ function Home() {
                 <div className="eyebrow"><span className="eyebrow-dot" />Etap pierwszy</div>
                 <h2 id="training-title">Szkolenie, które mówi po ludzku.</h2>
               </div>
-              <p>Przygotowujemy przejrzyste miejsce na przyszły moduł szkoleniowy. Ta część jest jeszcze w budowie.</p>
+              <p>Bez zegara i bez punktów. Krok po kroku przećwiczysz sprawdzanie wiadomości biznesowych w erze AI.</p>
             </div>
-            <div className="module-layout">
-              <Card className="primary-module">
-                <div className="module-meta"><Clock3 size={16} /> Moduł w przygotowaniu</div>
-                <div className="eyebrow"><span className="eyebrow-dot" />Miejsce na moduł</div>
-                <h3>Tu pojawi się szkolenie</h3>
-                <p>Przyszłe materiały będą wyjaśniać ważne tematy prostymi słowami i w spokojnym tempie.</p>
-                <span className="coming-soon"><CircleHelp size={15} /> Treści zostaną dodane później</span>
-              </Card>
-              <Card>
-                <div className="module-meta"><ShieldCheck size={16} /> Bez pośpiechu</div>
-                <div className="eyebrow"><span className="eyebrow-dot" />Dla każdego</div>
-                <h3>Jedna czytelna przestrzeń</h3>
-                <p>Projektujemy ją z myślą o firmach, osobach prywatnych, seniorach i młodzieży.</p>
-                <span className="coming-soon"><Check size={15} /> Jasny język i wygodna obsługa</span>
-              </Card>
-            </div>
+            <TrainingModule />
           </div>
         </section>
 
