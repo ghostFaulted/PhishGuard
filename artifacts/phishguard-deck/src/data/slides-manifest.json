@@ -1,0 +1,74 @@
+[
+  {
+    "id": "e6a1b9c2-4f31-4b8d-9a10-100000000001",
+    "position": 1,
+    "filepath": "src/pages/slides/CoverSlide.tsx",
+    "title": "PhishGuard",
+    "description": "Cover slide introducing PhishGuard phishing defense platform",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e6a1b9c2-4f31-4b8d-9a10-100000000002",
+    "position": 2,
+    "filepath": "src/pages/slides/WhyPhishingWorksSlide.tsx",
+    "title": "Why Phishing Still Works",
+    "description": "Three reasons inbox phishing succeeds and why active practice is needed",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e6a1b9c2-4f31-4b8d-9a10-100000000003",
+    "position": 3,
+    "filepath": "src/pages/slides/DefenseLoopSlide.tsx",
+    "title": "One Complete Defense Loop",
+    "description": "Four core PhishGuard modules: Learn, Prove, Check, and Protect",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e6a1b9c2-4f31-4b8d-9a10-100000000004",
+    "position": 4,
+    "filepath": "src/pages/slides/InteractiveTrainingSlide.tsx",
+    "title": "Interactive Phishing Training",
+    "description": "Guided exercises teaching concrete email inspection habits",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e6a1b9c2-4f31-4b8d-9a10-100000000005",
+    "position": 5,
+    "filepath": "src/pages/slides/InboxSimulationSlide.tsx",
+    "title": "Realistic Inbox Simulation Test",
+    "description": "10-message simulated inbox test with post-test breakdown",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e6a1b9c2-4f31-4b8d-9a10-100000000006",
+    "position": 6,
+    "filepath": "src/pages/slides/CertificateSlide.tsx",
+    "title": "Shareable Certificate of Completion",
+    "description": "60% unlock threshold, typo protection, PNG/PDF export, and LinkedIn sharing",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e6a1b9c2-4f31-4b8d-9a10-100000000007",
+    "position": 7,
+    "filepath": "src/pages/slides/EmailAnalyzerSlide.tsx",
+    "title": "Privacy-First Email & Screenshot Analyzer",
+    "description": "Local heuristics, optional AI, OCR screenshot analysis, and zero data storage",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e6a1b9c2-4f31-4b8d-9a10-100000000008",
+    "position": 8,
+    "filepath": "src/pages/slides/BrowserExtensionSlide.tsx",
+    "title": "Real-Time Browser Extension",
+    "description": "Manifest V3 extension running the local engine across Gmail and Outlook",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e6a1b9c2-4f31-4b8d-9a10-100000000009",
+    "position": 9,
+    "filepath": "src/pages/slides/ArchitectureCloseSlide.tsx",
+    "title": "Built for Speed, Privacy, and Clarity",
+    "description": "Unified TypeScript monorepo, dual visual identity, and 100% free positioning",
+    "speakerNotes": ""
+  }
+]
