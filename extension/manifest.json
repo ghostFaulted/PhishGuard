@@ -7,7 +7,9 @@
   "host_permissions": [
     "https://mail.google.com/*",
     "https://outlook.live.com/*",
-    "https://outlook.office.com/*"
+    "https://outlook.office.com/*",
+    "https://outlook.office365.com/*",
+    "https://outlook.cloud.microsoft/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -27,7 +29,9 @@
       "matches": [
         "https://mail.google.com/*",
         "https://outlook.live.com/*",
-        "https://outlook.office.com/*"
+        "https://outlook.office.com/*",
+        "https://outlook.office365.com/*",
+        "https://outlook.cloud.microsoft/*"
       ],
       "js": ["analyzer.js", "selectors.js", "src/extract-message.js", "content.js"],
       "css": ["content.css"],
