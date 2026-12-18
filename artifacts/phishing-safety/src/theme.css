@@ -39,24 +39,24 @@
 .light {
   color-scheme: light;
   --navy: #0a0b0d;
-  --teal: #0f9d58;
-  --teal-deep: #0b8043;
-  --cyan: #0d8a6a;
+  --teal: #7c2dff;
+  --teal-deep: #6b1ef5;
+  --cyan: #9b4dff;
   --green: #0f9d58;
   --amber: #b4690e;
   --red: #c62839;
   --ink: #0a0b0d;
-  --muted: #4b5563;
+  --muted: #3f4650;
   --surface: #ffffff;
   --surface-soft: #eaedf0;
-  --surface-blue: #e7f5ed;
+  --surface-blue: #f3ebff;
   --canvas: #f3f4f6;
   --line: #d4d8de;
   --line-strong: #b8bec7;
-  --line-accent: rgba(15, 157, 88, 0.36);
-  --focus: #0b8043;
+  --line-accent: rgba(124, 45, 255, 0.38);
+  --focus: #7c2dff;
   --shadow-card: 0 12px 32px rgba(10, 11, 13, 0.06);
   --shadow-pop: 0 24px 64px rgba(10, 11, 13, 0.14);
-  --glow: 0 0 20px rgba(15, 157, 88, 0.14);
-  --glow-strong: 0 0 28px rgba(15, 157, 88, 0.22);
+  --glow: 0 0 22px rgba(124, 45, 255, 0.22);
+  --glow-strong: 0 0 32px rgba(124, 45, 255, 0.34);
 }
