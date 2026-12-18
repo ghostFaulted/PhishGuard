@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root {
+  color-scheme: light;
+  --navy: #0f2b46;
+  --teal: #1fb5a8;
+  --teal-deep: #087b74;
+  --red: #a9333d;
+  --green: #17734f;
+  --ink: #173149;
+  --muted: #53697b;
+  --surface: #ffffff;
+  --surface-soft: #f1f7f7;
+  --surface-blue: #e8f1f5;
+  --canvas: #f6f9f9;
+  --line: #d6e2e6;
+  --focus: #0e8179;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Manrope', 'DM Sans', sans-serif;
+  --font-size-base: 16px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-card: 0 10px 30px rgba(15, 43, 70, .07);
+  --shadow-pop: 0 24px 70px rgba(15, 43, 70, .18);
+  --page-width: 1160px;
+}
+
+.dark {
+  color-scheme: dark;
+  --ink: #e9f1f5;
+  --muted: #b0c1cd;
+  --surface: #18364e;
+  --surface-soft: #1d4058;
+  --surface-blue: #20465d;
+  --canvas: #102a40;
+  --line: #36566b;
+  --focus: #63d5ca;
+  --shadow-card: 0 12px 34px rgba(0, 0, 0, .2);
+  --shadow-pop: 0 24px 70px rgba(0, 0, 0, .38);
+}
