@@ -19,6 +19,14 @@ import './EmailViewer.css';
 
 export type InspectionZone = 'sender' | 'link' | 'attachment' | 'verify';
 export type GmailActionType = 'archive' | 'report' | 'delete' | 'click-link' | 'verify';
+export type EmailViewerTool =
+  | 'sender'
+  | 'linkPreview'
+  | 'attachment'
+  | 'actions'
+  | 'verification'
+  | 'glossary'
+  | 'folders';
 export type HighlightTarget = InspectionZone | 'report';
 
 export interface GuidedCoachmark {
@@ -42,6 +50,7 @@ export interface EmailAttachmentItem {
   size: string;
   explanation: string;
   isSuspicious: boolean;
+  flagPart?: string;
 }
 
 export interface EmailVoiceNoteItem {
@@ -61,6 +70,7 @@ export interface EmailMessageData {
   id: string;
   senderName: string;
   senderEmail: string;
+  replyTo?: string;
   senderFlagPart?: string;
   senderFlagLabel?: string;
   senderExplanation: string;
@@ -70,6 +80,7 @@ export interface EmailMessageData {
   bodyParagraphs: EmailBodySegment[][];
   link?: EmailLinkItem;
   attachment?: EmailAttachmentItem;
+  attachments?: EmailAttachmentItem[];
   voiceNote?: EmailVoiceNoteItem;
   verifyExplanation: string;
 }
@@ -85,7 +96,21 @@ export interface EmailViewerProps {
   onGmailAction?: (action: GmailActionType) => void;
   onOpenGlossary?: () => void;
   showRedFlags?: boolean;
+  hideInspectionHints?: boolean;
+  visibleTools?: readonly EmailViewerTool[];
+  visibleActions?: readonly GmailActionType[];
+  onAttachmentInspect?: (index: number) => void;
 }
+
+const ALL_VISIBLE_TOOLS: readonly EmailViewerTool[] = [
+  'sender',
+  'linkPreview',
+  'attachment',
+  'actions',
+  'verification',
+  'glossary',
+  'folders',
+];
 
 function getInitials(name: string): string {
   const words = name.replace(/[—–-].*$/, '').trim().split(/\s+/).filter(Boolean);
@@ -129,15 +154,27 @@ export function EmailViewer({
   onGmailAction,
   onOpenGlossary,
   showRedFlags = false,
+  hideInspectionHints = false,
+  visibleTools,
+  visibleActions,
+  onAttachmentInspect,
 }: EmailViewerProps) {
   const [senderOpen, setSenderOpen] = useState(false);
   const [linkHovered, setLinkHovered] = useState(false);
   const [linkPinned, setLinkPinned] = useState(false);
-  const [attachmentOpen, setAttachmentOpen] = useState(false);
+  const [openAttachments, setOpenAttachments] = useState<Record<number, boolean>>({});
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [tutorialToolbarHint, setTutorialToolbarHint] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechStatus, setSpeechStatus] = useState<string | null>(null);
+  const tools = new Set(visibleTools ?? ALL_VISIBLE_TOOLS);
+  const hasTool = (tool: EmailViewerTool) => tools.has(tool);
+  const actions = visibleActions ?? (['archive', 'report', 'delete'] as const);
+  const toolbarActions = actions.filter(
+    (action): action is 'archive' | 'report' | 'delete' =>
+      action === 'archive' || action === 'report' || action === 'delete',
+  );
+  const revealHints = !hideInspectionHints || showRedFlags;
 
   const speechSupported =
     typeof window !== 'undefined' &&
@@ -159,7 +196,7 @@ export function EmailViewer({
     setSenderOpen(false);
     setLinkHovered(false);
     setLinkPinned(false);
-    setAttachmentOpen(false);
+    setOpenAttachments({});
     setVerifyOpen(false);
     setTutorialToolbarHint(null);
     setSpeechStatus(null);
@@ -195,11 +232,6 @@ export function EmailViewer({
     setLinkPinned(true);
     onZoneActivate?.('link');
     onGmailAction?.('click-link');
-  };
-
-  const handleAttachmentToggle = () => {
-    setAttachmentOpen((prev) => !prev);
-    onZoneActivate?.('attachment');
   };
 
   const handleVerifyClick = () => {
@@ -271,13 +303,13 @@ export function EmailViewer({
     }
   };
 
-  const showSenderDetails = senderOpen || showRedFlags;
+  const attachments = email.attachments ?? (email.attachment ? [email.attachment] : []);
+  const showSenderDetails =
+    hasTool('sender') && (senderOpen || showRedFlags);
   const showUrlPreview =
+    hasTool('linkPreview') &&
     Boolean(email.link) &&
     (linkHovered || linkPinned || Boolean(activatedZones.link) || showRedFlags);
-  const showAttachmentDetails =
-    Boolean(email.attachment) &&
-    (attachmentOpen || (showRedFlags && Boolean(email.attachment?.isSuspicious)));
 
   const activeFolder: 'inbox' | 'spam' | 'archive' =
     selectedAction === 'report'
@@ -291,8 +323,19 @@ export function EmailViewer({
       ? ACTION_STATUS_LABELS[selectedAction]
       : tutorialToolbarHint ?? null;
 
+  const frameClasses = [
+    'gmail-frame',
+    !hasTool('folders') ? 'gmail-frame--no-folders' : '',
+    !hasTool('verification') && !(hasTool('glossary') && onOpenGlossary)
+      ? 'gmail-frame--no-rail'
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div className="gmail-frame" data-testid={`email-viewer-${email.id}`}>
+    <div className={frameClasses} data-testid={`email-viewer-${email.id}`}>
+      {hasTool('folders') && (
       <aside className="gmail-sidebar" aria-label="Foldery poczty">
         <div className={`gmail-folder${activeFolder === 'inbox' ? ' is-active' : ''}`}>
           <Inbox size={16} aria-hidden="true" />
@@ -312,40 +355,34 @@ export function EmailViewer({
           {activeFolder === 'archive' && <span className="gmail-folder-count">1</span>}
         </div>
       </aside>
+      )}
 
       <div className="gmail-main">
+        {hasTool('actions') && toolbarActions.length > 0 && (
         <div className="gmail-toolbar" role="toolbar" aria-label="Akcje wiadomości">
           <div className="gmail-toolbar-actions">
-            <button
-              type="button"
-              className={`gmail-action-btn${selectedAction === 'archive' ? ' is-selected' : ''}`}
-              onClick={() => handleToolbarAction('archive')}
-              aria-pressed={selectedAction === 'archive'}
-              data-testid="gmail-action-archive"
-            >
-              <Archive size={16} aria-hidden="true" />
-              <span>Archiwizuj</span>
-            </button>
-            <button
-              type="button"
-              className={`gmail-action-btn is-report${isTarget('report') ? ' is-coachmark-target' : ''}${selectedAction === 'report' ? ' is-selected' : ''}`}
-              onClick={() => handleToolbarAction('report')}
-              aria-pressed={selectedAction === 'report'}
-              data-testid="gmail-action-report"
-            >
-              <ShieldAlert size={16} aria-hidden="true" />
-              <span>Zgłoś phishing</span>
-            </button>
-            <button
-              type="button"
-              className={`gmail-action-btn${selectedAction === 'delete' ? ' is-selected' : ''}`}
-              onClick={() => handleToolbarAction('delete')}
-              aria-pressed={selectedAction === 'delete'}
-              data-testid="gmail-action-delete"
-            >
-              <Trash2 size={16} aria-hidden="true" />
-              <span>Usuń</span>
-            </button>
+            {toolbarActions.map((action) => {
+              const actionContent = {
+                archive: { label: 'Archiwizuj', icon: <Archive size={16} aria-hidden="true" />, className: '' },
+                report: { label: 'Zgłoś phishing', icon: <ShieldAlert size={16} aria-hidden="true" />, className: ' is-report' },
+                delete: { label: 'Usuń', icon: <Trash2 size={16} aria-hidden="true" />, className: '' },
+              } as const;
+              const content = actionContent[action];
+              const targetClass = action === 'report' && isTarget('report') ? ' is-coachmark-target' : '';
+              return (
+                <button
+                  key={action}
+                  type="button"
+                  className={`gmail-action-btn${content.className}${targetClass}${selectedAction === action ? ' is-selected' : ''}`}
+                  onClick={() => handleToolbarAction(action)}
+                  aria-pressed={selectedAction === action}
+                  data-testid={`gmail-action-${action}`}
+                >
+                  {content.icon}
+                  <span>{content.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {statusText && (
@@ -354,6 +391,7 @@ export function EmailViewer({
             </span>
           )}
         </div>
+        )}
 
         {activeCoachmark && (
           <div
@@ -374,13 +412,15 @@ export function EmailViewer({
             <div className="gmail-header">
               <div className="gmail-subject-row">
                 <h3 className="gmail-subject">{email.subject}</h3>
-                <span className="gmail-inbox-tag">
-                  {activeFolder === 'spam'
-                    ? 'Spam'
-                    : activeFolder === 'archive'
-                      ? 'Archiwum'
-                      : 'Odebrane'}
-                </span>
+                {hasTool('folders') && (
+                  <span className="gmail-inbox-tag">
+                    {activeFolder === 'spam'
+                      ? 'Spam'
+                      : activeFolder === 'archive'
+                        ? 'Archiwum'
+                        : 'Odebrane'}
+                  </span>
+                )}
               </div>
 
               <div className="gmail-sender-row">
@@ -394,7 +434,7 @@ export function EmailViewer({
                     <span className="gmail-date">{email.date}</span>
                   </div>
 
-                  <button
+                  {hasTool('sender') && <button
                     type="button"
                     className={`gmail-sender-toggle${isTarget('sender') ? ' is-coachmark-target' : ''}${activatedZones.sender ? ' is-inspected' : ''}${showRedFlags && email.senderFlagPart ? ' is-flagged' : ''}`}
                     onClick={handleSenderToggle}
@@ -408,13 +448,13 @@ export function EmailViewer({
                       aria-hidden="true"
                       className={showSenderDetails ? 'is-rotated' : undefined}
                     />
-                  </button>
+                  </button>}
                 </div>
               </div>
 
               {showSenderDetails && (
                 <div
-                  className={`gmail-sender-popover${email.senderFlagPart ? ' is-warning' : ''}`}
+                  className={`gmail-sender-popover${revealHints && email.senderFlagPart ? ' is-warning' : ''}`}
                   data-testid="sender-details"
                 >
                   <dl className="gmail-meta-list">
@@ -426,7 +466,7 @@ export function EmailViewer({
                         {renderWithHighlight(
                           email.senderEmail,
                           email.senderFlagPart,
-                          Boolean(email.senderFlagPart),
+                          revealHints && Boolean(email.senderFlagPart),
                         )}
                         &gt;
                       </dd>
@@ -435,12 +475,26 @@ export function EmailViewer({
                       <dt>do:</dt>
                       <dd>{email.recipient}</dd>
                     </div>
+                    {email.replyTo && (
+                      <div>
+                        <dt>Reply-To:</dt>
+                        <dd>
+                          {renderWithHighlight(
+                            email.replyTo,
+                            email.senderFlagPart,
+                            revealHints && Boolean(email.senderFlagPart),
+                          )}
+                        </dd>
+                      </div>
+                    )}
                     <div>
                       <dt>data:</dt>
                       <dd>{email.date}</dd>
                     </div>
                   </dl>
-                  <p className="gmail-detail-note">{email.senderExplanation}</p>
+                  {revealHints && email.senderExplanation && (
+                    <p className="gmail-detail-note">{email.senderExplanation}</p>
+                  )}
                 </div>
               )}
             </div>
@@ -513,7 +567,7 @@ export function EmailViewer({
                 </div>
               )}
 
-              {email.link && (
+              {email.link && hasTool('linkPreview') && (
                 <p className="gmail-link-paragraph">
                   <button
                     type="button"
@@ -530,50 +584,70 @@ export function EmailViewer({
                 </p>
               )}
 
-              {email.attachment && (
+              {attachments.length > 0 && hasTool('attachment') && (
                 <div className="gmail-attachments">
-                  <button
-                    type="button"
-                    className={`gmail-attachment-tile${isTarget('attachment') ? ' is-coachmark-target' : ''}${activatedZones.attachment ? ' is-inspected' : ''}${showRedFlags && email.attachment.isSuspicious ? ' is-flagged' : ''}`}
-                    onClick={handleAttachmentToggle}
-                    aria-expanded={showAttachmentDetails}
-                    data-testid="zone-attachment"
-                  >
-                    <span className="gmail-attachment-icon" aria-hidden="true">
-                      {email.attachment.isSuspicious && showAttachmentDetails ? (
-                        <FileWarning size={18} />
-                      ) : (
-                        <FileText size={18} />
-                      )}
-                    </span>
-                    <span className="gmail-attachment-text">
-                      <strong>{email.attachment.displayName}</strong>
-                      <span>{email.attachment.size} · Podgląd metadanych</span>
-                    </span>
-                  </button>
+                  {attachments.map((attachment, index) => {
+                    const detailsOpen = Boolean(openAttachments[index]) ||
+                      (showRedFlags && attachment.isSuspicious);
+                    const highlightPart =
+                      attachment.flagPart ??
+                      (attachment.realName.endsWith('.pdf.exe') ? '.pdf.exe' : undefined);
+                    return (
+                      <div className="gmail-attachment-item" key={`${attachment.realName}-${index}`}>
+                        <button
+                          type="button"
+                          className={`gmail-attachment-tile${isTarget('attachment') ? ' is-coachmark-target' : ''}${activatedZones.attachment ? ' is-inspected' : ''}${showRedFlags && attachment.isSuspicious ? ' is-flagged' : ''}`}
+                          onClick={() => {
+                            setOpenAttachments((prev) => ({
+                              ...prev,
+                              [index]: !prev[index],
+                            }));
+                            onZoneActivate?.('attachment');
+                            onAttachmentInspect?.(index);
+                          }}
+                          aria-expanded={detailsOpen}
+                          data-testid={index === 0 ? 'zone-attachment' : `zone-attachment-${index}`}
+                        >
+                          <span className="gmail-attachment-icon" aria-hidden="true">
+                            {revealHints && attachment.isSuspicious && detailsOpen ? (
+                              <FileWarning size={18} />
+                            ) : (
+                              <FileText size={18} />
+                            )}
+                          </span>
+                          <span className="gmail-attachment-text">
+                            <strong>{attachment.displayName}</strong>
+                            <span>{attachment.size} · Podgląd metadanych</span>
+                          </span>
+                        </button>
 
-                  {showAttachmentDetails && (
-                    <div
-                      className={`gmail-attachment-meta-card${email.attachment.isSuspicious ? ' is-warning' : ''}`}
-                      data-testid="attachment-details"
-                    >
-                      <div className="gmail-attachment-realname">
-                        <strong>Pełna nazwa pliku: </strong>
-                        {renderWithHighlight(
-                          email.attachment.realName,
-                          '.pdf.exe',
-                          email.attachment.isSuspicious,
+                        {detailsOpen && (
+                          <div
+                            className={`gmail-attachment-meta-card${revealHints && attachment.isSuspicious ? ' is-warning' : ''}`}
+                            data-testid={index === 0 ? 'attachment-details' : `attachment-details-${index}`}
+                          >
+                            <div className="gmail-attachment-realname">
+                              <strong>Pełna nazwa pliku: </strong>
+                              {renderWithHighlight(
+                                attachment.realName,
+                                highlightPart,
+                                revealHints && attachment.isSuspicious,
+                              )}
+                            </div>
+                            {revealHints && attachment.explanation && (
+                              <p className="gmail-detail-note">{attachment.explanation}</p>
+                            )}
+                          </div>
                         )}
                       </div>
-                      <p className="gmail-detail-note">{email.attachment.explanation}</p>
-                    </div>
-                  )}
+                    );
+                  })}
                 </div>
               )}
             </div>
           </div>
 
-          {verifyOpen && (
+          {hasTool('verification') && verifyOpen && (
             <aside className="gmail-verify-drawer" data-testid="verify-details">
               <div className="gmail-verify-head">
                 <strong>
@@ -593,11 +667,11 @@ export function EmailViewer({
           )}
         </div>
 
-        {email.link && (
+        {email.link && hasTool('linkPreview') && (
           <div className="gmail-status-footer">
             {showUrlPreview ? (
               <div
-                className={`gmail-url-status-bar${email.link.isSuspicious ? ' is-warning' : ''}`}
+                className={`gmail-url-status-bar${revealHints && email.link.isSuspicious ? ' is-warning' : ''}`}
                 role="status"
                 aria-live="polite"
                 data-testid="link-preview"
@@ -607,23 +681,26 @@ export function EmailViewer({
                   {renderWithHighlight(
                     email.link.realUrl,
                     email.link.suspiciousDomainPart,
-                    email.link.isSuspicious,
+                    revealHints && email.link.isSuspicious,
                   )}
                 </div>
-                <span className="gmail-url-status-note">{email.link.httpsNote}</span>
+                {revealHints && email.link.httpsNote && (
+                  <span className="gmail-url-status-note">{email.link.httpsNote}</span>
+                )}
               </div>
             ) : (
               <div className="gmail-url-status-placeholder">
                 <Lock size={13} aria-hidden="true" />
-                <span>Najedź na link, aby zobaczyć prawdziwy adres URL.</span>
+                <span>Najedź lub stuknij link, aby zobaczyć prawdziwy adres URL.</span>
               </div>
             )}
           </div>
         )}
       </div>
 
+      {(hasTool('verification') || (hasTool('glossary') && onOpenGlossary)) && (
       <aside className="gmail-right-rail" aria-label="Narzędzia pomocnicze">
-        <button
+        {hasTool('verification') && <button
           type="button"
           className={`gmail-rail-btn${isTarget('verify') ? ' is-coachmark-target' : ''}${selectedAction === 'verify' || verifyOpen ? ' is-active' : ''}`}
           onClick={handleVerifyClick}
@@ -632,9 +709,9 @@ export function EmailViewer({
         >
           <PhoneCall size={18} aria-hidden="true" />
           <span>Weryfikuj kontakt</span>
-        </button>
+        </button>}
 
-        {onOpenGlossary && (
+        {hasTool('glossary') && onOpenGlossary && (
           <button
             type="button"
             className="gmail-rail-btn"
@@ -646,6 +723,7 @@ export function EmailViewer({
           </button>
         )}
       </aside>
+      )}
     </div>
   );
 }
