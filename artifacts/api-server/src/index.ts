@@ -1,3 +1,4 @@
+import { pool, seedSimulationScenarios } from "@workspace/db";
 import app from "./app";
 import { logger } from "./lib/logger";
 
@@ -15,11 +16,31 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-app.listen(port, (err) => {
-  if (err) {
-    logger.error({ err }, "Error listening on port");
+async function startServer(): Promise<void> {
+  try {
+    const result = await seedSimulationScenarios();
+    logger.info(
+      {
+        insertedCount: result.insertedCount,
+        existingCount: result.existingCount,
+        totalCount: result.totalCount,
+      },
+      "Simulation scenarios seed check complete",
+    );
+  } catch (err) {
+    logger.error({ err }, "Failed to seed simulation scenarios during startup");
+    await pool.end().catch(() => {});
     process.exit(1);
   }
 
-  logger.info({ port }, "Server listening");
-});
+  app.listen(port, (err) => {
+    if (err) {
+      logger.error({ err }, "Error listening on port");
+      process.exit(1);
+    }
+
+    logger.info({ port }, "Server listening");
+  });
+}
+
+void startServer();
