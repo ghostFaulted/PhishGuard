@@ -113,7 +113,7 @@ a { color: inherit; }
   background: rgba(45, 255, 114, 0.08);
   border-color: rgba(45, 255, 114, 0.25);
 }
-.nav-actions { display: flex; align-items: center; gap: 10px; }
+.nav-actions { display: none; align-items: center; gap: 10px; }
 .icon-button {
   width: 44px;
   height: 44px;
@@ -937,7 +937,7 @@ h1, h2, h3, p { margin-top: 0; }
   .brand-mark { width: 34px; height: 34px; }
   .nav-cta { display: none; }
   .menu-toggle { display: grid; }
-  .nav-actions { margin-left: auto; }
+  .nav-actions { display: flex; margin-left: auto; }
   .nav-links {
     display: none;
     position: absolute;
