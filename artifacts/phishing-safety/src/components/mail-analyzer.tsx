@@ -22,7 +22,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { Button, Card, ProgressBar } from "./phishguard-ui";
+import { Button, Card, Modal, ProgressBar } from "./phishguard-ui";
 import {
   resolveSenderFields,
   runBrowserOcr,
@@ -632,6 +632,8 @@ export function MailAnalyzer() {
   const [mail, setMail] = useState<MailFormState>(BLANK_MAIL);
   const [sample, setSample] = useState("");
   const [mode, setMode] = useState<"combined" | "local">("combined");
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
   const [analyzedMail, setAnalyzedMail] = useState<MailFormState | null>(null);
   const [model, setModel] = useState<ModelState | null>(null);
   const [ocr, setOcr] = useState<OcrUiState>({
@@ -913,7 +915,7 @@ export function MailAnalyzer() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!hasAnyInput || ocr.status === "running") return;
+            if (!hasAnyInput || !privacyAccepted || ocr.status === "running") return;
             runAnalysis();
           }}
           noValidate
@@ -1137,15 +1139,50 @@ export function MailAnalyzer() {
             />
           </label>
 
-          {/* Informacja o prywatności przed analizą */}
-          <div className="mail-privacy-box" data-testid="privacy-notice">
-            <Lock size={17} aria-hidden="true" />
-            <p>
-              <strong>Prywatność:</strong>{" "}
-              {mode === "local"
-                ? "W trybie lokalnym wszystko zostaje w przeglądarce — zrzut ekranu odczytuje lokalny OCR, a analiza używa wyłącznie lokalnych reguł bez wysyłania danych."
-                : "W trybie dokładniejszym zrzut ekranu jest odczytywany na serwerze aplikacji bez zapisywania, a po kliknięciu „Analizuj maila” do modelu trafiają wyłącznie temat i treść (również bez zapisywania). Nadawca i domeny są sprawdzane lokalnie."}
-            </p>
+          {/* Informacja i akceptacja polityki prywatności przed analizą */}
+          <div
+            className={`mail-privacy-box${privacyAccepted ? " is-accepted" : ""}`}
+            data-testid="privacy-notice"
+          >
+            <div className="mail-privacy-summary">
+              <Lock size={17} aria-hidden="true" />
+              <p>
+                <strong>Polityka prywatności:</strong> Nie pobieramy żadnych
+                danych osobowych i nigdzie ich nie zapisujemy.{" "}
+                {mode === "local"
+                  ? "W trybie lokalnym wszystko zostaje wyłącznie w Twojej przeglądarce."
+                  : "Treść wiadomości i zrzut ekranu są przetwarzane wyłącznie jednorazowo na potrzeby analizy i nigdy nie są nigdzie zapisywane."}
+              </p>
+            </div>
+
+            <div className="mail-privacy-consent-row">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={privacyAccepted}
+                className={`mail-privacy-accept-btn${privacyAccepted ? " is-accepted" : ""}`}
+                onClick={() => setPrivacyAccepted((prev) => !prev)}
+                data-testid="button-accept-privacy"
+              >
+                <span className="mail-privacy-check" aria-hidden="true">
+                  {privacyAccepted && <CheckCircle2 size={15} />}
+                </span>
+                <span>
+                  {privacyAccepted
+                    ? "Zaakceptowano politykę prywatności"
+                    : "Akceptuję politykę prywatności"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="mail-link-button"
+                onClick={() => setPrivacyModalOpen(true)}
+                data-testid="button-open-privacy-policy"
+              >
+                Zobacz zasady
+              </button>
+            </div>
           </div>
 
           <div className="mail-form-actions">
@@ -1154,7 +1191,13 @@ export function MailAnalyzer() {
               disabled={
                 model?.kind === "pending" ||
                 ocr.status === "running" ||
-                !hasAnyInput
+                !hasAnyInput ||
+                !privacyAccepted
+              }
+              title={
+                !privacyAccepted
+                  ? "Najpierw zaakceptuj politykę prywatności"
+                  : undefined
               }
               data-testid="button-analyze-mail"
             >
@@ -1224,6 +1267,32 @@ export function MailAnalyzer() {
           )}
         </Card>
       </div>
+
+      <Modal
+        open={privacyModalOpen}
+        onClose={() => setPrivacyModalOpen(false)}
+        title="Polityka prywatności PhishGuard"
+      >
+        <div className="mail-privacy-modal-body">
+          <p>
+            <strong>Nie pobieramy danych osobowych i nigdzie ich nie zapisujemy.</strong>
+          </p>
+          <ul>
+            <li>
+              Nie zbieramy imion, adresów e-mail użytkowników, haseł ani żadnych
+              innych danych osobowych.
+            </li>
+            <li>
+              Treść wklejonej wiadomości oraz zrzuty ekranu nie są nigdzie
+              zapisywane, archiwizowane ani przekazywane podmiotom trzecim.
+            </li>
+            <li>
+              Analiza działa wyłącznie doraźnie na Twoje żądanie — po zamknięciu
+              lub wyczyszczeniu formularza dane znikają.
+            </li>
+          </ul>
+        </div>
+      </Modal>
     </div>
   );
 }

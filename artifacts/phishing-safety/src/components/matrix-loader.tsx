@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Eye, ShieldCheck } from 'lucide-react';
 
-const MATRIX_CHARS = '01アイウエオカキクケコサシスセソタチツテトナニヌネノPHISHGUARD<>/{}[]#$%';
+const MATRIX_CHARS = '01';
 
 export function MatrixLoader() {
   const [phase, setPhase] = useState<'loading' | 'fading' | 'done'>('loading');
