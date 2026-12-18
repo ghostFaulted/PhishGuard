@@ -25,7 +25,7 @@ import { Button, Card, Modal, ProgressBar } from "./phishguard-ui";
 import {
   resolveSenderFields,
   runBrowserOcr,
-  runServerOcr,
+  runServerOcrWithFallback,
   validateScreenshotBasics,
   type OcrQuality,
 } from "@/lib/mail-ocr";
@@ -508,7 +508,8 @@ export function MailAnalyzer() {
     });
 
     try {
-      const ocrRunner = mode === "local" ? runBrowserOcr : runServerOcr;
+      const ocrRunner =
+        mode === "local" ? runBrowserOcr : runServerOcrWithFallback;
       const parsed = await ocrRunner(
         file,
         (progress, statusLabel) => {
