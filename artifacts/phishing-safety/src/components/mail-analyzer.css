@@ -1,0 +1,137 @@
+.mail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.mail-grid form {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.mail-grid label,
+.mail-grid summary {
+  font-weight: 700;
+  font-size: 15px;
+}
+.mail-grid :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--canvas);
+  font: 400 16px var(--font-body);
+  color: inherit;
+  resize: vertical;
+}
+.mail-grid select {
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+.mail-grid input[type="checkbox"] {
+  accent-color: var(--teal-deep);
+}
+.mail-grid button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.mail-grid p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.mail-grid > div {
+  scroll-margin-top: 100px;
+}
+.mail-empty {
+  text-align: center;
+  padding: 48px 12px;
+}
+.mail-empty svg {
+  margin: auto;
+  color: var(--teal-deep);
+}
+.mail-report h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  margin: 25px 0 13px;
+}
+.mail-report h3:first-child {
+  margin-top: 0;
+}
+.mail-report h4 {
+  border-left: 5px solid var(--teal);
+  background: var(--surface-soft);
+  padding: 12px;
+  margin: 20px 0;
+}
+.mail-report .high {
+  border-color: #da5454;
+}
+.mail-report .medium {
+  border-color: #e59b31;
+}
+.mail-scores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+  font-size: 13px;
+}
+.mail-scores div {
+  background: var(--surface-soft);
+  padding: 12px 2px;
+  border-radius: 10px;
+}
+.mail-scores strong {
+  display: block;
+  font-size: clamp(16px, 2vw, 24px);
+}
+.mail-raw-score {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.mail-raw-block {
+  margin-top: 12px;
+}
+.mail-raw-block pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  overflow-x: auto;
+}
+.mail-row {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.mail-row summary {
+  cursor: pointer;
+}
+.mail-row p {
+  margin-top: 5px;
+}
+.mail-report .mail-note {
+  margin-top: 20px;
+}
+@media (max-width: 800px) {
+  .mail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mail-grid .module-card {
+    padding: 18px;
+  }
+  .mail-grid .button {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+}
