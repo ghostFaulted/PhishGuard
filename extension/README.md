@@ -43,7 +43,7 @@ Z katalogu głównego repozytorium uruchom:
 sh extension/package.sh
 ```
 
-Archiwum powstanie w `extension/build/phishguard-extension.zip`. Zawiera tylko pliki wymagane przez rozszerzenie i README, bez zależności, danych testowych ani plików deweloperskich.
+Archiwum powstanie w `extension/build/phishguard-extension.zip` oraz zostanie skopiowane do `artifacts/phishing-safety/public/phishguard-extension.zip` na potrzeby pobierania bezpośrednio z aplikacji webowej PhishGuard. Zawiera tylko pliki wymagane przez rozszerzenie i README, bez zależności, danych testowych ani plików deweloperskich.
 
 ## Weryfikacja lokalna
 

@@ -26,6 +26,8 @@ import { TrainingModule } from '@/components/TrainingModule';
 
 import SimulationAdmin from '@/pages/simulation-admin';
 
+import { ExtensionDownloadFab } from '@/components/extension-download-fab';
+
 const queryClient = new QueryClient();
 
 function AppLayout({ children }: { children: ReactNode }) {
@@ -333,6 +335,7 @@ function App() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
           <Router />
         </WouterRouter>
+        <ExtensionDownloadFab />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

@@ -295,3 +295,26 @@ test("preserves text offsets after Polish characters and repeated links", () => 
   assert.deepEqual(lookalike.highlights.map((range) => range.text), ["arnazon.com", "arnazon.com"]);
   assertValidHighlights(result, { body });
 });
+
+test("flags urgent account-deletion phishing with credential lure, suspicious auth host, and double-extension file", () => {
+  const input = {
+    body: [
+      "Szanowny Kliencie,",
+      "Nasz automatyczny system wykrył podejrzaną próbę logowania na Twoje konto w serwisie FikcyjnySerwis.pl z nieznanego urządzenia.",
+      "Ze względów bezpieczeństwa Twój dostęp został tymczasowo ograniczony. Jeśli nie potwierdzisz swojej tożsamości w ciągu 24 GODZIN, Twoje konto oraz wszystkie zgromadzone dane zostaną TRWALE USUNIĘTE.",
+      "Kliknij poniższy link, aby natychmiast odblokować konto i zaktualizować hasło:",
+      "https://fikcyjnyserwis-pl.logowanie-bezpieczenstwo.example/verify?id=847291",
+      "Jeśli nie zrobisz tego natychmiast, nie będziemy mogli pomóc w odzyskaniu dostępu.",
+      'W przypadku problemów skontaktuj się przez załączony formularz "aktualizacja_danych.pdf.txt".',
+    ].join("\n\n"),
+  };
+  const result = analyzeMail(input);
+  assert.equal(result.risk.level, "high");
+  assert.ok(result.risk.score >= 80, `Expected high score, got ${result.risk.score}`);
+  assert.ok(signal(result, "account-threat"));
+  assert.ok(signal(result, "urgency-pressure"));
+  assert.ok(signal(result, "credential-lure"));
+  assert.ok(signal(result, "suspicious-auth-host"));
+  assert.ok(signal(result, "attachment-double-extension"));
+  assertValidHighlights(result, input);
+});

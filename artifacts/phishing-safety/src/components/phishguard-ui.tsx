@@ -56,11 +56,22 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
   );
 }
 
-export function Modal({ open, onClose, title, children }: {
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  className = '',
+  closeLabel = 'Rozumiem',
+  hideFooterButton = false,
+}: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
+  className?: string;
+  closeLabel?: string;
+  hideFooterButton?: boolean;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -114,7 +125,7 @@ export function Modal({ open, onClose, title, children }: {
       if (event.target === event.currentTarget) onClose();
     }}>
       <div
-        className="modal-panel"
+        className={`modal-panel${className ? ` ${className}` : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -128,7 +139,11 @@ export function Modal({ open, onClose, title, children }: {
           </button>
         </div>
         {children}
-        <Button variant="secondary" size="small" type="button" onClick={onClose}>Rozumiem</Button>
+        {!hideFooterButton && (
+          <div className="modal-footer">
+            <Button variant="secondary" size="small" type="button" onClick={onClose}>{closeLabel}</Button>
+          </div>
+        )}
       </div>
     </div>
   );
