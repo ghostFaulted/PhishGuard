@@ -83,9 +83,6 @@ function AppLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="nav-actions">
-            <Button size="small" href="/szkolenie" className="nav-cta" onClick={closeMenu}>
-              Zacznij <ArrowRight size={16} aria-hidden="true" />
-            </Button>
             <button
               className="icon-button menu-toggle"
               type="button"
@@ -105,12 +102,6 @@ function AppLayout({ children }: { children: ReactNode }) {
 
       <footer className="footer">
         <div className="container footer-row">
-          <Link className="brand" href="/" data-testid="link-footer-home">
-            <span className="brand-mark" aria-hidden="true">
-              <Eye size={19} />
-            </span>
-            <span>PhishGuard</span>
-          </Link>
           <div className="footer-links">
             <Button size="small" variant="quiet" onClick={() => setModalOpen(true)}>
               O projekcie
@@ -168,7 +159,7 @@ function WelcomePage() {
     <AppLayout>
       <section className="welcome-section" aria-labelledby="welcome-title">
         <div className="container welcome-inner">
-          <h1 id="welcome-title">PhishGuard</h1>
+          <h1 id="welcome-title">Zanim klikniesz — sprawdź.</h1>
           <p className="welcome-description">
             PhishGuard pozwala ćwiczyć bezpieczną obsługę poczty w widoku przypominającym codzienną
             skrzynkę e-mail. Sprawdzasz nadawców, linki oraz załączniki i uczysz się reagować na
