@@ -8,8 +8,6 @@ import Detector from '@/pages/detector';
 import {
   ArrowLeft,
   ArrowRight,
-  CircleHelp,
-  Clock3,
   Eye,
   Menu,
   Moon,
@@ -21,8 +19,9 @@ import { MailAnalyzer } from './components/mail-analyzer';
 import { MatrixLoader } from './components/matrix-loader';
 import { AsciiSentinelHero } from './components/ascii-sentinel-hero';
 import './components/certificate-section.css';
-import { Button, Card, Modal } from '@/components/phishguard-ui';
+import { Button, Modal } from '@/components/phishguard-ui';
 import { TrainingModule } from '@/components/TrainingModule';
+import { SimulationModule } from '@/components/SimulationModule';
 
 import SimulationAdmin from '@/pages/simulation-admin';
 
@@ -259,26 +258,16 @@ function TrainingPage() {
 function SimulationPage() {
   return (
     <AppLayout>
-      <section className="subpage-section" aria-labelledby="simulation-title">
+      <section className="subpage-section sim-page-section" aria-labelledby="simulation-title">
         <div className="container">
-          <div className="subpage-header">
-            <h1 id="simulation-title">Symulacja</h1>
-            <p>Dedykowany moduł do utrwalania nawyków — w przygotowaniu.</p>
+          <div className="subpage-header sim-page-header">
+            <h1 id="simulation-title">Symulacja skrzynki</h1>
+            <p>
+              Sprawdzaj nadawcę i linki, a następnie zaakceptuj bezpieczne wiadomości lub zgłoś
+              phishing.
+            </p>
           </div>
-          <Card className="module-card">
-            <div className="module-meta">
-              <Clock3 size={16} aria-hidden="true" /> Moduł w przygotowaniu
-            </div>
-            <div className="eyebrow">
-              <span className="eyebrow-dot" />
-              Zapowiedź modułu
-            </div>
-            <h3>Tu pojawi się symulacja</h3>
-            <p>Przestrzeń na przyszłe ćwiczenia praktyczne w bezpiecznym otoczeniu.</p>
-            <span className="coming-soon">
-              <CircleHelp size={15} aria-hidden="true" /> Bez aktywnej symulacji
-            </span>
-          </Card>
+          <SimulationModule />
         </div>
       </section>
     </AppLayout>

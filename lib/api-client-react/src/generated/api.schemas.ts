@@ -302,9 +302,153 @@ export interface AdminScenarioImportResult {
   insertedCount: number;
 }
 
+export interface SimulationError {
+  error: string;
+}
+
+export interface SimulationPlayableLink {
+  /** @maxLength 300 */
+  label: string;
+  /** @maxLength 2000 */
+  url: string;
+}
+
+export interface SimulationPlayableAttachment {
+  /** @maxLength 300 */
+  displayName: string;
+  /** @maxLength 300 */
+  realName: string;
+  /** @maxLength 100 */
+  size: string;
+}
+
+export type SimulationPlayableScenarioDifficulty = typeof SimulationPlayableScenarioDifficulty[keyof typeof SimulationPlayableScenarioDifficulty];
+
+
+export const SimulationPlayableScenarioDifficulty = {
+  beginner: 'beginner',
+  intermediate: 'intermediate',
+  advanced: 'advanced',
+} as const;
+
+export interface SimulationPlayableScenario {
+  id: string;
+  senderName: string;
+  senderEmail: string;
+  recipient: string;
+  subject: string;
+  body: string;
+  receivedAt: string;
+  links: SimulationPlayableLink[];
+  attachments: SimulationPlayableAttachment[];
+  category: string;
+  difficulty: SimulationPlayableScenarioDifficulty;
+}
+
+export type SimulationSessionResponseStatus = typeof SimulationSessionResponseStatus[keyof typeof SimulationSessionResponseStatus];
+
+
+export const SimulationSessionResponseStatus = {
+  ready: 'ready',
+  insufficient_scenarios: 'insufficient_scenarios',
+} as const;
+
+export interface SimulationSessionResponse {
+  status: SimulationSessionResponseStatus;
+  scenarios: SimulationPlayableScenario[];
+  /** @minimum 0 */
+  availableSafe: number;
+  /** @minimum 0 */
+  availableSuspicious: number;
+}
+
+export type SimulationAnswerInputDecision = typeof SimulationAnswerInputDecision[keyof typeof SimulationAnswerInputDecision];
+
+
+export const SimulationAnswerInputDecision = {
+  safe: 'safe',
+  suspicious: 'suspicious',
+} as const;
+
+export interface SimulationAnswerInput {
+  scenarioId: string;
+  decision: SimulationAnswerInputDecision;
+}
+
+export interface SimulationEvaluationInput {
+  /**
+     * @minItems 1
+     * @maxItems 20
+     */
+  answers: SimulationAnswerInput[];
+}
+
+export type SimulationEvaluatedItemDifficulty = typeof SimulationEvaluatedItemDifficulty[keyof typeof SimulationEvaluatedItemDifficulty];
+
+
+export const SimulationEvaluatedItemDifficulty = {
+  beginner: 'beginner',
+  intermediate: 'intermediate',
+  advanced: 'advanced',
+} as const;
+
+export type SimulationEvaluatedItemPlayerDecision = typeof SimulationEvaluatedItemPlayerDecision[keyof typeof SimulationEvaluatedItemPlayerDecision];
+
+
+export const SimulationEvaluatedItemPlayerDecision = {
+  safe: 'safe',
+  suspicious: 'suspicious',
+} as const;
+
+export type SimulationEvaluatedItemVerdict = typeof SimulationEvaluatedItemVerdict[keyof typeof SimulationEvaluatedItemVerdict];
+
+
+export const SimulationEvaluatedItemVerdict = {
+  safe: 'safe',
+  suspicious: 'suspicious',
+} as const;
+
+export interface SimulationEvaluatedItem {
+  scenarioId: string;
+  senderName: string;
+  senderEmail: string;
+  senderExplanation: string;
+  subject: string;
+  category: string;
+  difficulty: SimulationEvaluatedItemDifficulty;
+  playerDecision: SimulationEvaluatedItemPlayerDecision;
+  verdict: SimulationEvaluatedItemVerdict;
+  isCorrect: boolean;
+  clues: ScenarioClue[];
+  tips: string[];
+  links: ScenarioLink[];
+  attachments: ScenarioAttachment[];
+}
+
+export interface SimulationEvaluationResult {
+  /** @minimum 1 */
+  total: number;
+  /** @minimum 0 */
+  correctCount: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  scorePercent: number;
+  items: SimulationEvaluatedItem[];
+}
+
 export type ListSimulationScenariosParams = {
   /** @maxLength 200 */
   q?: string;
   active?: boolean;
+};
+
+export type GetSimulationSessionParams = {
+  /**
+   * @minimum 2
+   * @maximum 12
+   */
+  count?: number;
 };
 
