@@ -80,16 +80,21 @@
     );
     if (!suspicious.length) return;
     for (const link of extracted.links) {
-      let host = "";
+      let parsed;
       try {
-        host = new URL(link.href).hostname.toLowerCase();
+        parsed = new URL(link.href);
       } catch {
         continue;
       }
+      const host = parsed.hostname.toLowerCase();
+      const hrefLower = parsed.href.toLowerCase();
       const isFlagged = suspicious.some((signal) =>
         signal.highlights.some((highlight) => {
-          const text = highlight.text.toLowerCase();
-          return text.includes(host) || host.includes(text);
+          const text = (highlight.text || "").trim().toLowerCase();
+          if (!text) return false;
+          if (text === "http://" && parsed.protocol === "http:") return true;
+          if (text.includes(host)) return true;
+          return text.includes(".") && (host.includes(text) || hrefLower.includes(text));
         }),
       );
       if (isFlagged) {
@@ -139,16 +144,38 @@
     sendState({ status: "recognized", provider, risk });
   }
 
+  function resolveProviderConfig() {
+    const providers = Object.values(selectorsByProvider || {});
+    const hostname = (window.location?.hostname || "").toLowerCase();
+    if (hostname) {
+      const byHost = providers.find((candidate) =>
+        Array.isArray(candidate.hosts) && candidate.hosts.some((host) =>
+          hostname === host || hostname.endsWith(`.${host}`),
+        ),
+      );
+      if (byHost) return byHost;
+    }
+    return providers.find((candidate) =>
+      candidate.messageRoots.some((selector) => {
+        try {
+          return Boolean(document.querySelector(selector));
+        } catch {
+          return false;
+        }
+      }),
+    ) || null;
+  }
+
   function scheduleAnalysis() {
     window.clearTimeout(debounceTimer);
     debounceTimer = window.setTimeout(() => {
       chrome.storage.local.get(DEFAULT_SETTINGS, (settings) => {
         if (chrome.runtime.lastError) return;
-        const config = Object.values(selectorsByProvider).find((candidate) =>
-          candidate.messageRoots.some((selector) => document.querySelector(selector)),
-        );
+        const config = resolveProviderConfig();
         if (!config) {
           clearDecorations();
+          lastFingerprint = "";
+          isClosedForMessage = false;
           sendState({ status: "unrecognized", provider: "", risk: null });
           return;
         }

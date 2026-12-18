@@ -33,7 +33,7 @@ Popup prowadzi do ustawień. Możesz wyłączyć analizę, ustawić jej czułoś
 - Treść wiadomości, nadawca, temat, linki i nazwy załączników nie są zapisywane w magazynie rozszerzenia. Ustawienia przechowują wyłącznie preferencje i listę zaufanych domen.
 - Rozszerzenie nie odczytuje zamkniętych wiadomości ani zawartości załączników. Sprawdza tylko widoczne nazwy plików.
 - Brak ostrzeżeń nie potwierdza autentyczności ani bezpieczeństwa wiadomości.
-- Dozwolone hosty ograniczają się do `mail.google.com`, `outlook.live.com` i `outlook.office.com`.
+- Dozwolone hosty ograniczają się do `mail.google.com`, `outlook.live.com`, `outlook.office.com`, `outlook.office365.com` i `outlook.cloud.microsoft`.
 
 ## Utworzenie ZIP
 
