@@ -199,7 +199,7 @@ a { color: inherit; }
   background: rgba(45, 255, 114, 0.08);
   border-color: rgba(45, 255, 114, 0.25);
 }
-.nav-actions { display: none; align-items: center; gap: 10px; }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
 .icon-button {
   width: 44px;
   height: 44px;
@@ -1077,41 +1077,120 @@ html.light { background: var(--canvas); }
 html.light body {
   background-color: var(--canvas);
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(8, 125, 113, 0.08) 1px, transparent 0),
-    radial-gradient(ellipse 60% 42% at 78% 0%, rgba(8, 125, 113, 0.08), transparent 62%);
+    radial-gradient(circle at 1px 1px, rgba(10, 11, 13, 0.08) 1px, transparent 0),
+    radial-gradient(ellipse 60% 42% at 78% 0%, rgba(15, 157, 88, 0.06), transparent 62%);
+  color: #0a0b0d;
 }
 .light .topbar {
   border-bottom-color: var(--line);
-  background: color-mix(in srgb, var(--canvas) 90%, transparent);
+  background: rgba(243, 244, 246, 0.9);
 }
-.light .brand { color: var(--ink); }
+.light .brand { color: #0a0b0d; }
+.light .brand-mark {
+  color: #ffffff;
+  background: #0a0b0d;
+  box-shadow: 0 6px 18px rgba(10, 11, 13, 0.16);
+}
+.light .brand-mark svg { color: #ffffff; }
+.light .nav-link { color: #374151; }
 .light .nav-link:hover,
 .light .nav-link[aria-current="page"] {
-  color: var(--ink);
-  background: var(--surface-blue);
-  border-color: var(--line-accent);
-}
-.light .icon-button {
-  background: var(--surface);
-  border-color: var(--line);
-  color: var(--ink);
-}
-.light .button-secondary {
-  color: var(--ink);
-  background: var(--surface);
+  color: #0a0b0d;
+  background: #ffffff;
   border-color: var(--line-strong);
 }
+.light .icon-button {
+  background: #ffffff;
+  border-color: var(--line-strong);
+  color: #0a0b0d;
+}
+.light .icon-button:hover {
+  border-color: #0a0b0d;
+  background: #eaedf0;
+}
+.light .welcome-inner h1,
+.light .subpage-header h1,
 .light .module-card h3,
 .light .modal-panel h2,
-.light .section-header h2 {
-  color: var(--ink);
+.light .section-header h2,
+.light .training-stage-head h3 {
+  color: #0a0b0d;
+}
+.light .welcome-description,
+.light .subpage-header p,
+.light .module-card p,
+.light .section-header p,
+.light .modal-body p {
+  color: #374151;
+}
+.light .button-primary {
+  color: #ffffff;
+  background: #0a0b0d;
+  border-color: #0a0b0d;
+  box-shadow: 0 10px 26px rgba(10, 11, 13, 0.18);
+}
+.light .button-primary:hover {
+  background: #1f2429;
+  border-color: #1f2429;
+}
+.light .button-secondary {
+  color: #0a0b0d;
+  background: #ffffff;
+  border-color: var(--line-strong);
+}
+.light .button-secondary:hover {
+  background: #eaedf0;
+  border-color: #0a0b0d;
+}
+.light .button-quiet {
+  color: #374151;
+}
+.light .button-quiet:hover {
+  color: #0a0b0d;
+  background: rgba(10, 11, 13, 0.06);
+}
+.light .back-nav-button {
+  background: #ffffff;
+  border-color: var(--line-strong);
+  color: #0a0b0d;
+}
+.light .back-nav-button:hover {
+  border-color: #0a0b0d;
+  color: #0a0b0d;
+  background: #eaedf0;
+}
+.light .ascii-sentinel-stage {
+  background: radial-gradient(circle at 50% 52%, rgba(10, 11, 13, 0.045), rgba(10, 11, 13, 0) 70%);
+}
+.light .ascii-sentinel-meta {
+  color: rgba(10, 11, 13, 0.62);
+}
+.light .ascii-sentinel-live {
+  color: #0b8043;
+}
+.light .ascii-sentinel-live i {
+  background: #0b8043;
+  box-shadow: 0 0 8px rgba(11, 128, 67, 0.55);
+}
+.light .module-card,
+.light .modal-panel {
+  background: #ffffff;
+  border-color: var(--line);
+  color: #0a0b0d;
 }
 .light .coming-soon {
   background: var(--surface-soft);
+  color: #374151;
 }
 .light .footer {
-  background: var(--surface-soft);
+  background: #eaedf0;
   border-top-color: var(--line);
+}
+.light .footer-links a {
+  color: #374151;
+}
+.light .footer-links a:hover {
+  color: #0a0b0d;
 }
 .light .badge-safe {
   color: #14583d;
@@ -1124,7 +1203,12 @@ html.light body {
   border-color: #f0b8bc;
 }
 .light .nav-links {
-  background: var(--canvas);
+  background: transparent;
+}
+@media (max-width: 640px) {
+  .light .nav-links {
+    background: var(--canvas);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
