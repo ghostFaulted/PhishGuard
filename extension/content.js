@@ -16,6 +16,32 @@
   let latestState = { status: "unrecognized", provider: "", risk: null };
   let debounceTimer;
   let isClosedForMessage = false;
+  let contextInvalidated = false;
+  let observer = null;
+
+  function isExtensionContextValid() {
+    if (contextInvalidated) return false;
+    try {
+      return Boolean(
+        typeof chrome !== "undefined"
+        && chrome.runtime
+        && chrome.runtime.id
+        && chrome.storage
+        && chrome.storage.local,
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function handleContextInvalidated() {
+    if (contextInvalidated) return;
+    contextInvalidated = true;
+    window.clearTimeout(debounceTimer);
+    observer?.disconnect();
+    window.removeEventListener("hashchange", scheduleAnalysis);
+    window.removeEventListener("popstate", scheduleAnalysis);
+  }
 
   function fingerprint(extracted) {
     const input = extracted.input;
@@ -32,10 +58,22 @@
 
   function sendState(state) {
     latestState = state;
-    chrome.runtime.sendMessage({ type: "PHISHGUARD_ANALYSIS_UPDATE", state }, () => {
-      // A closed service worker during navigation is not an analysis failure.
-      void chrome.runtime.lastError;
-    });
+    if (!isExtensionContextValid()) {
+      handleContextInvalidated();
+      return;
+    }
+    try {
+      chrome.runtime.sendMessage({ type: "PHISHGUARD_ANALYSIS_UPDATE", state }, () => {
+        // A closed service worker during navigation is not an analysis failure.
+        try {
+          void chrome.runtime?.lastError;
+        } catch {
+          handleContextInvalidated();
+        }
+      });
+    } catch {
+      handleContextInvalidated();
+    }
   }
 
   function insertBanner(root, report) {
@@ -167,20 +205,41 @@
   }
 
   function scheduleAnalysis() {
+    if (!isExtensionContextValid()) {
+      handleContextInvalidated();
+      return;
+    }
     window.clearTimeout(debounceTimer);
     debounceTimer = window.setTimeout(() => {
-      chrome.storage.local.get(DEFAULT_SETTINGS, (settings) => {
-        if (chrome.runtime.lastError) return;
-        const config = resolveProviderConfig();
-        if (!config) {
-          clearDecorations();
-          lastFingerprint = "";
-          isClosedForMessage = false;
-          sendState({ status: "unrecognized", provider: "", risk: null });
-          return;
-        }
-        analyze(config.provider, config, settings);
-      });
+      if (!isExtensionContextValid()) {
+        handleContextInvalidated();
+        return;
+      }
+      try {
+        chrome.storage.local.get(DEFAULT_SETTINGS, (settings) => {
+          if (!isExtensionContextValid()) {
+            handleContextInvalidated();
+            return;
+          }
+          try {
+            if (chrome.runtime?.lastError) return;
+          } catch {
+            handleContextInvalidated();
+            return;
+          }
+          const config = resolveProviderConfig();
+          if (!config) {
+            clearDecorations();
+            lastFingerprint = "";
+            isClosedForMessage = false;
+            sendState({ status: "unrecognized", provider: "", risk: null });
+            return;
+          }
+          analyze(config.provider, config, settings);
+        });
+      } catch {
+        handleContextInvalidated();
+      }
     }, 220);
   }
 
@@ -189,7 +248,15 @@
       sendResponse(latestState);
       return false;
     }
+    if (message?.type === "PHISHGUARD_REANALYZE") {
+      scheduleAnalysis();
+      sendResponse({ ok: true });
+      return false;
+    }
   });
+
+  window.addEventListener("hashchange", scheduleAnalysis);
+  window.addEventListener("popstate", scheduleAnalysis);
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === "local" && Object.keys(changes).some((key) =>
@@ -197,7 +264,7 @@
     )) scheduleAnalysis();
   });
 
-  const observer = new MutationObserver((records) => {
+  observer = new MutationObserver((records) => {
     const isOnlyBannerChange = records.every((record) => {
       if (record.type === "characterData") {
         return Boolean(record.target.parentElement?.closest(`#${BANNER_ID}`));

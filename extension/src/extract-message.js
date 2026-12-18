@@ -1,6 +1,9 @@
 const EMAIL_REGEX = /[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 const SAFE_LINK_HOST_REGEX = /(?:^|\.)safelinks\.protection\.(?:outlook\.com|outlook\.us|office365\.us)$/i;
-const RECIPIENT_LABEL_REGEX = /^(?:do|to|dw|cc|udw|bcc)\s*:/i;
+const RECIPIENT_LABEL_REGEX = /^(?:(?:do|to|dw|cc|udw|bcc)\s*:|(?:odbiorcy|recipients?)(?:\s*:|$))/i;
+const RECIPIENT_TESTID_REGEX = /recipient|to-field|cc-field|bcc-field/i;
+const PROFILE_CARD_PREFIX_REGEX = /^(?:otwórz\s+kartę\s+profilu(?:\s+dla)?|open\s+profile\s+card(?:\s+for)?|karta\s+profilu(?:\s+dla)?|profile\s+card(?:\s+for)?)\s*[:\-–]?\s*/i;
+const PROFILE_CARD_SUFFIX_REGEX = /[\s,–-]*(?:otwórz\s+kartę\s+profilu|open\s+profile\s+card|karta\s+profilu|profile\s+card).*$/i;
 const ATTACHMENT_PREFIX_REGEX = /^(?:załączony\s+plik|attached\s+file|załączniki|załącznik|attachments|attachment)\s*[:\-–]?\s*/i;
 
 const DEFAULT_MESSAGE_CONTAINERS = [
@@ -85,12 +88,36 @@ function resolveScopes(root, selectors) {
   return { scope, readingPanes };
 }
 
-function isRecipientElement(element) {
-  const ariaLabel = element?.getAttribute?.("aria-label") || "";
-  return RECIPIENT_LABEL_REGEX.test(ariaLabel.trim());
+function isRecipientElement(element, stopAt = null) {
+  let current = element;
+  while (current && current !== stopAt) {
+    const ariaLabel = (current.getAttribute?.("aria-label") || "").trim();
+    if (RECIPIENT_LABEL_REGEX.test(ariaLabel)) return true;
+    const testId = (current.getAttribute?.("data-testid") || "").trim();
+    if (RECIPIENT_TESTID_REGEX.test(testId)) return true;
+    current = current.parentElement || null;
+  }
+  return false;
 }
 
-function collectVisibleCandidates(scope, selectors) {
+function isInsideElement(element, container) {
+  if (!element || !container || element === container) return false;
+  if (typeof container.contains === "function") {
+    try {
+      return container.contains(element);
+    } catch {
+      // Fallback to parentElement traversal.
+    }
+  }
+  let current = element.parentElement || null;
+  while (current) {
+    if (current === container) return true;
+    current = current.parentElement || null;
+  }
+  return false;
+}
+
+function collectVisibleCandidates(scope, selectors, excludedContainer = null) {
   if (!scope || typeof scope.querySelectorAll !== "function") return [];
   const results = [];
   const seen = new Set();
@@ -102,7 +129,12 @@ function collectVisibleCandidates(scope, selectors) {
       continue;
     }
     for (const element of matches) {
-      if (seen.has(element) || !isVisible(element) || isRecipientElement(element)) continue;
+      if (
+        seen.has(element)
+        || !isVisible(element)
+        || isRecipientElement(element, scope)
+        || (excludedContainer && excludedContainer !== scope && isInsideElement(element, excludedContainer))
+      ) continue;
       seen.add(element);
       results.push(element);
     }
@@ -110,7 +142,7 @@ function collectVisibleCandidates(scope, selectors) {
   return results;
 }
 
-function querySender(document, selectors, scope, readingPanes, root) {
+function querySender(document, selectors, scope, readingPanes, root, excludedContainer = null) {
   const scopesToSearch = [scope];
   for (const pane of readingPanes) {
     if (!scopesToSearch.includes(pane)) scopesToSearch.push(pane);
@@ -119,10 +151,13 @@ function querySender(document, selectors, scope, readingPanes, root) {
 
   let fallback = null;
   for (const searchScope of scopesToSearch) {
-    const candidates = collectVisibleCandidates(searchScope, selectors);
+    const candidates = collectVisibleCandidates(searchScope, selectors, excludedContainer);
     const withAddress = candidates.find((candidate) => findAddress(candidate));
     if (withAddress) return withAddress;
-    if (!fallback && candidates[0]) fallback = candidates[0];
+    if (!fallback) {
+      const withDisplayName = candidates.find((candidate) => findDisplayName(candidate, ""));
+      if (withDisplayName) fallback = withDisplayName;
+    }
   }
   return fallback;
 }
@@ -156,6 +191,8 @@ function cleanDisplayName(raw, emailAddress) {
   }
   return value
     .replace(/^(?:od|from|nadawca|sender)\s*:\s*/i, "")
+    .replace(PROFILE_CARD_PREFIX_REGEX, "")
+    .replace(PROFILE_CARD_SUFFIX_REGEX, "")
     .replace(/[<>()[\]"]/g, "")
     .replace(/\s+/g, " ")
     .replace(/^[\s,:;–-]+|[\s,:;–-]+$/g, "")
@@ -219,16 +256,83 @@ function cleanAttachmentName(element) {
   return cleaned;
 }
 
-function extractVisibleMessage(document, selectors) {
-  const roots = selectors.messageRoots.flatMap((selector) => {
-    try {
-      return [...document.querySelectorAll(selector)];
-    } catch {
-      return [];
+function isTrackingPixel(image) {
+  const widthAttr = Number(image?.getAttribute?.("width"));
+  const heightAttr = Number(image?.getAttribute?.("height"));
+  if (
+    Number.isFinite(widthAttr)
+    && Number.isFinite(heightAttr)
+    && widthAttr > 0
+    && heightAttr > 0
+    && widthAttr <= 2
+    && heightAttr <= 2
+  ) {
+    return true;
+  }
+  if (typeof image?.getBoundingClientRect === "function") {
+    const rect = image.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0 && rect.width <= 2 && rect.height <= 2) {
+      return true;
     }
-  });
-  const visibleRoots = [...new Set(roots.filter(isVisible))];
-  const root = visibleRoots.at(-1);
+  }
+  return false;
+}
+
+function collectVisibleImages(container) {
+  if (!container || typeof container.querySelectorAll !== "function") return [];
+  const results = [];
+  const seen = new Set();
+  for (const selector of ["img", "[role='img']"]) {
+    let matches;
+    try {
+      matches = container.querySelectorAll(selector);
+    } catch {
+      continue;
+    }
+    for (const image of matches) {
+      if (seen.has(image) || !isVisible(image) || isTrackingPixel(image)) continue;
+      seen.add(image);
+      results.push(image);
+    }
+  }
+  return results;
+}
+
+function imageLabel(image) {
+  return (
+    image?.getAttribute?.("alt")
+    || image?.getAttribute?.("title")
+    || image?.getAttribute?.("aria-label")
+    || ""
+  ).replace(/\s+/g, " ").trim();
+}
+
+function findImageText(container) {
+  for (const image of collectVisibleImages(container)) {
+    const label = imageLabel(image);
+    if (label) return label;
+  }
+  return "";
+}
+
+function findMessageRoot(document, selectors) {
+  for (const selector of selectors.messageRoots) {
+    let matches;
+    try {
+      matches = [...document.querySelectorAll(selector)];
+    } catch {
+      continue;
+    }
+    const visible = matches.filter(isVisible);
+    if (visible.length > 0) {
+      return visible.at(-1);
+    }
+  }
+  return null;
+}
+
+function extractVisibleMessage(document, selectors) {
+  const root = findMessageRoot(document, selectors);
   if (!root) return null;
 
   const { scope, readingPanes } = resolveScopes(root, selectors);
@@ -248,17 +352,25 @@ function extractVisibleMessage(document, selectors) {
 
   if (!subjectElement || !bodyElement) return null;
 
-  const sender = querySender(document, selectors.sender, scope, readingPanes, root);
+  const sender = querySender(document, selectors.sender, scope, readingPanes, root, bodyElement);
   const emailAddress = findAddress(sender);
   const displayName = findDisplayName(sender, emailAddress);
   const bodyText = textOf(bodyElement);
+
+  const visibleImages = collectVisibleImages(bodyElement);
+  const imageAlts = [...new Set(visibleImages.map(imageLabel).filter(Boolean))];
+  const imageDescriptions = imageAlts.join("\n");
 
   const links = [...bodyElement.querySelectorAll("a[href]")].filter(isVisible).map((anchor) => {
     const rawHref = anchor.href || anchor.getAttribute("href") || "";
     const originalSrc = anchor.getAttribute("originalsrc") || anchor.getAttribute("data-originalsrc") || "";
     const href = unwrapSafeLink(rawHref, originalSrc);
     return {
-      text: textOf(anchor) || anchor.getAttribute("aria-label") || "odnośnik",
+      text: textOf(anchor)
+        || anchor.getAttribute("aria-label")
+        || anchor.getAttribute("title")
+        || findImageText(anchor)
+        || "odnośnik",
       href,
       rawHref,
       element: anchor,
@@ -266,7 +378,11 @@ function extractVisibleMessage(document, selectors) {
   }).filter((link) => /^https?:\/\//i.test(link.href));
 
   const linkDetails = links.map((link) => `Odnośnik „${link.text}” prowadzi do: ${link.href}`).join("\n");
-  const body = [bodyText, linkDetails].filter(Boolean).join("\n\n");
+  const bodyParts = [bodyText, imageDescriptions, linkDetails].filter(Boolean);
+  if (bodyParts.length === 0 && visibleImages.length > 0) {
+    bodyParts.push("Wiadomość zawiera grafikę bez tekstu alternatywnego.");
+  }
+  const body = bodyParts.join("\n\n");
 
   const attachmentScope = scope === root && readingPanes[0] ? readingPanes[0] : scope;
   const attachmentNames = [...new Set(
@@ -282,16 +398,19 @@ function extractVisibleMessage(document, selectors) {
       .filter(Boolean),
   )];
 
+  const fullBody = [
+    body,
+    attachmentNames.length ? `Widoczne nazwy załączników: ${attachmentNames.join(", ")}` : "",
+  ].filter(Boolean).join("\n\n");
+
   const subjectText = textOf(subjectElement);
-  if (!emailAddress || !subjectText || !body.trim()) return null;
+  if ((!emailAddress && !displayName) || !subjectText || !fullBody.trim()) return null;
   return {
     input: {
       displayName,
       emailAddress,
       subject: subjectText,
-      body: attachmentNames.length
-        ? `${body}\n\nWidoczne nazwy załączników: ${attachmentNames.join(", ")}`
-        : body,
+      body: fullBody,
     },
     links,
     attachmentNames,

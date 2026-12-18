@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Download, Laptop, LoaderCircle, Monitor, Puzzle, ShieldCheck } from 'lucide-react';
+import { Check, Copy, Download, Laptop, LoaderCircle, Monitor, Puzzle, ShieldCheck, Terminal } from 'lucide-react';
 import { Modal } from '@/components/phishguard-ui';
 
-type PlatformId = 'windows' | 'apple';
+type PlatformId = 'windows' | 'apple' | 'linux';
 
 type CopyTarget = {
   id: string;
@@ -31,8 +31,8 @@ type PlatformConfig = {
   copyHeading: string;
   copyTargets: CopyTarget[];
   steps: InstallStep[];
-  videoFile: string;
-  videoAriaLabel: string;
+  videoFile?: string;
+  videoAriaLabel?: string;
 };
 
 const PLATFORM_CONFIGS: Record<PlatformId, PlatformConfig> = {
@@ -149,12 +149,65 @@ const PLATFORM_CONFIGS: Record<PlatformId, PlatformConfig> = {
     videoFile: 'phishguard-install-apple.mp4',
     videoAriaLabel: 'Film instruktażowy instalacji wtyczki PhishGuard w Apple Safari na macOS',
   },
+  linux: {
+    id: 'linux',
+    label: 'Linux',
+    eyebrow: 'Linux · Chrome, Chromium, Brave, Edge i Firefox',
+    lead: 'Sprawdzaj podejrzane wiadomości lokalnie w Gmailu i Outlooku w przeglądarkach opartych na Chromium lub w Firefoxie na systemie Linux.',
+    downloads: [
+      {
+        id: 'linux-chromium',
+        label: 'Pobierz dla Chrome / Chromium / Brave / Edge',
+        filename: 'phishguard-extension.zip',
+        variant: 'primary',
+      },
+      {
+        id: 'linux-firefox',
+        label: 'Pobierz dla Firefox (Linux)',
+        filename: 'phishguard-extension-firefox.zip',
+        variant: 'secondary',
+      },
+    ],
+    copyHeading: 'Adres strony rozszerzeń i rozpakowanie',
+    copyTargets: [
+      { id: 'linux-chrome', label: 'Chrome / Chromium / Brave', value: 'chrome://extensions' },
+      { id: 'linux-edge', label: 'Microsoft Edge (Linux)', value: 'edge://extensions' },
+      { id: 'linux-firefox', label: 'Mozilla Firefox (Linux)', value: 'about:debugging#/runtime/this-firefox' },
+      { id: 'linux-unzip', label: 'Rozpakowanie w terminalu', value: 'unzip ~/Pobrane/phishguard-extension.zip -d ~/phishguard-extension' },
+    ],
+    steps: [
+      {
+        title: 'Pobierz i rozpakuj archiwum ZIP',
+        detail: 'W menedżerze plików kliknij prawym przyciskiem pobrany plik ZIP i wybierz „Wypakuj tutaj” lub użyj polecenia unzip powyżej, aby zapisać folder na stałe (np. ~/phishguard-extension).',
+      },
+      {
+        title: 'Otwórz stronę rozszerzeń w przeglądarce',
+        detail: 'Skopiuj adres dla Chrome/Chromium, Edge lub Firefox powyżej i wklej go w pasek adresu nowej karty (Ctrl+V, Enter).',
+      },
+      {
+        title: 'Chrome / Chromium / Brave / Edge: włącz „Tryb dewelopera” i załaduj katalog',
+        detail: 'Włącz przełącznik „Tryb dewelopera”, kliknij „Załaduj rozpakowane” i wskaż rozpakowany katalog zawierający plik manifest.json.',
+      },
+      {
+        title: 'Firefox: wczytaj dodatek tymczasowo',
+        detail: 'Na stronie about:debugging kliknij „Wczytaj tymczasowy dodatek...” i wskaż pobrany plik phishguard-extension-firefox.zip lub rozpakowany plik manifest.json.',
+      },
+      {
+        title: 'Przypnij ikonę i odśwież Gmaila lub Outlooka (F5)',
+        detail: 'Przypnij ikonę PhishGuard do paska narzędzi przeglądarki i odśwież kartę poczty. Przy zwykłych mailach zobaczysz plakietkę „N”, a przy podejrzanych — baner ostrzegawczy.',
+      },
+    ],
+    videoFile: 'phishguard-install-linux.mp4',
+    videoAriaLabel: 'Film instruktażowy instalacji wtyczki PhishGuard w systemie Linux',
+  },
 };
 
 function detectDefaultPlatform(): PlatformId {
   if (typeof navigator === 'undefined') return 'windows';
   const ua = `${navigator.platform ?? ''} ${navigator.userAgent ?? ''}`.toLowerCase();
-  return /mac|iphone|ipad|ipod/.test(ua) ? 'apple' : 'windows';
+  if (/mac|iphone|ipad|ipod/.test(ua)) return 'apple';
+  if (/linux|x11/.test(ua) && !/android/.test(ua)) return 'linux';
+  return 'windows';
 }
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -194,7 +247,7 @@ export function ExtensionDownloadFab() {
   const resetTimerRef = useRef<number | null>(null);
 
   const config = PLATFORM_CONFIGS[platform];
-  const guideVideoUrl = `${import.meta.env.BASE_URL}${config.videoFile}`;
+  const guideVideoUrl = config.videoFile ? `${import.meta.env.BASE_URL}${config.videoFile}` : null;
 
   useEffect(() => {
     return () => {
@@ -316,6 +369,17 @@ export function ExtensionDownloadFab() {
             >
               <Laptop size={16} aria-hidden="true" />
               Apple
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={platform === 'linux'}
+              className={`extension-platform-tab${platform === 'linux' ? ' is-active' : ''}`}
+              onClick={() => handlePlatformChange('linux')}
+              data-testid="tab-platform-linux"
+            >
+              <Terminal size={16} aria-hidden="true" />
+              Linux
             </button>
           </div>
 
@@ -439,23 +503,25 @@ export function ExtensionDownloadFab() {
             </ol>
           </section>
 
-          <section className="extension-section" aria-labelledby="extension-video-heading">
-            <h3 id="extension-video-heading">Film instruktażowy ({config.label})</h3>
-            <div className="extension-video-card">
-              <video
-                key={platform}
-                className="extension-video-player"
-                src={guideVideoUrl}
-                controls
-                playsInline
-                preload="metadata"
-                aria-label={config.videoAriaLabel}
-                data-testid="video-extension-install-guide"
-              >
-                Twoja przeglądarka nie obsługuje odtwarzania wideo MP4.
-              </video>
-            </div>
-          </section>
+          {guideVideoUrl && (
+            <section className="extension-section" aria-labelledby="extension-video-heading">
+              <h3 id="extension-video-heading">Film instruktażowy ({config.label})</h3>
+              <div className="extension-video-card">
+                <video
+                  key={platform}
+                  className="extension-video-player"
+                  src={guideVideoUrl}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={config.videoAriaLabel}
+                  data-testid="video-extension-install-guide"
+                >
+                  Twoja przeglądarka nie obsługuje odtwarzania wideo MP4.
+                </video>
+              </div>
+            </section>
+          )}
 
           <div className="extension-privacy" data-testid="extension-privacy-note">
             <ShieldCheck size={19} aria-hidden="true" />

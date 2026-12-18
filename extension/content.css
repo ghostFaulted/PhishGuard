@@ -68,6 +68,11 @@ a.phishguard-suspicious-link[data-phishguard-link="true"] {
   outline-offset: 1px;
 }
 
+a.phishguard-suspicious-link[data-phishguard-link="true"] img {
+  outline: 2px solid #a51f2d !important;
+  outline-offset: 2px;
+}
+
 @media (max-width: 480px) {
   .pg-banner {
     gap: 7px;

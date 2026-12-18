@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import vm from "node:vm";
 import { analyzeMail } from "../../lib/mail-safety/src/index.ts";
 import { analyzeVisibleMessage } from "../src/analyze-message.ts";
 import "../selectors.js";
@@ -62,9 +63,10 @@ function mailFixture(
   subject: string,
   body: string,
   senderEmail = "alerts@paypa1.example",
+  senderName = "PayPal",
 ) {
   const link = element("Zobacz fakturę", { href: "https://paypa1.example/login" });
-  const sender = element("PayPal", { email: senderEmail, name: "PayPal" });
+  const sender = element(senderName, { email: senderEmail, name: senderName });
   const bodyElement = element(body, {}, { "a[href]": [link] });
   const subjectElement = element(subject);
   const attachment = element("faktura.xlsm");
@@ -135,8 +137,19 @@ test("extracts Outlook messages and returns no result when the view is incomplet
 });
 
 test("does not label a partially recognized message as low risk", () => {
-  const fixture = mailFixture("gmail", "Potwierdź konto", "Wiadomość z widoczną treścią.", "");
-  assert.equal(extractVisibleMessage(fixture.document, fixture.selectors), null);
+  const withoutSender = mailFixture("gmail", "Potwierdź konto", "Wiadomość z widoczną treścią.", "", "");
+  assert.equal(extractVisibleMessage(withoutSender.document, withoutSender.selectors), null);
+
+  const emptyDoc = makeDoc(
+    new DomNode("div", { id: "ReadingPaneContainerId", "aria-label": "Okienko odczytu" }, [
+      new DomNode("div", { role: "heading", "aria-level": "2" }, "Temat bez treści"),
+      new DomNode("div", { role: "region", "aria-label": "Wiadomość e-mail" }, [
+        new DomNode("span", { "aria-label": "Od: Jan <jan@firma.pl>" }, "Jan"),
+        new DomNode("div", { role: "document", "aria-label": "Treść wiadomości" }, ""),
+      ]),
+    ]),
+  );
+  assert.equal(extractVisibleMessage(emptyDoc, mailSelectors.outlook), null);
 });
 
 test("re-extracts changed message content and link targets after a view transition", () => {
@@ -326,7 +339,7 @@ class DomNode {
   }
 
   matches(selector: string): boolean {
-    const parts = selector.trim().split(/\s+/).filter(Boolean);
+    const parts = selector.trim().match(/(?:\[[^\]]*\]|\S)+/g) ?? [];
     if (parts.length === 0) return false;
     if (!this.matchesSimple(parts[parts.length - 1])) return false;
     let current = this.parentElement;
@@ -527,4 +540,314 @@ test("re-extracts Outlook message cleanly when switching messages in the reading
   assert.equal(second.input.displayName, "PayPal");
   assert.equal(second.input.subject, "Druga wiadomość");
   assert.equal(second.links[0]?.href, "https://paypa1.example/verify");
+});
+
+test("extracts Outlook Web message starting with a large image and includes image alt text", () => {
+  const doc = makeDoc(
+    new DomNode("div", { id: "ReadingPaneContainerId", "aria-label": "Okienko odczytu" }, [
+      new DomNode("div", { "data-app-section": "ConversationContainer" }, [
+        new DomNode("div", { role: "heading", "aria-level": "2" }, "Nowa oferta dla klientów"),
+        new DomNode("div", { role: "region", "aria-label": "Wiadomość e-mail" }, [
+          new DomNode("span", { "aria-label": "Od: Marketing <news@firma.pl>" }, "Marketing"),
+          new DomNode("div", { role: "document", "aria-label": "Treść wiadomości" }, [
+            new DomNode("img", { src: "https://cdn.firma.pl/hero.jpg", alt: "Baner powitalny wiosennej promocji", width: "600", height: "320" }),
+            new DomNode("p", {}, "Zapraszamy do zapoznania się ze szczegółami."),
+          ]),
+        ]),
+      ]),
+    ]),
+  );
+
+  const result = extractVisibleMessage(doc, mailSelectors.outlook);
+  assert.ok(result);
+  assert.equal(result.input.emailAddress, "news@firma.pl");
+  assert.match(result.input.body, /Baner powitalny wiosennej promocji/);
+  assert.match(result.input.body, /Zapraszamy do zapoznania się ze szczegółami/);
+
+  const report = analyzeVisibleMessage(result.input, { sensitivity: "standard", trustedDomains: [] });
+  assert.equal(report.risk.level, "low");
+});
+
+test("extracts image-only message without alt text and image-only message with a clickable banner", () => {
+  const photoOnlyDoc = makeDoc(
+    new DomNode("div", { id: "ReadingPaneContainerId", "aria-label": "Okienko odczytu" }, [
+      new DomNode("div", { role: "heading", "aria-level": "2" }, "Zdjęcie z wyjazdu"),
+      new DomNode("div", { role: "region", "aria-label": "Wiadomość e-mail" }, [
+        new DomNode("span", { "aria-label": "Od: Anna Nowak <anna@firma.pl>" }, "Anna Nowak"),
+        new DomNode("div", { role: "document", "aria-label": "Treść wiadomości" }, [
+          new DomNode("img", { src: "cid:photo1.jpg", width: "800", height: "600" }),
+        ]),
+      ]),
+    ]),
+  );
+
+  const photoResult = extractVisibleMessage(photoOnlyDoc, mailSelectors.outlook);
+  assert.ok(photoResult);
+  assert.ok(photoResult.input.body.trim().length > 0);
+  const photoReport = analyzeVisibleMessage(photoResult.input, { sensitivity: "standard", trustedDomains: [] });
+  assert.equal(photoReport.risk.level, "low");
+
+  const bannerSafeHref = "https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fpaypa1.example%2Fverify&data=05";
+  const bannerDoc = makeDoc(
+    new DomNode("div", { id: "ReadingPaneContainerId", "aria-label": "Okienko odczytu" }, [
+      new DomNode("div", { role: "heading", "aria-level": "2" }, "Pilne: potwierdź konto"),
+      new DomNode("div", { role: "region", "aria-label": "Wiadomość e-mail" }, [
+        new DomNode("span", { "aria-label": "Od: PayPal <alerts@paypa1.example>" }, "PayPal"),
+        new DomNode("div", { role: "document", "aria-label": "Treść wiadomości" }, [
+          new DomNode("a", { href: bannerSafeHref }, [
+            new DomNode("img", { src: "https://cdn.example/banner.png", alt: "Kliknij, aby zweryfikować konto natychmiast", width: "600", height: "200" }),
+          ]),
+        ]),
+      ]),
+    ]),
+  );
+
+  const bannerResult = extractVisibleMessage(bannerDoc, mailSelectors.outlook);
+  assert.ok(bannerResult);
+  assert.equal(bannerResult.links.length, 1);
+  assert.equal(bannerResult.links[0]?.href, "https://paypa1.example/verify");
+  assert.equal(bannerResult.links[0]?.text, "Kliknij, aby zweryfikować konto natychmiast");
+  assert.match(bannerResult.input.body, /Kliknij, aby zweryfikować konto natychmiast/);
+  assert.match(bannerResult.input.body, /https:\/\/paypa1\.example\/verify/);
+
+  const bannerReport = analyzeVisibleMessage(bannerResult.input, { sensitivity: "standard", trustedDomains: [] });
+  assert.equal(bannerReport.risk.level, "high");
+});
+
+test("extracts Outlook Web message when sender shows only display name or profile card without @", () => {
+  const doc = makeDoc(
+    new DomNode("div", { role: "application" }, [
+      new DomNode("div", { "aria-label": "Lista wiadomości" }, [
+        new DomNode("span", { title: "inny@zewnetrzny.pl" }, "Inny nadawca"),
+      ]),
+      new DomNode("div", { id: "ReadingPaneContainerId", "aria-label": "Okienko odczytu" }, [
+        new DomNode("div", { "data-app-section": "ConversationContainer" }, [
+          new DomNode("div", { role: "heading", "aria-level": "2" }, "Spotkanie kwartalne"),
+          new DomNode("div", { role: "region", "aria-label": "Wiadomość e-mail" }, [
+            new DomNode("button", { "aria-label": "Otwórz kartę profilu dla Dział HR" }, "Dział HR"),
+            new DomNode("div", { "aria-label": "Do: jan@firma.pl" }, [
+              new DomNode("button", { "aria-label": "Otwórz kartę profilu dla Jan Kowalski" }, "Jan Kowalski"),
+            ]),
+            new DomNode("div", { role: "document", "aria-label": "Treść wiadomości" }, [
+              new DomNode("p", {}, "Zapraszamy na spotkanie w sali konferencyjnej."),
+            ]),
+          ]),
+        ]),
+      ]),
+    ]),
+  );
+
+  const result = extractVisibleMessage(doc, mailSelectors.outlook);
+  assert.ok(result);
+  assert.equal(result.input.displayName, "Dział HR");
+  assert.equal(result.input.emailAddress, "");
+  assert.equal(result.input.subject, "Spotkanie kwartalne");
+
+  const report = analyzeVisibleMessage(result.input, { sensitivity: "standard", trustedDomains: [] });
+  assert.equal(report.risk.level, "low");
+});
+
+test("prioritizes dedicated message body over calendar card role=document and includes .ics attachment", () => {
+  const doc = makeDoc(
+    new DomNode("div", { id: "ReadingPaneContainerId", "aria-label": "Okienko odczytu" }, [
+      new DomNode("div", { "data-app-section": "ConversationContainer" }, [
+        new DomNode("div", { role: "heading", "aria-level": "2" }, "Zaproszenie: Przegląd projektu"),
+        new DomNode("div", { role: "region", "aria-label": "Wiadomość e-mail" }, [
+          new DomNode("span", { "aria-label": "Od: Marek Zieliński" }, "Marek Zieliński"),
+          new DomNode("div", { role: "listbox", "aria-label": "Załączniki" }, [
+            new DomNode("div", { role: "option", title: "spotkanie.ics", "aria-label": "Załącznik spotkanie.ics" }, "spotkanie.ics"),
+          ]),
+          new DomNode("div", { role: "document", "aria-label": "Treść wiadomości" }, [
+            new DomNode("img", { src: "cid:agenda.png", alt: "Agenda spotkania" }),
+          ]),
+          new DomNode("div", { role: "document", "aria-label": "Podgląd zaproszenia z kalendarza" }, [
+            new DomNode("p", {}, "Akceptuj / Odrzuć"),
+          ]),
+        ]),
+      ]),
+    ]),
+  );
+
+  const result = extractVisibleMessage(doc, mailSelectors.outlook);
+  assert.ok(result);
+  assert.equal(result.input.displayName, "Marek Zieliński");
+  assert.match(result.input.body, /Agenda spotkania/);
+  assert.doesNotMatch(result.input.body, /Akceptuj \/ Odrzuć/);
+  assert.deepEqual(result.attachmentNames, ["spotkanie.ics"]);
+  assert.match(result.input.body, /spotkanie\.ics/);
+});
+
+test("background SPA URL change requests reanalysis instead of wiping a freshly set badge", () => {
+  const backgroundPath = path.resolve(import.meta.dirname, "../background.js");
+  const code = fs.readFileSync(backgroundPath, "utf8");
+
+  let onMessageListener: ((msg: unknown, sender: unknown, sendResponse: (res?: unknown) => void) => unknown) | null = null;
+  let onUpdatedListener: ((tabId: number, changeInfo: Record<string, unknown>) => void) | null = null;
+  const badgeTexts: Array<{ tabId: number; text: string }> = [];
+  const sentTabMessages: Array<{ tabId: number; message: unknown }> = [];
+  let simulateMissingContentScript = false;
+
+  const chromeMock = {
+    runtime: {
+      lastError: null as { message: string } | null,
+      getURL: (p: string) => `chrome-extension://test/${p}`,
+      onMessage: {
+        addListener(fn: typeof onMessageListener) {
+          onMessageListener = fn;
+        },
+      },
+    },
+    action: {
+      setBadgeText(details: { tabId: number; text: string }) {
+        badgeTexts.push(details);
+      },
+      setBadgeBackgroundColor() {},
+      setTitle() {},
+    },
+    storage: {
+      local: {
+        get(_defaults: unknown, cb: (settings: Record<string, unknown>) => void) {
+          cb({ enabled: true, notifications: false });
+        },
+      },
+    },
+    notifications: {
+      create() {},
+    },
+    tabs: {
+      onRemoved: { addListener() {} },
+      onUpdated: {
+        addListener(fn: typeof onUpdatedListener) {
+          onUpdatedListener = fn;
+        },
+      },
+      sendMessage(tabId: number, message: unknown, cb?: () => void) {
+        sentTabMessages.push({ tabId, message });
+        chromeMock.runtime.lastError = simulateMissingContentScript ? { message: "Receiving end does not exist." } : null;
+        cb?.();
+        chromeMock.runtime.lastError = null;
+      },
+    },
+  };
+
+  vm.runInNewContext(code, { chrome: chromeMock, Map, Number, Array });
+  assert.ok(onMessageListener && onUpdatedListener);
+
+  // 1. Content script reports a high-risk message -> badge set to WYS.
+  onMessageListener(
+    {
+      type: "PHISHGUARD_ANALYSIS_UPDATE",
+      state: {
+        status: "recognized",
+        provider: "Outlook",
+        risk: { level: "high", score: 80, rationale: ["Podejrzany link"], signalTitles: [] },
+      },
+    },
+    { tab: { id: 7 } },
+    () => {},
+  );
+  assert.equal(badgeTexts.at(-1)?.text, "WYS");
+
+  // 2. SPA URL change arrives while content script is active -> badge stays intact and reanalysis is requested.
+  onUpdatedListener(7, { url: "https://outlook.office.com/mail/inbox/id/AAQk123" });
+  assert.equal(badgeTexts.at(-1)?.text, "WYS");
+  assert.equal(sentTabMessages.at(-1)?.tabId, 7);
+  assert.equal((sentTabMessages.at(-1)?.message as { type?: string })?.type, "PHISHGUARD_REANALYZE");
+
+  // 3. URL change to a tab without a content script clears the badge.
+  simulateMissingContentScript = true;
+  onUpdatedListener(7, { url: "https://example.com" });
+  assert.equal(badgeTexts.at(-1)?.text, "");
+
+  // 4. Full page reload (status: "loading") clears the badge immediately.
+  simulateMissingContentScript = false;
+  onMessageListener(
+    {
+      type: "PHISHGUARD_ANALYSIS_UPDATE",
+      state: {
+        status: "recognized",
+        provider: "Gmail",
+        risk: { level: "medium", score: 35, rationale: ["Sygnał"], signalTitles: [] },
+      },
+    },
+    { tab: { id: 7 } },
+    () => {},
+  );
+  assert.equal(badgeTexts.at(-1)?.text, "ŚR");
+  onUpdatedListener(7, { status: "loading" });
+  assert.equal(badgeTexts.at(-1)?.text, "");
+});
+
+test("content script handles Extension context invalidated without throwing and disconnects observer", () => {
+  const contentPath = path.resolve(import.meta.dirname, "../content.js");
+  const code = fs.readFileSync(contentPath, "utf8");
+
+  let scheduledCallback: (() => void) | null = null;
+  let disconnected = false;
+  const removedEvents: string[] = [];
+
+  class FakeMutationObserver {
+    observe() {}
+    disconnect() {
+      disconnected = true;
+    }
+  }
+
+  const chromeMock = {
+    runtime: {
+      id: "test-extension-id",
+      lastError: null,
+      onMessage: { addListener() {} },
+      sendMessage() {
+        throw new Error("Extension context invalidated.");
+      },
+    },
+    storage: {
+      local: {
+        get() {
+          throw new Error("Extension context invalidated.");
+        },
+      },
+      onChanged: { addListener() {} },
+    },
+  };
+
+  const windowMock = {
+    location: { hostname: "outlook.office.com" },
+    setTimeout(fn: () => void) {
+      scheduledCallback = fn;
+      return 1;
+    },
+    clearTimeout() {},
+    addEventListener() {},
+    removeEventListener(type: string) {
+      removedEvents.push(type);
+    },
+  };
+
+  const documentMock = {
+    documentElement: {},
+    getElementById: () => null,
+    querySelectorAll: () => [],
+    querySelector: () => null,
+  };
+
+  vm.runInNewContext(code, {
+    chrome: chromeMock,
+    window: windowMock,
+    document: documentMock,
+    MutationObserver: FakeMutationObserver,
+    Node: { ELEMENT_NODE: 1 },
+    Object,
+    Array,
+    Boolean,
+  });
+
+  assert.ok(scheduledCallback);
+  assert.doesNotThrow(() => {
+    scheduledCallback?.();
+  });
+  assert.equal(disconnected, true);
+  assert.ok(removedEvents.includes("hashchange"));
+  assert.ok(removedEvents.includes("popstate"));
 });

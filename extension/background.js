@@ -68,10 +68,22 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   tabStates.delete(tabId);
 });
 
+function clearTabState(tabId) {
+  tabStates.delete(tabId);
+  chrome.action.setBadgeText({ tabId, text: "" });
+  chrome.action.setTitle({ tabId, title: "PhishGuard — otwórz wiadomość, aby ją sprawdzić" });
+}
+
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.status === "loading" || typeof changeInfo.url === "string") {
-    tabStates.delete(tabId);
-    chrome.action.setBadgeText({ tabId, text: "" });
-    chrome.action.setTitle({ tabId, title: "PhishGuard — otwórz wiadomość, aby ją sprawdzić" });
+  if (changeInfo.status === "loading") {
+    clearTabState(tabId);
+    return;
+  }
+  if (typeof changeInfo.url === "string") {
+    chrome.tabs.sendMessage(tabId, { type: "PHISHGUARD_REANALYZE" }, () => {
+      if (chrome.runtime.lastError) {
+        clearTabState(tabId);
+      }
+    });
   }
 });
