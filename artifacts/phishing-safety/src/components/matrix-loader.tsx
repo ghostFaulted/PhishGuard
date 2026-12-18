@@ -2,18 +2,34 @@ import { useEffect, useRef, useState } from 'react';
 import { Eye, ShieldCheck } from 'lucide-react';
 
 const MATRIX_CHARS = '01';
+let hasShownForCurrentReload = false;
+
+function shouldPlayOnReload(): boolean {
+  if (typeof window === 'undefined' || hasShownForCurrentReload) return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (typeof performance === 'undefined') return false;
+
+  const navEntries = performance.getEntriesByType?.('navigation') ?? [];
+  if (navEntries.length > 0 && 'type' in navEntries[0]) {
+    return (navEntries[0] as PerformanceNavigationTiming).type === 'reload';
+  }
+  const legacyNav = (performance as unknown as { navigation?: { type?: number } }).navigation;
+  return legacyNav?.type === 1;
+}
 
 export function MatrixLoader() {
-  const [phase, setPhase] = useState<'loading' | 'fading' | 'done'>('loading');
+  const [phase, setPhase] = useState<'loading' | 'fading' | 'done'>(() => {
+    if (shouldPlayOnReload()) {
+      hasShownForCurrentReload = true;
+      return 'loading';
+    }
+    return 'done';
+  });
   const [progress, setProgress] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      setPhase('done');
-      return;
-    }
+    if (phase === 'done') return;
 
     const startTime = performance.now();
     const durationMs = 1900;

@@ -212,6 +212,7 @@ function AppLayout({ children }: { children: ReactNode }) {
 function WelcomePage() {
   return (
     <AppLayout>
+      <MatrixLoader />
       <section className="welcome-section" aria-labelledby="welcome-title">
         <div className="container welcome-grid">
           <div className="welcome-inner">
@@ -329,7 +330,6 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <MatrixLoader />
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
           <Router />
         </WouterRouter>
