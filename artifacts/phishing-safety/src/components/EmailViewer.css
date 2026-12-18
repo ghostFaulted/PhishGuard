@@ -933,3 +933,50 @@
     padding: 10px 12px;
   }
 }
+
+/* Training keeps verification next to the actions, without a side column. */
+.gmail-frame.gmail-frame--training.gmail-frame--no-folders {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.gmail-frame--training .gmail-verify-drawer {
+  width: auto;
+  margin: 12px 16px 0;
+  padding: 10px 12px;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.gmail-frame--training .gmail-drawer-close,
+.gmail-frame--training .gmail-verify-head svg {
+  flex: none;
+}
+
+.gmail-frame--training .gmail-action-btn:is(:hover, .is-selected, .is-active) {
+  border-color: var(--teal-deep);
+  background: var(--surface-blue);
+}
+
+.gmail-frame--training .is-coachmark-target {
+  animation: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--teal) 10%, var(--surface));
+}
+
+.gmail-frame--training .gmail-flag-mark {
+  padding: 0;
+  border: none;
+  background: color-mix(in srgb, var(--red) 16%, transparent);
+}
+
+.gmail-frame--training .gmail-inline-link,
+.gmail-frame--training .gmail-voice-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gmail-frame--training .gmail-voice-info {
+  flex-basis: 160px;
+}

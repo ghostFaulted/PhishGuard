@@ -87,6 +87,7 @@ export interface EmailMessageData {
 
 export interface EmailViewerProps {
   email: EmailMessageData;
+  training?: { highlight: 'sender' | 'link' | 'attachment' | null };
   mode?: 'tutorial' | 'scenario';
   activeCoachmark?: GuidedCoachmark | null;
   highlightTarget?: HighlightTarget | null;
@@ -145,6 +146,7 @@ const ACTION_STATUS_LABELS: Record<GmailActionType, string> = {
 
 export function EmailViewer({
   email,
+  training,
   mode = 'scenario',
   activeCoachmark = null,
   highlightTarget = null,
@@ -174,7 +176,9 @@ export function EmailViewer({
     (action): action is 'archive' | 'report' | 'delete' =>
       action === 'archive' || action === 'report' || action === 'delete',
   );
-  const revealHints = !hideInspectionHints || showRedFlags;
+  const revealHints = !training && (!hideInspectionHints || showRedFlags);
+  const highlightSender = training ? training.highlight === 'sender' : revealHints;
+  const highlightLink = training ? training.highlight === 'link' : revealHints;
 
   const speechSupported =
     typeof window !== 'undefined' &&
@@ -193,10 +197,10 @@ export function EmailViewer({
   }, []);
 
   useEffect(() => {
-    setSenderOpen(false);
+    setSenderOpen(Boolean(training && activatedZones.sender));
     setLinkHovered(false);
     setLinkPinned(false);
-    setOpenAttachments({});
+    setOpenAttachments(training && activatedZones.attachment ? { 0: true } : {});
     setVerifyOpen(false);
     setTutorialToolbarHint(null);
     setSpeechStatus(null);
@@ -273,12 +277,16 @@ export function EmailViewer({
       window.speechSynthesis.cancel();
       const utterance = new window.SpeechSynthesisUtterance(email.voiceNote.speechText);
       utterance.lang = 'pl-PL';
-      utterance.rate = 0.98;
+      utterance.rate = training ? 0.95 : 0.98;
 
       const voices = window.speechSynthesis.getVoices();
-      const polishVoice = voices.find((voice) =>
+      const polishVoices = voices.filter((voice) =>
         voice.lang.toLowerCase().startsWith('pl'),
       );
+      const preferred = training && polishVoices.find(({ name }) =>
+        /\b(marek|paweł|pawel|jacek|jan|piotr|krzysztof|tomasz|adam|male|męski)\b/i.test(name),
+      );
+      const polishVoice = preferred || polishVoices[0];
       if (polishVoice) {
         utterance.voice = polishVoice;
       }
@@ -323,8 +331,39 @@ export function EmailViewer({
       ? ACTION_STATUS_LABELS[selectedAction]
       : tutorialToolbarHint ?? null;
 
+  const verifyButton = hasTool('verification') && <button
+      type="button"
+      className={`${training ? 'gmail-action-btn' : 'gmail-rail-btn'}${isTarget('verify') ? ' is-coachmark-target' : ''}${selectedAction === 'verify' || verifyOpen ? ' is-active' : ''}`}
+      onClick={handleVerifyClick}
+      aria-pressed={verifyOpen || selectedAction === 'verify'}
+      data-testid="zone-verify"
+    >
+      <PhoneCall size={18} aria-hidden="true" />
+      <span>Weryfikuj kontakt</span>
+    </button>;
+
+  const verificationResult = hasTool('verification') && verifyOpen && (
+      <aside aria-live="polite" className="gmail-verify-drawer" data-testid="verify-details">
+        <div className="gmail-verify-head">
+          <strong>
+            <PhoneCall size={15} aria-hidden="true" /> Weryfikacja kontaktu
+          </strong>
+          <button
+            type="button"
+            className="gmail-drawer-close"
+            onClick={() => setVerifyOpen(false)}
+            aria-label="Zamknij panel weryfikacji"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+        <p>{email.verifyExplanation}</p>
+      </aside>
+    );
+
   const frameClasses = [
     'gmail-frame',
+    training ? 'gmail-frame--training' : '',
     !hasTool('folders') ? 'gmail-frame--no-folders' : '',
     !hasTool('verification') && !(hasTool('glossary') && onOpenGlossary)
       ? 'gmail-frame--no-rail'
@@ -383,15 +422,18 @@ export function EmailViewer({
                 </button>
               );
             })}
+            {training && verifyButton}
           </div>
 
-          {statusText && (
+          {!training && statusText && (
             <span className="gmail-toolbar-status" role="status" aria-live="polite">
               {statusText}
             </span>
           )}
         </div>
         )}
+
+        {training && verificationResult}
 
         {activeCoachmark && (
           <div
@@ -466,7 +508,7 @@ export function EmailViewer({
                         {renderWithHighlight(
                           email.senderEmail,
                           email.senderFlagPart,
-                          revealHints && Boolean(email.senderFlagPart),
+                          highlightSender && Boolean(email.senderFlagPart),
                         )}
                         &gt;
                       </dd>
@@ -475,14 +517,14 @@ export function EmailViewer({
                       <dt>do:</dt>
                       <dd>{email.recipient}</dd>
                     </div>
-                    {email.replyTo && (
+                    {(email.replyTo || training) && (
                       <div>
                         <dt>Reply-To:</dt>
                         <dd>
                           {renderWithHighlight(
-                            email.replyTo,
+                            email.replyTo ?? '—',
                             email.senderFlagPart,
-                            revealHints && Boolean(email.senderFlagPart),
+                            highlightSender && Boolean(email.senderFlagPart),
                           )}
                         </dd>
                       </div>
@@ -537,7 +579,7 @@ export function EmailViewer({
 
                     <div className="gmail-voice-info">
                       <strong>{email.voiceNote.title}</strong>
-                      <span>{email.voiceNote.durationLabel} · Wiadomość głosowa</span>
+                      {!training && <span>{email.voiceNote.durationLabel} · Wiadomość głosowa</span>}
                     </div>
 
                     <div
@@ -571,7 +613,7 @@ export function EmailViewer({
                 <p className="gmail-link-paragraph">
                   <button
                     type="button"
-                    className={`gmail-inline-link${isTarget('link') ? ' is-coachmark-target' : ''}${selectedAction === 'click-link' ? ' is-clicked' : ''}`}
+                    className={`gmail-inline-link${isTarget('link') ? ' is-coachmark-target' : ''}${!training && selectedAction === 'click-link' ? ' is-clicked' : ''}`}
                     onMouseEnter={() => handleLinkHover(true)}
                     onMouseLeave={() => handleLinkHover(false)}
                     onFocus={() => handleLinkHover(true)}
@@ -617,7 +659,7 @@ export function EmailViewer({
                           </span>
                           <span className="gmail-attachment-text">
                             <strong>{attachment.displayName}</strong>
-                            <span>{attachment.size} · Podgląd metadanych</span>
+                            <span>{attachment.size}{!training && ' · Podgląd metadanych'}</span>
                           </span>
                         </button>
 
@@ -627,12 +669,13 @@ export function EmailViewer({
                             data-testid={index === 0 ? 'attachment-details' : `attachment-details-${index}`}
                           >
                             <div className="gmail-attachment-realname">
-                              <strong>Pełna nazwa pliku: </strong>
+                              <strong>{training ? 'Plik: ' : 'Pełna nazwa pliku: '}</strong>
                               {renderWithHighlight(
                                 attachment.realName,
                                 highlightPart,
-                                revealHints && attachment.isSuspicious,
+                                (training ? training.highlight === 'attachment' && index === 0 : revealHints) && attachment.isSuspicious,
                               )}
+                              {training && ` · ${attachment.size}`}
                             </div>
                             {revealHints && attachment.explanation && (
                               <p className="gmail-detail-note">{attachment.explanation}</p>
@@ -647,27 +690,10 @@ export function EmailViewer({
             </div>
           </div>
 
-          {hasTool('verification') && verifyOpen && (
-            <aside className="gmail-verify-drawer" data-testid="verify-details">
-              <div className="gmail-verify-head">
-                <strong>
-                  <PhoneCall size={15} aria-hidden="true" /> Weryfikacja kontaktu
-                </strong>
-                <button
-                  type="button"
-                  className="gmail-drawer-close"
-                  onClick={() => setVerifyOpen(false)}
-                  aria-label="Zamknij panel weryfikacji"
-                >
-                  <X size={15} aria-hidden="true" />
-                </button>
-              </div>
-              <p>{email.verifyExplanation}</p>
-            </aside>
-          )}
+          {!training && verificationResult}
         </div>
 
-        {email.link && hasTool('linkPreview') && (
+        {email.link && hasTool('linkPreview') && (!training || showUrlPreview) && (
           <div className="gmail-status-footer">
             {showUrlPreview ? (
               <div
@@ -677,11 +703,11 @@ export function EmailViewer({
                 data-testid="link-preview"
               >
                 <div className="gmail-url-status-line">
-                  <Lock size={13} aria-hidden="true" />
+                  {!training && <Lock size={13} aria-hidden="true" />}
                   {renderWithHighlight(
                     email.link.realUrl,
                     email.link.suspiciousDomainPart,
-                    revealHints && email.link.isSuspicious,
+                    highlightLink && email.link.isSuspicious,
                   )}
                 </div>
                 {revealHints && email.link.httpsNote && (
@@ -698,18 +724,9 @@ export function EmailViewer({
         )}
       </div>
 
-      {(hasTool('verification') || (hasTool('glossary') && onOpenGlossary)) && (
+      {!training && (hasTool('verification') || (hasTool('glossary') && onOpenGlossary)) && (
       <aside className="gmail-right-rail" aria-label="Narzędzia pomocnicze">
-        {hasTool('verification') && <button
-          type="button"
-          className={`gmail-rail-btn${isTarget('verify') ? ' is-coachmark-target' : ''}${selectedAction === 'verify' || verifyOpen ? ' is-active' : ''}`}
-          onClick={handleVerifyClick}
-          aria-pressed={verifyOpen || selectedAction === 'verify'}
-          data-testid="zone-verify"
-        >
-          <PhoneCall size={18} aria-hidden="true" />
-          <span>Weryfikuj kontakt</span>
-        </button>}
+        {verifyButton}
 
         {hasTool('glossary') && onOpenGlossary && (
           <button

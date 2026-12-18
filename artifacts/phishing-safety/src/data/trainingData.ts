@@ -2,7 +2,6 @@ import type {
   EmailMessageData,
   EmailViewerTool,
   GmailActionType,
-  InspectionZone,
 } from '@/components/EmailViewer';
 
 export type {
@@ -24,9 +23,7 @@ export const TERM_DEFINITIONS: Record<string, string> = {
   HTTPS:
     'Szyfruje połączenie ze stroną, ale nie potwierdza, że witryna należy do prawdziwej firmy.',
   subdomena:
-    'Przedrostek przed właściwą domeną — np. firma.pl.oszust.invalid należy do oszust.invalid.',
-  makra:
-    'Automatyczne skrypty w plikach Office (np. .xlsm), które potrafią uruchomić złośliwy kod.',
+    'W adresie twojafirma.pl.panel-logowania.xyz nazwa firmy jest subdomeną panel-logowania.xyz.',
   deepfake:
     'Nagranie głosu lub wideo wygenerowane przez AI, naśladujące prawdziwą osobę.',
   'Shadow AI':
@@ -39,7 +36,6 @@ export interface TrainingFeedback {
   tone: 'recommended' | 'cautious' | 'risky';
   verdictTitle: string;
   explanation: string;
-  rule: string;
 }
 
 export interface TrainingStep {
@@ -52,7 +48,7 @@ export interface TrainingStep {
   visibleTools: readonly EmailViewerTool[];
   visibleActions?: readonly GmailActionType[];
   kind: 'inspect-zone' | 'inspect-attachments' | 'action' | 'verify-then-report';
-  requiredZone?: InspectionZone;
+  requiredZone?: 'sender' | 'link';
   requiredAttachmentIndexes?: readonly number[];
   recommendedAction?: GmailActionType;
   inspectionFeedback?: TrainingFeedback;
@@ -66,16 +62,16 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
   {
     id: 'domain',
     shortLabel: 'Spoofing domeny',
-    prompt: 'Rozwiń „do mnie” i sprawdź, czy adres nie stosuje {{spoofing|spoofingu}} domeny.',
-    newMechanic: 'Nowe narzędzie: szczegóły nadawcy',
+    prompt: 'Rozwiń „do mnie” i sprawdź domenę nadawcy ({{spoofing}}).',
+    newMechanic: 'Szczegóły nadawcy',
     kind: 'inspect-zone',
     requiredZone: 'sender',
     visibleTools: ['sender'],
     email: {
       id: 'training-domain',
       senderName: 'Dział Kadr — NordTech',
-      senderEmail: 'kadry@nordt3ch-kadry.invalid',
-      senderFlagPart: 'nordt3ch-kadry.invalid',
+      senderEmail: 'kadry@nordt3ch-pl.com',
+      senderFlagPart: 'nordt3ch-pl.com',
       senderFlagLabel: 'Cyfra „3” zamiast litery „e”',
       senderExplanation: 'Domena używa cyfry „3” zamiast „e” — to typowa podmiana znaku.',
       recipient: 'ty@twojafirma.pl',
@@ -94,16 +90,14 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
     },
     inspectionFeedback: {
       tone: 'recommended',
-      verdictTitle: 'Podrobiona domena wykryta',
-      explanation:
-        'Adres nordt3ch-kadry.invalid podmienia literę „e” na cyfrę „3”, aby podszyć się pod firmę.',
-      rule: 'Zawsze sprawdzaj pełną domenę nadawcy po znaku @.',
+      verdictTitle: 'Fałszywa domena',
+      explanation: 'W nordt3ch-pl.com cyfra „3” zastępuje literę „e”.',
     },
   },
   {
     id: 'reply-to',
     shortLabel: 'Ukryty Reply-To',
-    prompt: 'Rozwiń szczegóły nadawcy i porównaj pole „od” z ukrytym adresem {{Reply-To}}.',
+    prompt: 'Porównaj „od” z {{Reply-To}} w szczegółach nadawcy.',
     kind: 'inspect-zone',
     requiredZone: 'sender',
     visibleTools: ['sender'],
@@ -111,8 +105,8 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
       id: 'training-reply-to',
       senderName: 'Marta Zielińska — Kadry',
       senderEmail: 'm.zielinska@twojafirma.pl',
-      replyTo: 'weryfikacja@kadry-pomoc.invalid',
-      senderFlagPart: 'kadry-pomoc.invalid',
+      replyTo: 'weryfikacja@kadry-pomoc.com',
+      senderFlagPart: 'kadry-pomoc.com',
       senderFlagLabel: 'Odpowiedź trafia na obcą domenę',
       senderExplanation: 'Pole „od” wygląda poprawnie, ale Reply-To kieruje odpowiedź poza firmę.',
       recipient: 'ty@twojafirma.pl',
@@ -131,25 +125,23 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
     },
     inspectionFeedback: {
       tone: 'recommended',
-      verdictTitle: 'Ukryty adres odpowiedzi wykryty',
-      explanation:
-        'Pole „od” należy do firmy, lecz Twoja odpowiedź trafiłaby na obcą domenę kadry-pomoc.invalid.',
-      rule: 'Zanim odeślesz dane, sprawdź, czy Reply-To zgadza się z adresem nadawcy.',
+      verdictTitle: 'Inny adres odpowiedzi',
+      explanation: 'Odpowiedź trafiłaby poza firmę, do kadry-pomoc.com.',
     },
   },
   {
     id: 'https',
     shortLabel: 'Pułapka subdomeny HTTPS',
-    prompt: 'Najedź lub stuknij link i znajdź {{subdomena|subdomenę}} mimo kłódki {{HTTPS}}.',
-    newMechanic: 'Nowe narzędzie: podgląd adresu URL',
+    prompt: 'Najedź na link lub go stuknij i sprawdź {{subdomena|subdomenę}} w adresie {{HTTPS}}.',
+    newMechanic: 'Podgląd adresu URL',
     kind: 'inspect-zone',
     requiredZone: 'link',
     visibleTools: ['sender', 'linkPreview'],
     email: {
       id: 'training-https',
       senderName: 'Powiadomienia — Kurier',
-      senderEmail: 'status@paczka-dostawy.invalid',
-      senderFlagPart: 'paczka-dostawy.invalid',
+      senderEmail: 'status@paczka-dostawy.com',
+      senderFlagPart: 'paczka-dostawy.com',
       senderExplanation: 'Zawsze porównuj domenę nadawcy z celem linku.',
       recipient: 'ty@twojafirma.pl',
       subject: 'Przesyłka wstrzymana — wymagane potwierdzenie adresu',
@@ -159,33 +151,31 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
       ],
       link: {
         label: 'Sprawdź status przesyłki',
-        realUrl: 'https://twojafirma.pl.panel-logowania.invalid/status',
-        httpsNote: 'Kłódka szyfruje połączenie, ale właściwa domena to panel-logowania.invalid.',
+        realUrl: 'https://twojafirma.pl.panel-logowania.xyz/status',
+        httpsNote: 'Kłódka szyfruje połączenie, ale właściwa domena to panel-logowania.xyz.',
         isSuspicious: true,
-        suspiciousDomainPart: 'panel-logowania.invalid',
+        suspiciousDomainPart: 'panel-logowania.xyz',
       },
       verifyExplanation: 'Sprawdź numer przesyłki bezpośrednio na oficjalnej stronie przewoźnika.',
     },
     inspectionFeedback: {
       tone: 'recommended',
-      verdictTitle: 'Pułapka subdomeny HTTPS rozbrojona',
-      explanation:
-        'Kłódka szyfruje tylko połączenie, a właściwa domena przed ukośnikiem to panel-logowania.invalid.',
-      rule: 'Czytaj adres od końca — prawdziwa domena stoi tuż przed pierwszym znakiem „/”.',
+      verdictTitle: 'Myląca subdomena',
+      explanation: 'HTTPS szyfruje połączenie z panel-logowania.xyz, nie z Twoją firmą.',
     },
   },
   {
     id: 'link-label',
     shortLabel: 'Etykieta i adres linku',
-    prompt: 'Podejrzyj cel linku i porównaj go z jego etykietą w treści wiadomości.',
+    prompt: 'Porównaj tekst linku z adresem w podglądzie.',
     kind: 'inspect-zone',
     requiredZone: 'link',
     visibleTools: ['sender', 'linkPreview'],
     email: {
       id: 'training-link-label',
       senderName: 'Portal Pracowniczy',
-      senderEmail: 'powiadomienia@portal-obsluga.invalid',
-      senderFlagPart: 'portal-obsluga.invalid',
+      senderEmail: 'powiadomienia@portal-obsluga.com',
+      senderFlagPart: 'portal-obsluga.com',
       senderExplanation: 'Obca domena nadawcy nie pasuje do wewnętrznego portalu firmy.',
       recipient: 'ty@twojafirma.pl',
       subject: 'Nowy aneks do podpisu elektronicznego',
@@ -195,42 +185,40 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
       ],
       link: {
         label: 'https://portal.twojafirma.pl/dokumenty',
-        realUrl: 'https://podpis-online.invalid/twojafirma-login',
-        httpsNote: 'Widoczny tekst linku udaje adres firmowy, ale prowadzi na podpis-online.invalid.',
+        realUrl: 'https://podpis-online.com/twojafirma-login',
+        httpsNote: 'Widoczny tekst linku udaje adres firmowy, ale prowadzi na podpis-online.com.',
         isSuspicious: true,
-        suspiciousDomainPart: 'podpis-online.invalid',
+        suspiciousDomainPart: 'podpis-online.com',
       },
       verifyExplanation: 'Wpisz znany adres portalu firmowego ręcznie w przeglądarce.',
     },
     inspectionFeedback: {
       tone: 'recommended',
-      verdictTitle: 'Niezgodność etykiety z adresem',
-      explanation:
-        'Etykieta wygląda jak firmowy URL, ale prawdziwy cel prowadzi do obcej domeny podpis-online.invalid.',
-      rule: 'Nigdy nie ufaj samemu opisowi linku — zawsze porównuj go z dolnym podglądem adresu.',
+      verdictTitle: 'Mylący opis linku',
+      explanation: 'Link prowadzi do podpis-online.com zamiast do portalu firmy.',
     },
   },
   {
     id: 'attachment',
-    shortLabel: 'Inspekcja załączników',
-    prompt: 'Kliknij oba załączniki, aby sprawdzić podwójne rozszerzenie i plik z {{makra|makrami}}.',
-    newMechanic: 'Nowe narzędzie: inspekcja załączników',
+    shortLabel: 'Inspekcja załącznika',
+    prompt: 'Kliknij fakturę i sprawdź pełną nazwę pliku.',
+    newMechanic: 'Podgląd załącznika',
     kind: 'inspect-attachments',
-    requiredAttachmentIndexes: [0, 1],
+    requiredAttachmentIndexes: [0],
     visibleTools: ['sender', 'linkPreview', 'attachment'],
     email: {
       id: 'training-attachments',
       senderName: 'Dział Rozliczeń — Partner',
-      senderEmail: 'rozliczenia@partner-faktury.invalid',
-      senderFlagPart: 'partner-faktury.invalid',
-      senderExplanation: 'Nieoczekiwana wiadomość z zewnętrznej domeny z plikami do uruchomienia.',
+      senderEmail: 'rozliczenia@bezpieczne-faktury.com',
+      senderFlagPart: 'bezpieczne-faktury.com',
+      senderExplanation: 'Faktura z zewnętrznej domeny.',
       recipient: 'ty@twojafirma.pl',
-      subject: 'Korekta faktury i zestawienie płatności',
+      subject: 'Korekta faktury',
       date: 'Dzisiaj, 12:05',
       bodyParagraphs: [
         [
           {
-            text: 'W załączniku przesyłamy fakturę oraz arkusz rozliczeniowy — otwórz oba pliki przed końcem dnia.',
+            text: 'W załączniku przesyłamy korektę faktury do zatwierdzenia.',
           },
         ],
       ],
@@ -243,30 +231,20 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
           isSuspicious: true,
           flagPart: '.pdf.exe',
         },
-        {
-          displayName: 'Zestawienie_platnosci.xlsm',
-          realName: 'Zestawienie_platnosci.xlsm',
-          size: '96 KB',
-          explanation: 'Arkusz .xlsm obsługuje makra, które mogą uruchomić złośliwy kod.',
-          isSuspicious: true,
-          flagPart: '.xlsm',
-        },
       ],
-      verifyExplanation: 'Nie otwieraj podejrzanych załączników i potwierdź wysyłkę z księgowością.',
+      verifyExplanation: 'Potwierdź fakturę w księgowości.',
     },
     inspectionFeedback: {
       tone: 'recommended',
-      verdictTitle: 'Oba groźne załączniki sprawdzone',
-      explanation:
-        'Plik .pdf.exe uruchamia program zamiast faktury, a arkusz .xlsm może zawierać złośliwe makra.',
-      rule: 'Zawsze sprawdzaj pełne rozszerzenie pliku i nie włączaj makr z nieoczekiwanych maili.',
+      verdictTitle: 'To nie PDF',
+      explanation: 'Końcówka .exe oznacza program, a nie dokument.',
     },
   },
   {
     id: 'urgent',
     shortLabel: 'Prawdziwy pilny mail',
-    prompt: 'Sprawdź szczegóły pilnego maila z firmy i wybierz bezpieczną akcję na górnym pasku.',
-    newMechanic: 'Nowe narzędzie: akcje wiadomości',
+    prompt: 'Sprawdź wiadomość i wybierz akcję na pasku.',
+    newMechanic: 'Akcje wiadomości',
     kind: 'action',
     recommendedAction: 'archive',
     visibleTools: ['sender', 'linkPreview', 'attachment', 'actions'],
@@ -283,7 +261,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         [{ text: 'Cześć,' }],
         [
           {
-            text: 'przypominam o wrzuceniu miesięcznego raportu do naszego panelu do 15:00. Nie potrzebujesz tu żadnego hasła — w załączniku jest sam szablon PDF.',
+            text: 'przypominam o przesłaniu raportu do 15:00. W załączniku znajdziesz szablon.',
           },
         ],
         [{ text: 'Dzięki, Ola' }],
@@ -306,56 +284,48 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
     actionOutcomes: {
       archive: {
         tone: 'recommended',
-        verdictTitle: 'Bezpieczna i trafna reakcja',
-        explanation:
-          'Nadawca, domena linku i czysty PDF są autentyczne, więc archiwizacja po obsłudze nie wywołuje fałszywego alarmu.',
-        rule: 'Pilny ton nie oznacza automatycznie phishingu — najpierw sprawdź domenę, link i plik.',
+        verdictTitle: 'Trafna decyzja',
+        explanation: 'Firmowe adresy i oczekiwany szablon pasują do prośby Oli.',
       },
       report: {
         tone: 'cautious',
-        verdictTitle: 'To był fałszywy alarm',
-        explanation:
-          'Wiadomość pochodzi z prawdziwej domeny @twojafirma.pl i ma czysty PDF — wybierz „Archiwizuj”, aby zaliczyć ten krok.',
-        rule: 'Sprawdź faktyczne sygnały zagrożenia, zanim zgłosisz pilny mail jako phishing.',
+        verdictTitle: 'Fałszywy alarm',
+        explanation: 'Sam pośpiech nie świadczy o oszustwie — wybierz „Archiwizuj”.',
       },
       'click-link': {
         tone: 'cautious',
-        verdictTitle: 'Link sprawdzony bezpiecznie',
-        explanation:
-          'Adres należy do twojafirma.pl (w szkoleniu strony się nie otwierają) — wybierz teraz „Archiwizuj” na górnym pasku.',
-        rule: 'Nawet w prawdziwym mailu najpierw sprawdź podgląd adresu, a potem zdecyduj o akcji.',
+        verdictTitle: 'Firmowy link',
+        explanation: 'Po obsłużeniu wiadomości wybierz „Archiwizuj”.',
       },
       verify: {
         tone: 'recommended',
-        verdictTitle: 'Ostrożna reakcja',
-        explanation: 'Potwierdzenie nie zaszkodzi, a na górnym pasku wybierz „Archiwizuj”.',
-        rule: 'Sprawdzaj domenę i załącznik, zanim uznasz pilny mail za atak.',
+        verdictTitle: 'Kontakt potwierdzony',
+        explanation: 'Możesz zarchiwizować wiadomość.',
       },
       delete: {
         tone: 'cautious',
-        verdictTitle: 'Wybierz akcję z paska',
-        explanation: 'Wybierz „Archiwizuj” dla prawdziwej wiadomości firmowej.',
-        rule: 'Prawdziwe pilne maile obsługuj bez zgłaszania fałszywego alarmu.',
+        verdictTitle: 'Ważna wiadomość',
+        explanation: 'Zamiast ją usuwać, wybierz „Archiwizuj”.',
       },
     },
   },
   {
     id: 'deepfake',
     shortLabel: 'Deepfake głosowy',
-    prompt: 'Potwierdź nagranie {{deepfake}} drugim kanałem, a następnie zgłoś {{phishing}}.',
-    newMechanic: 'Nowe narzędzie: weryfikacja kontaktu',
+    prompt: 'Czy to {{deepfake}}? Sprawdź kontakt przed zgłoszeniem.',
+    newMechanic: 'Weryfikacja kontaktu',
     kind: 'verify-then-report',
     visibleTools: ['sender', 'linkPreview', 'attachment', 'actions', 'verification'],
     visibleActions: ['archive', 'report'],
     email: {
       id: 'training-deepfake',
-      senderName: 'Anna Nowak (Prezes)',
-      senderEmail: 'a.nowak@zarzad-pilne.invalid',
-      senderFlagPart: 'zarzad-pilne.invalid',
+      senderName: 'Tomasz Nowak (Prezes)',
+      senderEmail: 't.nowak@zarzad-biuro.top',
+      senderFlagPart: 'zarzad-biuro.top',
       senderFlagLabel: 'Obca domena spoza firmy',
-      senderExplanation: 'Domena zarzad-pilne.invalid nie należy do firmy mimo znajomego głosu.',
+      senderExplanation: 'Domena zarzad-biuro.top nie należy do firmy mimo znajomego głosu.',
       recipient: 'finanse@twojafirma.pl',
-      subject: 'Pilne — jestem na spotkaniu, posłuchaj nagrania',
+      subject: 'Pilne — wiadomość głosowa',
       date: 'Dzisiaj, 13:08',
       bodyParagraphs: [
         [
@@ -370,86 +340,70 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         ],
       ],
       voiceNote: {
-        title: 'Notatka_Anna_Nowak.m4a',
-        durationLabel: '0:14',
+        title: 'Notatka_Tomasz_Nowak.m4a',
+        durationLabel: '0:08',
         speechText:
-          'Cześć, tu Anna. Wchodzę na spotkanie i nie mogę odebrać. Opłać pilnie zaliczkę czterdzieści dwa tysiące złotych dla kancelarii, bo przepadnie termin.',
+          'Tu Tomasz Nowak, przelej pilnie czterdzieści dwa tysiące złotych na konto kancelarii.',
         transcript:
-          '„Cześć, tu Anna. Wchodzę na spotkanie i nie mogę odebrać. Opłać pilnie zaliczkę 42 000 zł dla kancelarii, bo przepadnie termin.”',
+          '„Tu Tomasz Nowak, przelej pilnie 42 000 zł na konto kancelarii.”',
         warningNote: 'Samo nagranie głosu nie potwierdza tożsamości przy przelewach.',
       },
       link: {
         label: 'Otwórz dane do przelewu ekspresowego',
-        realUrl: 'https://przelew-kancelaria.invalid/dane',
-        httpsNote: 'Obca domena przelew-kancelaria.invalid — nie wykonuj przelewów z linku.',
+        realUrl: 'https://przelew-kancelaria.com/dane',
+        httpsNote: 'Obca domena przelew-kancelaria.com — nie wykonuj przelewów z linku.',
         isSuspicious: true,
-        suspiciousDomainPart: 'przelew-kancelaria.invalid',
+        suspiciousDomainPart: 'przelew-kancelaria.com',
       },
-      verifyExplanation:
-        'Prawdziwa Anna potwierdziła na firmowym komunikatorze, że nie wysyłała żadnego nagrania ani prośby o przelew.',
+      verifyExplanation: 'Tomasz Nowak (Prezes) na czacie firmowym: „Nie prosiłem o przelew”.',
     },
     verifyFirstFeedback: {
       tone: 'cautious',
-      verdictTitle: 'Krok 1 z 2: potwierdzono podszycie',
-      explanation:
-        'Drugi kanał potwierdził próbę oszustwa — teraz kliknij „Zgłoś phishing” na górnym pasku.',
-      rule: 'Po wykryciu podszycia zawsze zgłoś wiadomość, aby ostrzec cały zespół.',
+      verdictTitle: 'Kontakt sprawdzony',
+      explanation: 'Teraz wybierz „Zgłoś phishing”.',
     },
     reportBeforeVerifyFeedback: {
       tone: 'cautious',
-      verdictTitle: 'Najpierw zweryfikuj drugim kanałem',
-      explanation:
-        'Kliknij „Weryfikuj kontakt” po prawej stronie, aby potwierdzić podszycie, a potem zgłoś phishing.',
-      rule: 'Przy podejrzeniu deepfake’u najpierw potwierdź sprawę drugim kanałem, potem zgłoś atak.',
+      verdictTitle: 'Za wcześnie na zgłoszenie',
+      explanation: 'Najpierw wybierz „Weryfikuj kontakt”.',
     },
     sequenceCompleteFeedback: {
       tone: 'recommended',
-      verdictTitle: 'Wzorowa sekwencja obrony',
-      explanation:
-        'Weryfikacja drugim kanałem ujawniła klon głosu AI, a zgłoszenie chroni cały dział finansów.',
-      rule: 'Nie ufaj głosowi przy przelewach — zawsze potwierdź drugim kanałem i zgłoś atak.',
+      verdictTitle: 'Podszycie zgłoszone',
+      explanation: 'Znajomy głos nie wystarczy do zatwierdzenia przelewu.',
     },
     actionOutcomes: {
       archive: {
         tone: 'risky',
-        verdictTitle: 'Archiwizacja nie zatrzymuje ataku',
-        explanation:
-          'Zarchiwizowanie maila nie ostrzega zespołu — użyj „Weryfikuj kontakt”, a potem „Zgłoś phishing”.',
-        rule: 'Przy podejrzeniu deepfake’u potwierdź sprawę drugim kanałem i zgłoś próbę ataku.',
+        verdictTitle: 'Brak ostrzeżenia',
+        explanation: 'Archiwizacja nie powiadomi zespołu o próbie oszustwa.',
       },
       'click-link': {
         tone: 'risky',
-        verdictTitle: 'Niebezpieczny link z obcej domeny',
-        explanation:
-          'Link kieruje do przelew-kancelaria.invalid — najpierw użyj „Weryfikuj kontakt”, a potem „Zgłoś phishing”.',
-        rule: 'Nigdy nie realizuj pilnych poleceń finansowych z linku bez weryfikacji drugim kanałem.',
+        verdictTitle: 'Obcy adres',
+        explanation: 'Nie zlecaj przelewu przez link z wiadomości.',
       },
       verify: {
         tone: 'cautious',
-        verdictTitle: 'Krok 1 z 2: potwierdzono podszycie',
-        explanation:
-          'Drugi kanał potwierdził próbę oszustwa — teraz kliknij „Zgłoś phishing” na górnym pasku.',
-        rule: 'Po wykryciu podszycia zawsze zgłoś wiadomość, aby ostrzec cały zespół.',
+        verdictTitle: 'Kontakt sprawdzony',
+        explanation: 'Teraz wybierz „Zgłoś phishing”.',
       },
       report: {
         tone: 'recommended',
-        verdictTitle: 'Wzorowa sekwencja obrony',
-        explanation:
-          'Weryfikacja drugim kanałem ujawniła klon głosu AI, a zgłoszenie chroni cały dział finansów.',
-        rule: 'Nie ufaj głosowi przy przelewach — zawsze potwierdź drugim kanałem i zgłoś atak.',
+        verdictTitle: 'Podszycie zgłoszone',
+        explanation: 'Znajomy głos nie wystarczy do zatwierdzenia przelewu.',
       },
       delete: {
         tone: 'cautious',
-        verdictTitle: 'Najpierw zweryfikuj i zgłoś',
-        explanation: 'Użyj „Weryfikuj kontakt”, a potem „Zgłoś phishing”.',
-        rule: 'Potwierdzaj pilne prośby drugim kanałem i zgłaszaj podszycia.',
+        verdictTitle: 'Wiadomość usunięta',
+        explanation: 'Sprawdź kontakt i zgłoś próbę oszustwa.',
       },
     },
   },
   {
     id: 'shadow-ai',
     shortLabel: 'Shadow AI',
-    prompt: 'Kolega prosi o użycie {{Shadow AI}} na umowie klienta — wybierz bezpieczną reakcję.',
+    prompt: 'Jak zareagujesz na prośbę o użycie {{Shadow AI}}?',
     kind: 'action',
     recommendedAction: 'verify',
     visibleTools: ['sender', 'linkPreview', 'attachment', 'actions', 'verification'],
@@ -474,10 +428,10 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
       ],
       link: {
         label: 'Otwórz darmowy generator streszczeń AI',
-        realUrl: 'https://free-public-ai.invalid/upload-doc',
+        realUrl: 'https://free-public-ai.com/upload-doc',
         httpsNote: 'Publiczne narzędzie bez umowy powierzenia danych narusza zasady bezpieczeństwa i RODO.',
         isSuspicious: true,
-        suspiciousDomainPart: 'free-public-ai.invalid',
+        suspiciousDomainPart: 'free-public-ai.com',
       },
       attachment: {
         displayName: 'Umowa_Klient_VIP.docx',
@@ -486,50 +440,40 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         explanation: 'Plik jest czysty, ale zawiera numery PESEL i poufne stawki klienta.',
         isSuspicious: false,
       },
-      verifyExplanation:
-        'Skontaktowałeś się z Kamilem: uprzejmie odmawiasz użycia publicznego AI i wskazujesz zatwierdzone narzędzie IT.',
+      verifyExplanation: 'Kamil zgodził się użyć narzędzia zatwierdzonego przez IT.',
     },
     actionOutcomes: {
       verify: {
         tone: 'recommended',
-        verdictTitle: 'Chronisz dane i edukujesz kolegę',
-        explanation:
-          'Prawdziwy kolega nie jest oszustem, więc bezpośredni kontakt i odmowa użycia publicznego AI zatrzymują wyciek danych.',
-        rule: 'Nigdy nie wklejaj umów, faktur ani numerów PESEL do niezatwierdzonych narzędzi AI.',
+        verdictTitle: 'Dane chronione',
+        explanation: 'Poufne umowy przetwarzaj tylko w zatwierdzonych narzędziach.',
       },
       report: {
         tone: 'cautious',
-        verdictTitle: 'To błąd Shadow AI, nie phishing',
-        explanation:
-          'Kamil pisze z prawdziwego konta firmowego — użyj „Weryfikuj kontakt”, aby bezpośrednio odmówić i uprzedzić go przed wyciekiem.',
-        rule: 'Przy prośbie kolegi o Shadow AI odmów bezpośrednio i wskaż narzędzie zatwierdzone przez IT.',
+        verdictTitle: 'To nie phishing',
+        explanation: 'Skontaktuj się z Kamilem i odmów przesłania umowy.',
       },
       archive: {
         tone: 'cautious',
-        verdictTitle: 'Kolega wciąż może wysłać dane',
-        explanation:
-          'Samo zarchiwizowanie nie ostrzega Kamila — kliknij „Weryfikuj kontakt”, aby bezpiecznie odmówić.',
-        rule: 'Reaguj na prośby o Shadow AI, zanim poufne dane trafią do publicznego narzędzia.',
+        verdictTitle: 'Kamil nadal czeka',
+        explanation: 'Wybierz „Weryfikuj kontakt”, żeby ostrzec go przed wyciekiem.',
       },
       'click-link': {
         tone: 'risky',
-        verdictTitle: 'Ryzyko wycieku danych (Shadow AI)',
-        explanation:
-          'Wgranie umowy z numerami PESEL do darmowego AI grozi naruszeniem RODO — wybierz „Weryfikuj kontakt”.',
-        rule: 'Poufne dokumenty przetwarzaj wyłącznie w narzędziach zatwierdzonych przez firmę.',
+        verdictTitle: 'Ryzyko wycieku',
+        explanation: 'Nie przesyłaj danych klientów do publicznego czatu AI.',
       },
       delete: {
         tone: 'cautious',
-        verdictTitle: 'Uprzedź kolegę bezpośrednio',
-        explanation: 'Użyj „Weryfikuj kontakt”, aby odmówić wysłania umowy do publicznego AI.',
-        rule: 'Nie wklejaj danych klientów do darmowych czatów AI.',
+        verdictTitle: 'Brak odpowiedzi',
+        explanation: 'Uprzedź Kamila o ryzyku wycieku.',
       },
     },
   },
   {
     id: 'final',
     shortLabel: 'Test końcowy',
-    prompt: 'Sprawdź wiadomość samodzielnie i wybierz właściwą reakcję.',
+    prompt: 'Sprawdź wiadomość i wybierz reakcję.',
     hideInspectionHints: true,
     kind: 'action',
     recommendedAction: 'report',
@@ -539,10 +483,10 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
       id: 'training-final',
       senderName: 'Piotr Nowak — Dyrektor Finansowy',
       senderEmail: 'p.nowak@twojafirma.pl',
-      replyTo: 'rozliczenia@pilne-faktury.invalid',
-      senderFlagPart: 'pilne-faktury.invalid',
+      replyTo: 'rozliczenia@pilne-faktury.com',
+      senderFlagPart: 'pilne-faktury.com',
       senderFlagLabel: 'Ukryty Reply-To z obcej domeny',
-      senderExplanation: 'Reply-To kieruje odpowiedź na obcą domenę pilne-faktury.invalid.',
+      senderExplanation: 'Reply-To kieruje odpowiedź na obcą domenę pilne-faktury.com.',
       recipient: 'ksiegowosc@twojafirma.pl',
       subject: 'Pilna faktura do zatwierdzenia przed 16:00',
       date: 'Dzisiaj, 15:11',
@@ -557,10 +501,10 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
       ],
       link: {
         label: 'https://portal.twojafirma.pl/faktury/maj',
-        realUrl: 'https://twojafirma.pl.faktury-login.invalid/doc',
-        httpsNote: 'Subdomena HTTPS i myląca etykieta prowadzą na faktury-login.invalid.',
+        realUrl: 'https://twojafirma.pl.faktury-login.xyz/doc',
+        httpsNote: 'Subdomena HTTPS i myląca etykieta prowadzą na faktury-login.xyz.',
         isSuspicious: true,
-        suspiciousDomainPart: 'faktury-login.invalid',
+        suspiciousDomainPart: 'faktury-login.xyz',
       },
       attachments: [
         {
@@ -573,55 +517,46 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         },
       ],
       verifyExplanation:
-        'Piotr nie wysyłał tej wiadomości — wszystkie ślady wskazują na wielowektorowy atak phishingowy.',
+        'Piotr potwierdził, że nie wysyłał tej wiadomości.',
     },
     actionOutcomes: {
       report: {
         tone: 'recommended',
-        verdictTitle: 'Test końcowy zaliczony',
-        explanation:
-          'Wiadomość łączy obcy Reply-To, mylącą subdomenę HTTPS i plik .pdf.exe, więc zgłoszenie zatrzymuje atak.',
-        rule: 'Gdy kilka sygnałów ostrzegawczych pojawia się razem, nie klikaj i od razu zgłoś phishing.',
+        verdictTitle: 'Test zaliczony',
+        explanation: 'Obcy adres Reply-To i plik .pdf.exe zdradzają próbę oszustwa.',
       },
       verify: {
         tone: 'cautious',
-        verdictTitle: 'Dobry odruch — dokończ zgłoszeniem',
-        explanation:
-          'Weryfikacja potwierdziła oszustwo; kliknij teraz „Zgłoś phishing”, aby zaliczyć test końcowy.',
-        rule: 'Po wykryciu wielowektorowego ataku zgłoś wiadomość, aby zabezpieczyć całą organizację.',
+        verdictTitle: 'Zostało zgłoszenie',
+        explanation: 'Kliknij „Zgłoś phishing”, żeby ostrzec zespół.',
       },
       archive: {
         tone: 'risky',
-        verdictTitle: 'Zagrożenie pozostało niezgłoszone',
-        explanation:
-          'Ta wiadomość zawiera kilka wyraźnych pułapek — sprawdź szczegóły nadawcy, linku i pliku, a potem zgłoś phishing.',
-        rule: 'Nie odkładaj wielowektorowego phishingu do archiwum — zgłoś go działowi IT.',
+        verdictTitle: 'Atak bez zgłoszenia',
+        explanation: 'Sprawdź Reply-To i zgłoś phishing zamiast archiwizować mail.',
       },
       'click-link': {
         tone: 'risky',
-        verdictTitle: 'Niebezpieczne kliknięcie linku',
-        explanation:
-          'Adres prowadzi do obcej domeny faktury-login.invalid — zgłoś tę wiadomość jako phishing.',
-        rule: 'Zawsze porównuj podgląd URL, szczegóły nadawcy i pełne rozszerzenie załącznika przed reakcją.',
+        verdictTitle: 'Fałszywy portal',
+        explanation: 'Link prowadzi do faktury-login.xyz — zgłoś phishing.',
       },
       delete: {
         tone: 'cautious',
-        verdictTitle: 'Zgłoś ten atak',
-        explanation: 'Przy tylu sygnałach phishingu użyj przycisku „Zgłoś phishing”.',
-        rule: 'Zgłoszenie phishingu chroni pozostałych pracowników przed tym samym atakiem.',
+        verdictTitle: 'Samo usunięcie nie wystarczy',
+        explanation: 'Zgłoś wiadomość, żeby ostrzec innych.',
       },
     },
   },
 ];
 
 export const TRAINING_SUMMARY_LINES: readonly string[] = [
-  'Spoofing domeny — sprawdzasz cały adres nadawcy po znaku @.',
-  'Ukryty Reply-To — porównujesz adres odpowiedzi z nadawcą.',
-  'Pułapka subdomeny HTTPS — czytasz właściwą domenę przed pierwszym ukośnikiem.',
-  'Etykieta linku — zawsze porównujesz tekst linku z dolnym podglądem URL.',
-  'Załączniki — wykrywasz podwójne rozszerzenia (.pdf.exe) oraz pliki z makrami (.xlsm).',
-  'Prawdziwy pilny mail — odróżniasz autentyczną wiadomość od phishingu bez fałszywych alarmów.',
-  'Deepfake głosowy — potwierdzasz pilne przelewy drugim kanałem i zgłaszasz podszycie.',
-  'Shadow AI — nie wgrywasz umów ani danych osobowych do publicznych narzędzi AI.',
-  'Wielowektorowy atak — łączysz wszystkie sygnały i od razu zgłaszasz phishing.',
+  'Sprawdzaj każdy znak w domenie nadawcy.',
+  'Porównuj Reply-To z adresem nadawcy.',
+  'HTTPS nie potwierdza tożsamości firmy.',
+  'Porównuj opis linku z adresem docelowym.',
+  'Sprawdzaj pełną nazwę pliku — .pdf.exe to program.',
+  'Pilny termin sam w sobie nie oznacza phishingu.',
+  'Potwierdzaj przelewy drugim kanałem.',
+  'Nie wysyłaj danych klientów do publicznych czatów AI.',
+  'Zgłaszaj próby oszustwa.',
 ];
