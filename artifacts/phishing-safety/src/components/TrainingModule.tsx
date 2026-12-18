@@ -550,7 +550,7 @@ export function TrainingModule() {
                     </div>
                     <h3>Odbierz swój imienny certyfikat PhishGuard</h3>
                     <p className="training-theory">
-                      Ukończyłeś wszystkie ćwiczenia i scenariusze testowe. Wpisz imię i nazwisko, aby wygenerować i pobrać certyfikat.
+                      Ukończyłeś wszystkie ćwiczenia i scenariusze testowe. Wpisz imię i nazwisko, aby wygenerować i pobrać certyfikat, który możesz dodać do swojego CV.
                     </p>
                   </div>
                   <CertificateSection />

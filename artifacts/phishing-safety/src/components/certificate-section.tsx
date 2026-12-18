@@ -208,7 +208,7 @@ export function CertificateSection() {
           </span>
           <div>
             <h3>Personalizuj swój certyfikat</h3>
-            <p>Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia kursu {COMPANY_NAME}.</p>
+            <p>Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia kursu {COMPANY_NAME} — gotowe do pobrania i dodania do CV.</p>
           </div>
         </div>
 

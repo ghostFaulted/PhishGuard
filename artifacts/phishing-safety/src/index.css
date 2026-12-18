@@ -51,7 +51,28 @@ a { color: inherit; }
 .welcome-inner h1 { margin: 0 0 18px; color: var(--ink); font: 800 clamp(38px, 5vw, 56px)/1.08 var(--font-display); letter-spacing: -.045em; }
 .welcome-description { margin: 0 0 28px; color: var(--muted); font-size: 18px; line-height: 1.65; }
 .welcome-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.subpage-section { padding: 36px 0 64px; }
+.subpage-back-bar { padding-top: 20px; }
+.back-nav-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 14px/1 var(--font-mono);
+  cursor: pointer;
+  transition: border-color .2s ease, color .2s ease, background .2s ease, transform .2s ease;
+}
+.back-nav-button:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: rgba(45, 255, 114, 0.08);
+  transform: translateX(-2px);
+}
+.subpage-section { padding: 24px 0 64px; }
 .subpage-header { margin-bottom: 24px; }
 .subpage-header h1 { margin: 0 0 6px; color: var(--ink); font: 800 clamp(28px, 3.2vw, 38px)/1.15 var(--font-display); letter-spacing: -.04em; }
 .subpage-header p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
