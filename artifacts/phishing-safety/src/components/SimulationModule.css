@@ -160,8 +160,8 @@
 .mail-workspace {
   display: grid;
   grid-template-columns: 196px minmax(260px, 330px) minmax(0, 1fr);
-  height: min(560px, calc(100dvh - 230px));
-  min-height: 430px;
+  height: clamp(560px, calc(100dvh - 190px), 780px);
+  min-height: 560px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -174,6 +174,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
   padding: 14px 10px;
   border-right: 1px solid var(--line);
   background: var(--surface-soft);
@@ -298,6 +300,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   border-right: 1px solid var(--line);
   background: var(--surface);
 }
@@ -323,10 +327,11 @@
 }
 
 .mail-list-items {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  max-height: 580px;
 }
 
 .mail-row {
@@ -464,6 +469,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   background: var(--surface);
 }
 
@@ -577,6 +584,7 @@
 
 .mail-reading-body {
   flex: 1;
+  min-height: 0;
   padding: 20px 24px 52px;
   display: grid;
   gap: 18px;
@@ -1653,10 +1661,20 @@
 
   .mail-list-pane {
     border-right: none;
+    overflow: visible;
+  }
+
+  .mail-list-items {
+    max-height: 60dvh;
   }
 
   .mail-reading-pane {
     display: none;
+    overflow: visible;
+  }
+
+  .mail-reading-body {
+    overflow-y: visible;
   }
 
   .mail-workspace.is-reading-mobile .mail-list-pane {
