@@ -4,6 +4,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
+import Detector from '@/pages/detector';
 import {
   ArrowDown,
   ArrowRight,
@@ -19,7 +20,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { Badge, Button, Card, Modal, ProgressBar } from '@/components/phishguard-ui';
 
 const queryClient = new QueryClient();
@@ -57,6 +58,7 @@ function Home() {
             <a className="nav-link" href="#training" data-testid="link-training" onClick={closeMenu}>Szkolenie</a>
             <a className="nav-link" href="#simulation" data-testid="link-simulation" onClick={closeMenu}>Symulacja</a>
             <a className="nav-link" href="#check-email" data-testid="link-check-email" onClick={closeMenu}>Sprawdź maila</a>
+            <Link className="nav-link" href="/detector" data-testid="link-detector" onClick={closeMenu}>Test detektora</Link>
           </div>
           <div className="nav-actions">
             <button
@@ -260,6 +262,7 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/detector" component={Detector} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

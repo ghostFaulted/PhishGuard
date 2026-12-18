@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: analysis
+    description: On-device-independent message text analysis
 paths:
   /healthz:
     get:
@@ -24,6 +26,59 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /analyze:
+    post:
+      operationId: analyzeMessage
+      tags: [analysis]
+      summary: Classify an email subject and body
+      description: >
+        Runs the pinned Horizon-Labs phishing-scam-detector-base ONNX q8 model locally
+        on the API server. Only subject and body text are evaluated; sender and domain
+        authenticity are not checked. Text is not retained or sent to a model provider.
+        The model window is 384 tokens. When the combined text exceeds that window,
+        the model evaluates only its beginning and truncated is true.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageAnalysisInput"
+      responses:
+        "200":
+          description: Raw scores returned by all three model classes
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: Always no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageAnalysisResult"
+        "400":
+          description: Invalid JSON shape or empty message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisError"
+        "413":
+          description: Request exceeds the supported input size
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisError"
+        "503":
+          description: Model unavailable or another request is already being analyzed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisError"
+        "504":
+          description: Analysis exceeded the server time limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +88,74 @@ components:
           type: string
       required:
         - status
-
+    MessageAnalysisInput:
+      type: object
+      additionalProperties: false
+      description: Text-only message input. Do not send screenshots or attachments.
+      properties:
+        subject:
+          type: string
+          maxLength: 2000
+          description: Email subject; may be empty when the body contains text.
+        body:
+          type: string
+          minLength: 1
+          maxLength: 20000
+          description: Email body text.
+      required: [subject, body]
+    MessageAnalysisScores:
+      type: object
+      additionalProperties: false
+      description: Unmodified probabilities produced by the model's three output classes.
+      properties:
+        legitimate:
+          type: number
+          minimum: 0
+          maximum: 1
+        spam:
+          type: number
+          minimum: 0
+          maximum: 1
+        fraud:
+          type: number
+          minimum: 0
+          maximum: 1
+      required: [legitimate, spam, fraud]
+    MessageAnalysisResult:
+      type: object
+      additionalProperties: false
+      properties:
+        modelId:
+          type: string
+          const: Horizon-Labs/phishing-scam-detector-base
+        modelRevision:
+          type: string
+          const: f1dddff04e7f56dc9f0f068d4e7f0383c583e392
+        scores:
+          $ref: "#/components/schemas/MessageAnalysisScores"
+        inputTokens:
+          type: integer
+          minimum: 1
+          description: Token count before applying the model window.
+        evaluatedTokens:
+          type: integer
+          minimum: 1
+          maximum: 384
+          description: Number of tokens actually passed to the model.
+        truncated:
+          type: boolean
+          description: True when the model evaluated only the beginning of the input.
+      required: [modelId, modelRevision, scores, inputTokens, evaluatedTokens, truncated]
+    AnalysisError:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: string
+          enum:
+            - invalid_request
+            - input_too_large
+            - model_unavailable
+            - overloaded
+            - analysis_timeout
+      required: [error]
