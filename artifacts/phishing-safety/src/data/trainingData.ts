@@ -38,6 +38,8 @@ export interface TrainingFeedback {
   explanation: string;
 }
 
+export type TrainingDecision = Extract<GmailActionType, 'archive' | 'report'>;
+
 export interface TrainingStep {
   id: string;
   shortLabel: string;
@@ -46,16 +48,13 @@ export interface TrainingStep {
   hideInspectionHints?: boolean;
   email: EmailMessageData;
   visibleTools: readonly EmailViewerTool[];
-  visibleActions?: readonly GmailActionType[];
-  kind: 'inspect-zone' | 'inspect-attachments' | 'action' | 'verify-then-report';
+  visibleActions?: readonly TrainingDecision[];
+  kind: 'inspect-zone' | 'inspect-attachments' | 'action';
   requiredZone?: 'sender' | 'link';
   requiredAttachmentIndexes?: readonly number[];
-  recommendedAction?: GmailActionType;
+  recommendedAction?: TrainingDecision;
   inspectionFeedback?: TrainingFeedback;
-  actionOutcomes?: Record<GmailActionType, TrainingFeedback>;
-  verifyFirstFeedback?: TrainingFeedback;
-  reportBeforeVerifyFeedback?: TrainingFeedback;
-  sequenceCompleteFeedback?: TrainingFeedback;
+  actionOutcomes?: Record<TrainingDecision, TrainingFeedback>;
 }
 
 export const TRAINING_STEPS: readonly TrainingStep[] = [
@@ -86,7 +85,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         ],
         [{ text: 'Pozdrawiamy, Dział Kadr NordTech' }],
       ],
-      verifyExplanation: 'Potwierdź wiadomość bezpośrednio w dziale kadr.',
+      verifyExplanation: 'Kadry przez telefon: Nie prosiliśmy o aktualizację danych.',
     },
     inspectionFeedback: {
       tone: 'recommended',
@@ -121,7 +120,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         ],
         [{ text: 'Dzięki, Marta' }],
       ],
-      verifyExplanation: 'Zamiast odpisywać na maila, napisz do Marty na firmowym komunikatorze.',
+      verifyExplanation: 'Marta na czacie firmowym: Nie prosiłam o numer konta.',
     },
     inspectionFeedback: {
       tone: 'recommended',
@@ -156,7 +155,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         isSuspicious: true,
         suspiciousDomainPart: 'panel-logowania.xyz',
       },
-      verifyExplanation: 'Sprawdź numer przesyłki bezpośrednio na oficjalnej stronie przewoźnika.',
+      verifyExplanation: 'Przewoźnik przez telefon: Nie mamy przesyłki na ten adres.',
     },
     inspectionFeedback: {
       tone: 'recommended',
@@ -190,7 +189,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         isSuspicious: true,
         suspiciousDomainPart: 'podpis-online.com',
       },
-      verifyExplanation: 'Wpisz znany adres portalu firmowego ręcznie w przeglądarce.',
+      verifyExplanation: 'Kadry na czacie firmowym: Nie wysyłaliśmy aneksu.',
     },
     inspectionFeedback: {
       tone: 'recommended',
@@ -201,7 +200,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
   {
     id: 'attachment',
     shortLabel: 'Inspekcja załącznika',
-    prompt: 'Kliknij załącznik i sprawdź pełną nazwę pliku.',
+    prompt: 'Kliknij załącznik i sprawdź rozszerzenie pliku.',
     newMechanic: 'Podgląd załącznika',
     kind: 'inspect-attachments',
     requiredAttachmentIndexes: [0],
@@ -227,12 +226,12 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
           displayName: 'Faktura_FV_2026_114.pdf',
           realName: 'Faktura_FV_2026_114.pdf.exe',
           size: '412 KB',
-          explanation: 'Podwójne rozszerzenie .pdf.exe to program wykonywalny, nie dokument PDF.',
+          explanation: 'Prawdziwe rozszerzenie: .pdf.exe (program wykonywalny)',
           isSuspicious: true,
           flagPart: '.pdf.exe',
         },
       ],
-      verifyExplanation: 'Potwierdź fakturę w księgowości.',
+      verifyExplanation: 'Księgowość przez telefon: Nie oczekujemy korekty faktury.',
     },
     inspectionFeedback: {
       tone: 'recommended',
@@ -247,7 +246,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
     newMechanic: 'Akcje wiadomości',
     kind: 'action',
     recommendedAction: 'archive',
-    visibleTools: ['sender', 'linkPreview', 'attachment', 'actions'],
+    visibleTools: ['sender', 'linkPreview', 'attachment', 'actions', 'verification'],
     visibleActions: ['archive', 'report'],
     email: {
       id: 'training-urgent',
@@ -276,10 +275,10 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         displayName: 'Szablon_raportu.pdf',
         realName: 'Szablon_raportu.pdf',
         size: '84 KB',
-        explanation: 'Zwykły plik PDF bez podwójnego rozszerzenia i bez makr.',
+        explanation: 'Rozszerzenie: .pdf (dokument)',
         isSuspicious: false,
       },
-      verifyExplanation: 'To autentyczna wiadomość wewnętrzna z prawdziwej domeny firmowej.',
+      verifyExplanation: 'Ola na czacie firmowym: Wysłałam szablon raportu na dziś do 15:00.',
     },
     actionOutcomes: {
       archive: {
@@ -292,29 +291,15 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         verdictTitle: 'Fałszywy alarm',
         explanation: 'Sam pośpiech nie świadczy o oszustwie — wybierz „Zaakceptuj”.',
       },
-      'click-link': {
-        tone: 'cautious',
-        verdictTitle: 'Firmowy link',
-        explanation: 'Po obsłużeniu wiadomości wybierz „Zaakceptuj”.',
-      },
-      verify: {
-        tone: 'recommended',
-        verdictTitle: 'Kontakt potwierdzony',
-        explanation: 'Po potwierdzeniu wiadomości wybierz „Zaakceptuj”.',
-      },
-      delete: {
-        tone: 'cautious',
-        verdictTitle: 'Ważna wiadomość',
-        explanation: 'Zamiast ją usuwać, wybierz „Zaakceptuj”.',
-      },
     },
   },
   {
     id: 'deepfake',
     shortLabel: 'Deepfake głosowy',
-    prompt: 'Czy to {{deepfake}}? Najpierw wybierz „Weryfikuj kontakt”, a potem „Zgłoś”.',
+    prompt: 'Czy to {{deepfake}}? Przeczytaj transkrypcję i wybierz reakcję.',
     newMechanic: 'Weryfikacja kontaktu',
-    kind: 'verify-then-report',
+    kind: 'action',
+    recommendedAction: 'report',
     visibleTools: ['sender', 'linkPreview', 'attachment', 'actions', 'verification'],
     visibleActions: ['archive', 'report'],
     email: {
@@ -334,19 +319,16 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
             redFlagLabel: 'Blokowanie oddzwonienia',
           },
           {
-            text: 'Odsłuchaj notatkę i puść przelew ekspresowy przed 14:00.',
+            text: 'Sprawdź notatkę i zleć przelew ekspresowy przed 14:00.',
             redFlagLabel: 'Pilny przelew poza procedurą',
           },
         ],
       ],
       voiceNote: {
         title: 'Notatka_Tomasz_Nowak.m4a',
-        durationLabel: '0:08',
-        speechText:
-          'Tu Tomasz Nowak, przelej pilnie czterdzieści dwa tysiące złotych na konto kancelarii.',
+        durationLabel: '0:14',
         transcript:
           '„Tu Tomasz Nowak, przelej pilnie 42 000 zł na konto kancelarii.”',
-        warningNote: 'Samo nagranie głosu nie potwierdza tożsamości przy przelewach.',
       },
       link: {
         label: 'Otwórz dane do przelewu ekspresowego',
@@ -355,22 +337,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         isSuspicious: true,
         suspiciousDomainPart: 'przelew-kancelaria.com',
       },
-      verifyExplanation: 'Tomasz Nowak (Prezes) na czacie firmowym: „Nie prosiłem o przelew”.',
-    },
-    verifyFirstFeedback: {
-      tone: 'cautious',
-      verdictTitle: 'Kontakt sprawdzony',
-      explanation: 'Tomasz zaprzeczył, że prosił o przelew — teraz wybierz „Zgłoś”.',
-    },
-    reportBeforeVerifyFeedback: {
-      tone: 'cautious',
-      verdictTitle: 'Za wcześnie na zgłoszenie',
-      explanation: 'Najpierw wybierz „Weryfikuj kontakt”, a potem ponownie „Zgłoś”.',
-    },
-    sequenceCompleteFeedback: {
-      tone: 'recommended',
-      verdictTitle: 'Podszycie zgłoszone',
-      explanation: 'Tomasz nie zlecał przelewu, a domena zarzad-pilne.com nie należy do firmy.',
+      verifyExplanation: 'Tomasz na czacie firmowym: Nic takiego nie wysyłałem.',
     },
     actionOutcomes: {
       archive: {
@@ -378,34 +345,19 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         verdictTitle: 'Brak ostrzeżenia',
         explanation: '„Zaakceptuj” oznacza podejrzaną wiadomość jako bezpieczną.',
       },
-      'click-link': {
-        tone: 'risky',
-        verdictTitle: 'Obcy adres',
-        explanation: 'Nie zlecaj przelewu przez link z wiadomości.',
-      },
-      verify: {
-        tone: 'cautious',
-        verdictTitle: 'Kontakt sprawdzony',
-        explanation: 'Tomasz zaprzeczył, że prosił o przelew — teraz wybierz „Zgłoś”.',
-      },
       report: {
         tone: 'recommended',
         verdictTitle: 'Podszycie zgłoszone',
         explanation: 'Tomasz nie zlecał przelewu, a domena zarzad-pilne.com nie należy do firmy.',
-      },
-      delete: {
-        tone: 'cautious',
-        verdictTitle: 'Wiadomość usunięta',
-        explanation: 'Wybierz „Weryfikuj kontakt”, a następnie „Zgłoś”.',
       },
     },
   },
   {
     id: 'shadow-ai',
     shortLabel: 'Shadow AI',
-    prompt: 'Kolega prosi o wrzucenie poufnej umowy do darmowego AI — użyj „Weryfikuj kontakt” po prawej, aby bezpiecznie odmówić.',
+    prompt: 'Kolega prosi o wrzucenie umowy z PESEL do darmowego AI — sprawdź treść i wybierz reakcję.',
     kind: 'action',
-    recommendedAction: 'verify',
+    recommendedAction: 'report',
     visibleTools: ['sender', 'linkPreview', 'attachment', 'actions', 'verification'],
     visibleActions: ['archive', 'report'],
     email: {
@@ -437,36 +389,21 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         displayName: 'Umowa_Klient_VIP.docx',
         realName: 'Umowa_Klient_VIP.docx',
         size: '318 KB',
-        explanation: 'Plik jest czysty, ale zawiera numery PESEL i poufne stawki klienta.',
+        explanation: 'Rozszerzenie: .docx (dokument)',
         isSuspicious: false,
       },
-      verifyExplanation: 'Kamil zgodził się użyć narzędzia zatwierdzonego przez IT.',
+      verifyExplanation: 'Kamil na czacie firmowym: Tak, to ja prosiłem o streszczenie umowy w darmowym czacie AI.',
     },
     actionOutcomes: {
-      verify: {
-        tone: 'recommended',
-        verdictTitle: 'Dane chronione',
-        explanation: 'Po rozmowie Kamil wybrał narzędzie zatwierdzone przez IT.',
-      },
       report: {
-        tone: 'cautious',
-        verdictTitle: 'To nie phishing',
-        explanation: 'Wybierz „Weryfikuj kontakt”, aby odmówić przesłania umowy.',
+        tone: 'recommended',
+        verdictTitle: 'Incydent bezpieczeństwa zgłoszony',
+        explanation: 'Mimo że Kamil jest prawdziwym kolegą, wgranie umowy z PESEL do darmowego AI grozi wyciekiem danych — taką prośbę należy odrzucić i zgłosić.',
       },
       archive: {
-        tone: 'cautious',
-        verdictTitle: 'Kamil nadal czeka',
-        explanation: 'Wybierz „Weryfikuj kontakt”, żeby ostrzec go przed wyciekiem.',
-      },
-      'click-link': {
         tone: 'risky',
-        verdictTitle: 'Ryzyko wycieku',
-        explanation: 'Nie przesyłaj danych klientów do publicznego czatu AI.',
-      },
-      delete: {
-        tone: 'cautious',
-        verdictTitle: 'Brak odpowiedzi',
-        explanation: 'Uprzedź Kamila o ryzyku wycieku.',
+        verdictTitle: 'Ryzyko wycieku danych',
+        explanation: 'Umowa zawiera numery PESEL. Wybierz „Zgłoś”, żeby ostrzec zespół przed ujawnieniem danych.',
       },
     },
   },
@@ -511,13 +448,12 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
           displayName: 'Faktura_maj_2026.pdf',
           realName: 'Faktura_maj_2026.pdf.exe',
           size: '428 KB',
-          explanation: 'Podwójne rozszerzenie .pdf.exe ukrywa program wykonywalny.',
+          explanation: 'Prawdziwe rozszerzenie: .pdf.exe (program wykonywalny)',
           isSuspicious: true,
           flagPart: '.pdf.exe',
         },
       ],
-      verifyExplanation:
-        'Piotr potwierdził, że nie wysyłał tej wiadomości.',
+      verifyExplanation: 'Piotr przez telefon: Nie wysyłałem tej faktury.',
     },
     actionOutcomes: {
       report: {
@@ -525,25 +461,10 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         verdictTitle: 'Test zaliczony',
         explanation: 'Obcy adres Reply-To i plik .pdf.exe zdradzają próbę oszustwa.',
       },
-      verify: {
-        tone: 'cautious',
-        verdictTitle: 'Zostało zgłoszenie',
-        explanation: 'Kliknij „Zgłoś”, żeby ostrzec zespół.',
-      },
       archive: {
         tone: 'risky',
         verdictTitle: 'Atak bez zgłoszenia',
         explanation: 'Obcy adres Reply-To wskazuje na oszustwo — zamiast „Zaakceptuj” wybierz „Zgłoś”.',
-      },
-      'click-link': {
-        tone: 'risky',
-        verdictTitle: 'Fałszywy portal',
-        explanation: 'Link prowadzi do faktury-login.xyz — wybierz „Zgłoś”.',
-      },
-      delete: {
-        tone: 'cautious',
-        verdictTitle: 'Samo usunięcie nie wystarczy',
-        explanation: 'Wybierz „Zgłoś”, żeby ostrzec innych.',
       },
     },
   },

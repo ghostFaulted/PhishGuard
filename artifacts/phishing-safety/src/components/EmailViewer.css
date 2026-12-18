@@ -598,42 +598,10 @@
   gap: 12px;
 }
 
-.gmail-voice-play {
-  min-height: 38px;
-  padding: 0 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid var(--teal);
-  border-radius: var(--radius-pill);
-  background: var(--teal);
-  color: #071512;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.light .gmail-voice-play {
-  background: var(--teal-deep);
-  border-color: var(--teal-deep);
-  color: #fff;
-}
-
 .gmail-voice-info {
-  flex: 1;
-  min-width: 160px;
-}
-
-.gmail-voice-info strong {
-  display: block;
+  flex: 1 1 160px;
   font-size: 14px;
   color: var(--ink);
-}
-
-.gmail-voice-info span {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
 }
 
 .gmail-waveform {
@@ -658,27 +626,6 @@
 .gmail-waveform span:nth-child(3) { height: 20px; }
 .gmail-waveform span:nth-child(4) { height: 12px; }
 .gmail-waveform span:nth-child(5) { height: 16px; }
-
-.gmail-waveform.is-playing span {
-  animation: gmail-wave .8s ease-in-out infinite alternate;
-}
-
-.gmail-waveform.is-playing span:nth-child(2) { animation-delay: .12s; }
-.gmail-waveform.is-playing span:nth-child(3) { animation-delay: .24s; }
-.gmail-waveform.is-playing span:nth-child(4) { animation-delay: .36s; }
-.gmail-waveform.is-playing span:nth-child(5) { animation-delay: .48s; }
-
-@keyframes gmail-wave {
-  from { height: 5px; }
-  to { height: 22px; }
-}
-
-.gmail-voice-status {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--muted);
-}
 
 .gmail-transcript {
   padding: 11px 13px;
@@ -866,8 +813,6 @@
 .dark .gmail-meta-list dt,
 .dark .gmail-detail-note,
 .dark .gmail-attachment-text span,
-.dark .gmail-voice-info span,
-.dark .gmail-voice-status,
 .dark .gmail-transcript-label,
 .dark .gmail-drawer-close,
 .dark .gmail-url-status-line svg,
@@ -937,6 +882,10 @@
 /* Training keeps verification next to the actions, without a side column. */
 .gmail-frame.gmail-frame--training.gmail-frame--no-folders {
   grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  overflow-y: clip;
   overflow-wrap: anywhere;
 }
 
@@ -975,8 +924,4 @@
 .gmail-frame--training .gmail-voice-info {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.gmail-frame--training .gmail-voice-info {
-  flex-basis: 160px;
 }

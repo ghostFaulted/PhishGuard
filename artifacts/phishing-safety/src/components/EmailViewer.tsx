@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Archive,
   BookOpen,
@@ -8,10 +8,8 @@ import {
   Inbox,
   Lock,
   PhoneCall,
-  Play,
   ShieldAlert,
   ShieldCheck,
-  Square,
   Trash2,
   Volume2,
   X,
@@ -57,9 +55,7 @@ export interface EmailAttachmentItem {
 export interface EmailVoiceNoteItem {
   title: string;
   durationLabel: string;
-  speechText: string;
   transcript: string;
-  warningNote: string;
 }
 
 export interface EmailBodySegment {
@@ -170,8 +166,6 @@ export function EmailViewer({
   const [openAttachments, setOpenAttachments] = useState<Record<number, boolean>>({});
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [tutorialToolbarHint, setTutorialToolbarHint] = useState<string | null>(null);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speechStatus, setSpeechStatus] = useState<string | null>(null);
   const tools = new Set(visibleTools ?? ALL_VISIBLE_TOOLS);
   const hasTool = (tool: EmailViewerTool) => tools.has(tool);
   const actions = visibleActions ?? (['archive', 'report', 'delete'] as const);
@@ -184,22 +178,6 @@ export function EmailViewer({
   const highlightSender = training ? training.highlight === 'sender' : revealHints;
   const highlightLink = training ? training.highlight === 'link' : revealHints;
 
-  const speechSupported =
-    typeof window !== 'undefined' &&
-    'speechSynthesis' in window &&
-    typeof window.SpeechSynthesisUtterance === 'function';
-
-  const stopSpeech = useCallback(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // Ignore browser speech synthesis cancel errors
-      }
-    }
-    setIsSpeaking(false);
-  }, []);
-
   useEffect(() => {
     setSenderOpen(Boolean(training && activatedZones.sender));
     setLinkHovered(false);
@@ -207,12 +185,7 @@ export function EmailViewer({
     setOpenAttachments(training && activatedZones.attachment ? { 0: true } : {});
     setVerifyOpen(false);
     setTutorialToolbarHint(null);
-    setSpeechStatus(null);
-    stopSpeech();
-    return () => {
-      stopSpeech();
-    };
-  }, [email.id, stopSpeech]);
+  }, [email.id]);
 
   const effectiveTarget: HighlightTarget | null =
     highlightTarget ?? activeCoachmark?.zone ?? null;
@@ -239,10 +212,14 @@ export function EmailViewer({
     }
     setLinkPinned(true);
     onZoneActivate?.('link');
-    onGmailAction?.('click-link');
+    if (!training) onGmailAction?.('click-link');
   };
 
   const handleVerifyClick = () => {
+    if (training && mode === 'scenario') {
+      setVerifyOpen((prev) => !prev);
+      return;
+    }
     setVerifyOpen((prev) => (mode === 'scenario' ? true : !prev));
     onZoneActivate?.('verify');
     if (mode === 'scenario') {
@@ -262,57 +239,6 @@ export function EmailViewer({
       return;
     }
     onGmailAction?.(action);
-  };
-
-  const handleToggleVoice = () => {
-    if (!email.voiceNote) return;
-
-    if (isSpeaking) {
-      stopSpeech();
-      return;
-    }
-
-    if (!speechSupported) {
-      setSpeechStatus('Brak syntezy mowy w przeglądarce — przeczytaj transkrypcję poniżej.');
-      return;
-    }
-
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new window.SpeechSynthesisUtterance(email.voiceNote.speechText);
-      utterance.lang = 'pl-PL';
-      utterance.rate = training ? 0.95 : 0.98;
-
-      const voices = window.speechSynthesis.getVoices();
-      const polishVoices = voices.filter((voice) =>
-        voice.lang.toLowerCase().startsWith('pl'),
-      );
-      const preferred = training && polishVoices.find(({ name }) =>
-        /\b(marek|paweł|pawel|jacek|jan|piotr|krzysztof|tomasz|adam|male|męski)\b/i.test(name),
-      );
-      const polishVoice = preferred || polishVoices[0];
-      if (polishVoice) {
-        utterance.voice = polishVoice;
-      }
-
-      utterance.onstart = () => {
-        setIsSpeaking(true);
-        setSpeechStatus(null);
-      };
-      utterance.onend = () => {
-        setIsSpeaking(false);
-      };
-      utterance.onerror = () => {
-        setIsSpeaking(false);
-        setSpeechStatus('Nie udało się odtworzyć głosu — przeczytaj transkrypcję poniżej.');
-      };
-
-      setIsSpeaking(true);
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setIsSpeaking(false);
-      setSpeechStatus('Odtwarzanie niedostępne — sprawdź transkrypcję poniżej.');
-    }
   };
 
   const attachments = email.attachments ?? (email.attachment ? [email.attachment] : []);
@@ -339,7 +265,8 @@ export function EmailViewer({
       type="button"
       className={`${training ? 'gmail-action-btn' : 'gmail-rail-btn'}${isTarget('verify') ? ' is-coachmark-target' : ''}${selectedAction === 'verify' || verifyOpen ? ' is-active' : ''}`}
       onClick={handleVerifyClick}
-      aria-pressed={verifyOpen || selectedAction === 'verify'}
+      aria-expanded={training ? verifyOpen : undefined}
+      aria-pressed={training ? undefined : verifyOpen || selectedAction === 'verify'}
       data-testid="zone-verify"
     >
       <PhoneCall size={18} aria-hidden="true" />
@@ -561,48 +488,15 @@ export function EmailViewer({
               ))}
 
               {email.voiceNote && (
-                <div className="gmail-voice-card" data-testid="voice-note-player">
+                <div className="gmail-voice-card" data-testid="voice-note">
                   <div className="gmail-voice-top">
-                    <button
-                      type="button"
-                      className="gmail-voice-play"
-                      onClick={handleToggleVoice}
-                      aria-pressed={isSpeaking}
-                      data-testid="button-voice-toggle"
-                    >
-                      {isSpeaking ? (
-                        <>
-                          <Square size={14} aria-hidden="true" /> Zatrzymaj
-                        </>
-                      ) : (
-                        <>
-                          <Play size={14} aria-hidden="true" /> Odtwórz
-                        </>
-                      )}
-                    </button>
-
                     <div className="gmail-voice-info">
-                      <strong>{email.voiceNote.title}</strong>
-                      {!training && <span>{email.voiceNote.durationLabel} · Wiadomość głosowa</span>}
+                      <strong>{email.voiceNote.title}</strong> · {email.voiceNote.durationLabel} · Wiadomość głosowa
                     </div>
-
-                    <div
-                      className={`gmail-waveform${isSpeaking ? ' is-playing' : ''}`}
-                      aria-hidden="true"
-                    >
-                      <span />
-                      <span />
-                      <span />
-                      <span />
-                      <span />
+                    <div className="gmail-waveform" aria-hidden="true">
+                      <span /><span /><span /><span /><span />
                     </div>
                   </div>
-
-                  {speechStatus && (
-                    <p className="gmail-voice-status" role="status">
-                      {speechStatus}
-                    </p>
-                  )}
 
                   <div className="gmail-transcript" data-testid="voice-transcript">
                     <div className="gmail-transcript-label">
@@ -672,15 +566,12 @@ export function EmailViewer({
                             className={`gmail-attachment-meta-card${revealHints && attachment.isSuspicious ? ' is-warning' : ''}`}
                             data-testid={index === 0 ? 'attachment-details' : `attachment-details-${index}`}
                           >
-                            <div className="gmail-attachment-realname">
-                              <strong>{training ? 'Plik: ' : 'Pełna nazwa pliku: '}</strong>
-                              {renderWithHighlight(
-                                attachment.realName,
-                                highlightPart,
-                                (training ? training.highlight === 'attachment' && index === 0 : revealHints) && attachment.isSuspicious,
-                              )}
-                              {training && ` · ${attachment.size}`}
-                            </div>
+                            {training ? attachment.explanation : (
+                              <div className="gmail-attachment-realname">
+                                <strong>Pełna nazwa pliku: </strong>
+                                {renderWithHighlight(attachment.realName, highlightPart, revealHints && attachment.isSuspicious)}
+                              </div>
+                            )}
                             {showDetailNotes && attachment.explanation && (
                               <p className="gmail-detail-note">{attachment.explanation}</p>
                             )}

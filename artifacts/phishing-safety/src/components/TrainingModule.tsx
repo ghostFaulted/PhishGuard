@@ -1,6 +1,5 @@
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
@@ -17,6 +16,7 @@ import {
   TERM_DEFINITIONS,
   TRAINING_STEPS,
   TRAINING_SUMMARY_LINES,
+  type TrainingDecision,
   type TrainingFeedback,
   type TrainingStep,
 } from '@/data/trainingData';
@@ -24,7 +24,6 @@ import './TrainingModule.css';
 
 const STORAGE_KEY = 'phishguard-training-progress-v1';
 const STORAGE_VERSION = 2;
-const VALID_ACTIONS = new Set<string>(['archive', 'report', 'delete', 'click-link', 'verify']);
 const VALID_ZONES = new Set<string>(['sender', 'link', 'attachment', 'verify']);
 
 interface TrainingProgress {
@@ -33,9 +32,7 @@ interface TrainingProgress {
   view: 'step' | 'summary';
   inspectedZones: Record<string, InspectionZone[]>;
   inspectedAttachments: Record<string, number[]>;
-  decisions: Record<string, GmailActionType>;
-  deepfakeVerified: boolean;
-  deepfakeReportedAfterVerify: boolean;
+  decisions: Record<string, TrainingDecision>;
   completed: boolean;
 }
 
@@ -46,8 +43,6 @@ const DEFAULT_PROGRESS: TrainingProgress = {
   inspectedZones: {},
   inspectedAttachments: {},
   decisions: {},
-  deepfakeVerified: false,
-  deepfakeReportedAfterVerify: false,
   completed: false,
 };
 
@@ -60,9 +55,6 @@ function isStepDone(step: TrainingStep, progress: TrainingProgress): boolean {
     const inspected = progress.inspectedAttachments[step.id] ?? [];
     const required = step.requiredAttachmentIndexes ?? [];
     return required.every((idx) => inspected.includes(idx));
-  }
-  if (step.kind === 'verify-then-report') {
-    return progress.deepfakeVerified && progress.deepfakeReportedAfterVerify;
   }
   const decision = progress.decisions[step.id];
   return Boolean(step.recommendedAction && decision === step.recommendedAction);
@@ -85,7 +77,9 @@ function loadTrainingProgress(): TrainingProgress {
         : DEFAULT_PROGRESS;
     }
 
-    const parsed = JSON.parse(raw) as Partial<TrainingProgress> | null;
+    const parsed = JSON.parse(raw) as (Partial<Omit<TrainingProgress, 'decisions'>> & {
+      decisions?: Record<string, unknown>;
+    }) | null;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return queryStep !== null
         ? { ...DEFAULT_PROGRESS, stepIndex: queryStep }
@@ -133,18 +127,15 @@ function loadTrainingProgress(): TrainingProgress {
       }
     }
 
-    const decisions: Record<string, GmailActionType> = {};
+    const decisions: Record<string, TrainingDecision> = {};
     if (parsed.decisions && typeof parsed.decisions === 'object') {
       for (const [stepId, action] of Object.entries(parsed.decisions)) {
-        if (validStepIds.has(stepId) && typeof action === 'string' && VALID_ACTIONS.has(action)) {
-          decisions[stepId] = action as GmailActionType;
+        if ((action === 'archive' || action === 'report') &&
+            TRAINING_STEPS.some((step) => step.id === stepId && step.kind === 'action')) {
+          decisions[stepId] = action;
         }
       }
     }
-
-    const deepfakeVerified = Boolean(parsed.deepfakeVerified);
-    const deepfakeReportedAfterVerify =
-      deepfakeVerified && Boolean(parsed.deepfakeReportedAfterVerify);
 
     const candidate: TrainingProgress = {
       version: STORAGE_VERSION,
@@ -153,10 +144,17 @@ function loadTrainingProgress(): TrainingProgress {
       inspectedZones,
       inspectedAttachments,
       decisions,
-      deepfakeVerified,
-      deepfakeReportedAfterVerify,
       completed: false,
     };
+
+    // Older saves could advance past Shadow AI with verification alone.
+    const unanswered = TRAINING_STEPS.findIndex((step, index) =>
+      index < storedStep && step.kind === 'action' && parsed.decisions?.[step.id] === 'verify',
+    );
+    if (queryStep === null && unanswered !== -1) {
+      candidate.stepIndex = unanswered;
+      return candidate;
+    }
 
     const finalStep = TRAINING_STEPS[TRAINING_STEPS.length - 1];
     const finalPassed = isStepDone(finalStep, candidate);
@@ -178,16 +176,6 @@ function saveTrainingProgress(progress: TrainingProgress) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
     // Continue in-memory when storage is blocked
-  }
-}
-
-function cancelSpeechSynthesis() {
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // Ignore browser errors
-    }
   }
 }
 
@@ -294,17 +282,11 @@ export function TrainingModule() {
     saveTrainingProgress(progress);
   }, [progress]);
 
-  useEffect(() => {
-    cancelSpeechSynthesis();
-    return () => {
-      cancelSpeechSynthesis();
-    };
-  }, [progress.stepIndex, progress.view]);
-
   const totalSteps = TRAINING_STEPS.length;
   const currentStep = TRAINING_STEPS[progress.stepIndex];
   const isSummary = progress.view === 'summary';
   const stepDone = isStepDone(currentStep, progress);
+  const isSafeExample = currentStep.id === 'urgent';
 
   const progressPercent = isSummary
     ? 100
@@ -320,7 +302,6 @@ export function TrainingModule() {
   }, []);
 
   const goToStep = (nextIndex: number) => {
-    cancelSpeechSynthesis();
     const bounded = Math.max(0, Math.min(totalSteps - 1, nextIndex));
     setProgress((prev) => ({
       ...prev,
@@ -331,7 +312,6 @@ export function TrainingModule() {
   };
 
   const goToSummary = () => {
-    cancelSpeechSynthesis();
     setProgress((prev) => ({
       ...prev,
       view: 'summary',
@@ -369,57 +349,24 @@ export function TrainingModule() {
   };
 
   const handleGmailAction = (action: GmailActionType) => {
-    setProgress((prev) => {
-      if (currentStep.kind === 'verify-then-report') {
-        const nextVerified = prev.deepfakeVerified || action === 'verify';
-        const nextReportedAfterVerify =
-          prev.deepfakeReportedAfterVerify || (nextVerified && action === 'report');
-        return {
-          ...prev,
-          deepfakeVerified: nextVerified,
-          deepfakeReportedAfterVerify: nextReportedAfterVerify,
-          decisions: {
-            ...prev.decisions,
-            [currentStep.id]: action,
-          },
-        };
-      }
-
-      return {
-        ...prev,
-        decisions: {
-          ...prev.decisions,
-          [currentStep.id]: action,
-        },
-      };
-    });
+    if (currentStep.kind !== 'action' || (action !== 'archive' && action !== 'report')) return;
+    setProgress((prev) => ({
+      ...prev,
+      decisions: { ...prev.decisions, [currentStep.id]: action },
+    }));
   };
 
   const handleRestart = () => {
-    cancelSpeechSynthesis();
     setProgress({ ...DEFAULT_PROGRESS });
     scrollStageIntoViewIfNeeded();
   };
 
-  const selectedAction: GmailActionType | null = progress.decisions[currentStep.id] ?? null;
+  const selectedAction: TrainingDecision | null = progress.decisions[currentStep.id] ?? null;
 
   const activeFeedback: TrainingFeedback | null = (() => {
     if (isSummary) return null;
     if (currentStep.kind === 'inspect-zone' || currentStep.kind === 'inspect-attachments') {
       return stepDone ? currentStep.inspectionFeedback ?? null : null;
-    }
-    if (currentStep.kind === 'verify-then-report') {
-      if (progress.deepfakeVerified && progress.deepfakeReportedAfterVerify) {
-        return currentStep.sequenceCompleteFeedback ?? null;
-      }
-      if (!selectedAction) return null;
-      if (selectedAction === 'verify') {
-        return currentStep.verifyFirstFeedback ?? null;
-      }
-      if (selectedAction === 'report' && !progress.deepfakeVerified) {
-        return currentStep.reportBeforeVerifyFeedback ?? null;
-      }
-      return currentStep.actionOutcomes?.[selectedAction] ?? null;
     }
     if (!selectedAction) return null;
     return currentStep.actionOutcomes?.[selectedAction] ?? null;
@@ -436,7 +383,7 @@ export function TrainingModule() {
   const inspectionTarget = currentStep.kind === 'inspect-attachments'
     ? 'attachment' : currentStep.requiredZone;
   const highlight = !activeFeedback ? null
-    : inspectionTarget ?? (selectedAction === 'click-link' || currentStep.id === 'shadow-ai'
+    : inspectionTarget ?? (currentStep.id === 'shadow-ai'
       ? 'link' : 'sender');
 
   return (
@@ -499,19 +446,22 @@ export function TrainingModule() {
 
             {activeFeedback && (
               <div
-                className={`training-feedback is-${activeFeedback.tone}`}
+                className={`training-feedback ${isSafeExample ? 'is-safe' : 'is-threat'}`}
                 role="status"
                 aria-live="polite"
                 data-testid={`feedback-${currentStep.id}`}
               >
                 <div className="training-feedback-head">
-                  {activeFeedback.tone === 'risky' ? (
-                    <AlertTriangle size={18} aria-hidden="true" />
-                  ) : (
-                    <CheckCircle2 size={18} aria-hidden="true" />
+                  <span className={`training-feedback-badge is-${activeFeedback.tone}`}>
+                    {activeFeedback.tone === 'recommended' ? '✓ Poprawna reakcja' : '✕ Zmień decyzję'}
+                  </span>
+                  {stepDone && (
+                    <span className="training-feedback-badge">
+                      {isSafeExample ? 'Bezpieczna wiadomość' : 'Zagrożenie'}
+                    </span>
                   )}
-                  <span>{activeFeedback.verdictTitle}</span>
                 </div>
+                <strong className="training-feedback-title">{activeFeedback.verdictTitle}</strong>
                 <p className="training-feedback-explanation">{activeFeedback.explanation}</p>
                 <p className="training-feedback-explanation">
                   <strong>Zasada:</strong> {TRAINING_SUMMARY_LINES[progress.stepIndex]}
@@ -520,6 +470,11 @@ export function TrainingModule() {
             )}
 
             <div className="training-footer-nav">
+              {currentStep.kind === 'action' && !stepDone && (
+                <span className="training-nav-hint" data-testid="training-nav-hint">
+                  Wybierz u góry „Zaakceptuj” lub „Zgłoś”.
+                </span>
+              )}
               {requiredAttachmentCount > 0 && (
                 <span className="training-nav-hint" data-testid="training-nav-hint">
                   Załącznik: {inspectedAttachmentCount}/{requiredAttachmentCount}
