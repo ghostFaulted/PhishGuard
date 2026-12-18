@@ -26,6 +26,21 @@
   scroll-margin-top: 96px;
 }
 
+.mail-left-column {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.mail-grid .mail-left-results {
+  min-height: 0;
+}
+
+.mail-left-results-stack {
+  display: grid;
+  gap: 18px;
+}
+
 /* Compact buttons inside Mail Analyzer */
 .mail-grid .button {
   min-height: 40px;
@@ -444,7 +459,8 @@
   gap: 18px;
 }
 
-.mail-report h3 {
+.mail-report h3,
+.mail-actions-guide h3 {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -454,7 +470,8 @@
   color: #ffffff;
 }
 
-.mail-report h3 svg {
+.mail-report h3 svg,
+.mail-actions-guide h3 svg {
   color: var(--teal);
   flex: none;
 }
@@ -989,6 +1006,7 @@ html.light .mail-ocr-title,
 html.light .mail-mode-copy strong,
 html.light .mail-empty h3,
 html.light .mail-report h3,
+html.light .mail-actions-guide h3,
 html.light .mail-verdict-title h3,
 html.light .mail-signal-top strong,
 html.light .mail-details-toggle,
