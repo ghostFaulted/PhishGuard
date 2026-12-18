@@ -32,8 +32,36 @@ const NAKED_DOMAIN_PATTERN =
 const EMAIL_PATTERN = /[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@([^\s<>@,;]+)/giu;
 const ATTACHMENT_PATTERN =
   /[^\s"'<>/\\|?*:]+\.(?:exe|zip|scr|docm|dotm|xlsm|xlam|pptm|xlsb)\b/giu;
+const DOUBLE_EXTENSION_ATTACHMENT_PATTERN =
+  /[^\s"'<>/\\|?*:]+\.(?:pdf|docx?|xlsx?|pptx?|jpg|jpeg|png|csv|rtf)\.(?:txt|exe|scr|js|jse|vbs|bat|cmd|ps1|html?|hta|lnk|zip|rar|7z|iso|img|msi|com)\b/giu;
 const MACRO_PROMPT_PATTERN =
   /\b(?:włącz(?:cie)?\s+(?:makra|zawartość)|aktywuj(?:cie)?\s+makra|enable\s+(?:macros|content)|turn\s+on\s+macros)\b/giu;
+const ACCOUNT_THREAT_PATTERN =
+  /\b(?:trwale\s+usunięt\w*|zostan\w+\s+(?:trwale\s+)?usunięt\w*|usunięci\w*\s+konta|zostanie\s+zablokowan\w*|konto\s+zostało\s+zablokowan\w*|blokad\w+\s+konta|dostęp\s+został\s+(?:tymczasowo\s+)?ograniczon\w*|ograniczeni\w*\s+dostępu|utracisz\s+dostęp|stracisz\s+dostęp|zawieszeni\w*\s+konta|konto\s+zostanie\s+zawieszon\w*|permanently\s+deleted|account\s+(?:will\s+be|has\s+been)\s+(?:suspended|locked|deleted|terminated)|access\s+(?:has\s+been|is)\s+(?:temporarily\s+)?(?:restricted|limited)|lose\s+access)\b/giu;
+const URGENCY_PRESSURE_PATTERN =
+  /\b(?:w\s+ciągu\s+\d+\s*(?:godzin\w*|minut\w*|dni\w*)|within\s+\d+\s*(?:hours?|minutes?|days?)|jeśli\s+nie\s+zrobisz\s+tego\s+natychmiast|natychmiast\s+(?:odblokować|odblokuj|zweryfikować|zweryfikuj|potwierdzić|potwierdź|zaktualizować|zaktualizuj)|działaj\s+natychmiast|ostatnie\s+ostrzeżenie|final\s+warning|act\s+immediately|immediate\s+action\s+required)\b/giu;
+const CREDENTIAL_LURE_PATTERN =
+  /\b(?:potwierdz(?:isz|ić|enie)\s+(?:swojej\s+|swoją\s+)?tożsamości|zweryfik(?:uj|ować|acja)\s+(?:swoje\s+|swoją\s+)?(?:konto|tożsamość|dane|hasło)|odblok(?:uj|ować|owanie)\s+konto|zaktualiz(?:uj|ować)\s+(?:swoje\s+)?hasło|zmień\s+hasło\s+natychmiast|podaj\s+(?:swoje\s+)?(?:hasło|dane\s+logowania|kod\s+(?:sms|blik)|pin)|wprowadź\s+(?:swoje\s+)?(?:hasło|dane\s+logowania)|podejrzan\w+\s+prób\w+\s+logowania|nieautoryzowan\w+\s+(?:prób\w+\s+)?logowania|verify\s+your\s+(?:identity|account)|update\s+your\s+password|unlock\s+your\s+account|suspicious\s+(?:login|sign-?in)\s+attempt|confirm\s+your\s+(?:identity|credentials))\b/giu;
+const SUSPICIOUS_AUTH_HOST_KEYWORDS = [
+  "logowanie",
+  "bezpieczenstwo",
+  "weryfikacja",
+  "odblokuj",
+  "potwierdz",
+  "bezpieczny",
+  "konto",
+  "haslo",
+  "verify",
+  "login",
+  "signin",
+  "security",
+  "unlock",
+  "account",
+  "password",
+  "update",
+  "confirm",
+  "auth",
+];
 const GENERIC_GREETING_PATTERN =
   /\b(?:szanowny\s+kliencie|drogi\s+użytkowniku|drogi\s+kliencie|witam\s+serdecznie|dear\s+(?:customer|user|valued\s+customer)|hello\s+(?:user|customer))\b/giu;
 const POLISH_ERRORS: Array<{ pattern: RegExp; correct: string }> = [
@@ -186,6 +214,19 @@ export function analyzeMail(
         [hostHighlight],
       );
     }
+
+    if (location === "link" && brandResult?.kind !== "official" && isSuspiciousAuthHost(details.host)) {
+      addSignal(
+        "suspicious-auth-host",
+        details.registrableDomain ?? details.host,
+        "link",
+        "Adres linku podszywa się pod stronę logowania lub weryfikacji",
+        `Domena „${details.host}” łączy słowa związane z logowaniem lub bezpieczeństwem w nietypowej, wieloczłonowej nazwie hosta. Zweryfikuj adres przed kliknięciem.`,
+        20,
+        "indicator",
+        [hostHighlight],
+      );
+    }
   };
 
   if (senderAddress) {
@@ -255,6 +296,21 @@ export function analyzeMail(
       }
     });
 
+    scanPattern(text, DOUBLE_EXTENSION_ATTACHMENT_PATTERN, (filename, start, end) => {
+      const highlight = makeHighlight(field, text, start, end);
+      if (!highlight) return;
+      addSignal(
+        "attachment-double-extension",
+        `${field}:${filename.toLowerCase()}`,
+        "attachment",
+        "Podejrzane podwójne rozszerzenie pliku",
+        `Nazwa „${filename}” ma podwójne rozszerzenie, co bywa stosowane do maskowania prawdziwego typu pliku. Analizator nie otwiera ani nie bada załączników.`,
+        28,
+        "strong-indicator",
+        [highlight],
+      );
+    });
+
     scanAttachments(text, (filename, start, end) => {
       const extension = filename.slice(filename.lastIndexOf(".") + 1).toLowerCase();
       const highlight = makeHighlight(field, text, start, end);
@@ -297,6 +353,51 @@ export function analyzeMail(
         "Wiadomość zachęca do włączenia makr",
         "Treść prosi o włączenie makr lub aktywnej zawartości. Takie polecenie jest częstą techniką nadużyć, ale nie dowodzi, że załącznik jest złośliwy.",
         16,
+        "indicator",
+        [highlight],
+      );
+    });
+
+    scanPattern(text, ACCOUNT_THREAT_PATTERN, (_match, start, end) => {
+      const highlight = makeHighlight(field, text, start, end);
+      if (!highlight) return;
+      addSignal(
+        "account-threat",
+        "message",
+        "language",
+        "Groźba blokady lub usunięcia konta",
+        "Wiadomość straszy ograniczeniem dostępu, blokadą lub trwałym usunięciem konta. To częsta technika wywierania presji w atakach phishingowych.",
+        20,
+        "indicator",
+        [highlight],
+      );
+    });
+
+    scanPattern(text, URGENCY_PRESSURE_PATTERN, (_match, start, end) => {
+      const highlight = makeHighlight(field, text, start, end);
+      if (!highlight) return;
+      addSignal(
+        "urgency-pressure",
+        "message",
+        "language",
+        "Silna presja czasu i wymuszanie natychmiastowej reakcji",
+        "Treść narzuca krótki termin lub wymaga natychmiastowego działania, aby utrudnić spokojną weryfikację wiadomości.",
+        12,
+        "indicator",
+        [highlight],
+      );
+    });
+
+    scanPattern(text, CREDENTIAL_LURE_PATTERN, (_match, start, end) => {
+      const highlight = makeHighlight(field, text, start, end);
+      if (!highlight) return;
+      addSignal(
+        "credential-lure",
+        "message",
+        "language",
+        "Prośba o weryfikację tożsamości, odblokowanie konta lub hasło",
+        "Wiadomość zachęca do potwierdzenia tożsamości, odblokowania konta albo aktualizacji hasła. Nigdy nie wpisuj danych logowania przez link z maila.",
+        22,
         "indicator",
         [highlight],
       );
@@ -547,4 +648,19 @@ function severityRank(level: SignalSeverity): number {
 
 function compareHighlights(left: TextHighlight, right: TextHighlight): number {
   return left.field.localeCompare(right.field) || left.start - right.start || left.end - right.end;
+}
+
+function isSuspiciousAuthHost(host: string): boolean {
+  const normalized = host.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+  const labels = normalized.split(".").filter(Boolean);
+  if (labels.length < 2) return false;
+  const matchedKeywords = SUSPICIOUS_AUTH_HOST_KEYWORDS.filter((keyword) =>
+    labels.some((label) => label.includes(keyword)),
+  );
+  if (matchedKeywords.length === 0) return false;
+  const hasHyphenatedLabel = labels.some((label) => label.includes("-"));
+  const hasHyphenatedTldLikeSubdomain = labels.slice(0, -1).some((label) =>
+    /(?:^|-)(?:pl|com|eu|org|net|gov)$/u.test(label),
+  );
+  return matchedKeywords.length >= 2 || (hasHyphenatedLabel && labels.length >= 3) || hasHyphenatedTldLikeSubdomain;
 }
