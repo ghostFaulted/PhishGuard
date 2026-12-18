@@ -584,6 +584,47 @@ html.light .matrix-loader-skip:hover {
   line-height: 1.55;
 }
 
+.button-linkedin {
+  border-color: rgba(10, 102, 194, 0.55) !important;
+  background: rgba(10, 102, 194, 0.14) !important;
+  color: #ffffff !important;
+}
+
+.button-linkedin:hover {
+  border-color: #0a66c2 !important;
+  background: #0a66c2 !important;
+  color: #ffffff !important;
+}
+
+.linkedin-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: #0a66c2;
+  color: #ffffff;
+  font: 800 13px/1 var(--font-body);
+  letter-spacing: -0.02em;
+  flex: none;
+}
+
+.button-linkedin:hover .linkedin-mark {
+  background: #ffffff;
+  color: #0a66c2;
+}
+
+html.light .button-linkedin {
+  border-color: #0a66c2 !important;
+  background: #e8f2fc !important;
+  color: #0a4b8f !important;
+}
+
+html.light .button-linkedin:hover {
+  background: #0a66c2 !important;
+  color: #ffffff !important;
+}
+
 @media print {
   .topbar,
   .hero,
