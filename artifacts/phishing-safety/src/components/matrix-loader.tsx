@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState } from 'react';
+import { Eye, ShieldCheck } from 'lucide-react';
+
+const MATRIX_CHARS = '01アイウエオカキクケコサシスセソタチツテトナニヌネノPHISHGUARD<>/{}[]#$%';
+
+export function MatrixLoader() {
+  const [phase, setPhase] = useState<'loading' | 'fading' | 'done'>('loading');
+  const [progress, setProgress] = useState(0);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      setPhase('done');
+      return;
+    }
+
+    const startTime = performance.now();
+    const durationMs = 1900;
+    let progressFrame = 0;
+
+    const tickProgress = (now: number) => {
+      const elapsed = now - startTime;
+      const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+      setProgress(pct);
+      if (elapsed < durationMs) {
+        progressFrame = requestAnimationFrame(tickProgress);
+      } else {
+        setPhase('fading');
+      }
+    };
+    progressFrame = requestAnimationFrame(tickProgress);
+
+    const doneTimer = window.setTimeout(() => {
+      setPhase('done');
+    }, durationMs + 520);
+
+    return () => {
+      cancelAnimationFrame(progressFrame);
+      window.clearTimeout(doneTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (phase === 'done') return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const fontSize = 16;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let columns = Math.ceil(width / fontSize);
+    let rows = Math.ceil(height / fontSize);
+    let drops: number[] = Array.from({ length: columns }, () => Math.floor(Math.random() * rows));
+
+    const drawStep = () => {
+      ctx.fillStyle = 'rgba(3, 10, 8, 0.14)';
+      ctx.fillRect(0, 0, width, height);
+      ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+
+      for (let i = 0; i < columns; i++) {
+        const char = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+
+        if (y > 0) {
+          ctx.fillStyle = Math.random() > 0.85 ? '#c6ffdf' : '#18d86b';
+          ctx.fillText(char, x, y);
+        }
+
+        if (y > height && Math.random() > 0.96) {
+          drops[i] = 0;
+        }
+        drops[i] += 1;
+      }
+    };
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      columns = Math.ceil(width / fontSize);
+      rows = Math.ceil(height / fontSize);
+      drops = Array.from({ length: columns }, (_, i) => drops[i] ?? Math.floor(Math.random() * rows));
+      ctx.fillStyle = '#030a08';
+      ctx.fillRect(0, 0, width, height);
+      for (let step = 0; step < 12; step++) {
+        drawStep();
+      }
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    let animId = 0;
+    let lastDraw = 0;
+
+    const draw = (timestamp: number) => {
+      animId = requestAnimationFrame(draw);
+      if (timestamp - lastDraw < 42) return;
+      lastDraw = timestamp;
+      drawStep();
+    };
+
+    animId = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', resize);
+    };
+  }, [phase]);
+
+  if (phase === 'done') return null;
+
+  return (
+    <div
+      className={`matrix-loader${phase === 'fading' ? ' is-fading' : ''}`}
+      role="status"
+      aria-live="polite"
+      aria-label="Ładowanie strony PhishGuard"
+      data-testid="matrix-loader"
+    >
+      <canvas ref={canvasRef} className="matrix-loader-canvas" aria-hidden="true" />
+      <div className="matrix-loader-vignette" aria-hidden="true" />
+      <div className="matrix-loader-card">
+        <div className="matrix-loader-brand">
+          <span className="matrix-loader-icon" aria-hidden="true">
+            <Eye size={24} strokeWidth={2.2} />
+          </span>
+          <div>
+            <strong>PhishGuard</strong>
+            <span>CYBERBEZPIECZEŃSTWO POCZTY</span>
+          </div>
+        </div>
+
+        <div className="matrix-loader-status">
+          <ShieldCheck size={17} aria-hidden="true" />
+          <span>Inicjalizacja środowiska ochrony... {progress}%</span>
+        </div>
+
+        <div className="matrix-loader-bar" aria-hidden="true">
+          <span style={{ width: `${progress}%` }} />
+        </div>
+
+        <button
+          type="button"
+          className="matrix-loader-skip"
+          onClick={() => setPhase('done')}
+          data-testid="button-skip-loader"
+        >
+          Pomiń animację
+        </button>
+      </div>
+    </div>
+  );
+}
