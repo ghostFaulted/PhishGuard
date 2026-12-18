@@ -212,7 +212,7 @@ function renderCertificateDataUrl(
   ctx.fillText('Potwierdzenie zdobytych kompetencji', leftX, 264);
 
   // 6. Recipient block
-  ctx.fillStyle = '#98a8a0';
+  ctx.fillStyle = '#ffffff';
   ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
   ctx.fillText('Niniejszym potwierdza się, że', leftX, 342);
 

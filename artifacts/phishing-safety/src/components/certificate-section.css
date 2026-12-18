@@ -336,6 +336,8 @@ html.light .cert-status-note svg {
 
 /* Pitch-black cyber certificate card */
 .cert-sheet {
+  --teal: #2dff72;
+  --muted: #b8c7be;
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-lg);
@@ -442,7 +444,7 @@ html.light .cert-status-note svg {
 
 .cert-recipient-label {
   display: block;
-  color: var(--muted);
+  color: #ffffff;
   font-size: 16px;
   margin-bottom: 6px;
 }
