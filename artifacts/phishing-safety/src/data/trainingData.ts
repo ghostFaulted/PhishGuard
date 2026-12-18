@@ -1,4 +1,8 @@
-import type { EmailMessageData, InspectionZone } from '@/components/EmailViewer';
+import type {
+  EmailMessageData,
+  GmailActionType,
+  InspectionZone,
+} from '@/components/EmailViewer';
 
 export type {
   EmailAttachmentItem,
@@ -6,6 +10,7 @@ export type {
   EmailLinkItem,
   EmailMessageData,
   EmailVoiceNoteItem,
+  GmailActionType,
   InspectionZone,
 } from '@/components/EmailViewer';
 
@@ -17,9 +22,7 @@ export interface GlossaryEntry {
   example: string;
 }
 
-export interface DecisionOption {
-  id: string;
-  label: string;
+export interface ActionOutcome {
   tone: 'recommended' | 'cautious' | 'risky';
   verdictTitle: string;
   feedback: string;
@@ -31,7 +34,7 @@ export interface ScenarioData {
   title: string;
   theory: string;
   email: EmailMessageData;
-  decisions: DecisionOption[];
+  actionOutcomes: Record<GmailActionType, ActionOutcome>;
   redFlagSummary: string[];
 }
 
@@ -50,36 +53,36 @@ export interface IntroExample {
 
 export const TRAINING_STEPS = [
   { id: 'intro', label: 'Wprowadzenie' },
-  { id: 'tutorial', label: 'Krok 1 · Narzędzia' },
+  { id: 'tutorial', label: 'Krok 1 · Instruktaż' },
   { id: 'bec', label: 'Krok 2 · Faktura BEC' },
   { id: 'voice', label: 'Krok 3a · Deepfake audio' },
   { id: 'shadow-ai', label: 'Krok 3b · Shadow AI' },
-  { id: 'business-rules', label: 'Krok 4 · Dla firm' },
+  { id: 'business-rules', label: 'Krok 4 · Zasady' },
   { id: 'summary', label: 'Podsumowanie' },
 ] as const;
 
 export const INTRO_CONTENT = {
   eyebrow: 'Wprowadzenie',
-  title: 'Dlaczego w erze AI każdy może kliknąć za szybko?',
+  title: 'Dlaczego łatwo kliknąć za szybko?',
   theory:
-    'Oszuści korzystają dziś z narzędzi AI, które piszą bezbłędną polszczyzną i naśladują styl Twoich współpracowników. Największym sprzymierzeńcem ataku nie jest brak wiedzy technicznej, lecz codzienny pośpiech w pracy.',
+    'Ataki wspierane przez AI mają bezbłędną polszczyznę. Największym ryzykiem nie jest brak wiedzy, lecz pośpiech.',
   reassurance:
-    'To szkolenie nie ma zegara, punktów ani testów A/B/C. Przejdziesz je spokojnie we własnym tempie, ćwicząc proste nawyki weryfikacji.',
-  examplesHeading: 'Dwie codzienne sytuacje z pracy',
+    'Bez punktów i presji czasu — ćwiczysz reakcje bezpośrednio w widoku skrzynki.',
+  examplesHeading: 'Dwa typowe scenariusze',
   examples: [
     {
       id: 'ex-invoice',
-      label: 'Przykład 1 · Faktura przed końcem miesiąca',
-      title: '„Stały dostawca” zmienia numer konta',
+      label: 'Scenariusz 1',
+      title: '„Stały dostawca” zmienia konto',
       description:
-        'W piątek o 15:40 przychodzi idealnie napisany mail od osoby, z którą naprawdę współpracujesz. Prosi o przelew na nowy rachunek z powodu zmiany banku. W pośpiechu łatwo nie zauważyć jednej zmienionej litery w domenie.',
+        'Poprawny mail tuż przed końcem dnia prosi o przelew na nowy rachunek. Jedną zmienioną literę w domenie łatwo przeoczyć.',
     },
     {
       id: 'ex-voice',
-      label: 'Przykład 2 · Pilna notatka głosowa',
-      title: '„Prezes” dzwoni lub wysyła krótkie nagranie',
+      label: 'Scenariusz 2',
+      title: 'Pilna notatka głosowa „od szefa”',
       description:
-        'Podczas intensywnego dnia dostajesz krótką wiadomość głosową brzmiącą jak głos przełożonego z prośbą o pilny przelew dla kontrahenta. Zamiast oceniać głos ze słuchu, wystarczy 30 sekund na oddzwonienie pod znany numer.',
+        'Krótki komunikat głosem przełożonego żąda szybkiego przelewu. Zamiast oceniać głos, potwierdź prośbę innym kanałem.',
     },
   ] satisfies IntroExample[],
 };
@@ -88,90 +91,88 @@ export const GLOSSARY_TERMS: GlossaryEntry[] = [
   {
     id: 'phishing',
     term: 'Phishing',
-    shortTag: 'Podszywanie się',
-    definition:
-      'Próba wyłudzenia danych, haseł lub pieniędzy poprzez wiadomość udającą zaufaną firmę, bank, urząd albo współpracownika.',
-    example: 'Mail z „pilną dopłatą do faktury” kierujący na fałszywą stronę logowania.',
+    shortTag: 'Podszycie',
+    definition: 'Wyłudzenie danych lub pieniędzy przez wiadomość udającą zaufany podmiot.',
+    example: 'Mail z „pilną dopłatą” i fałszywym logowaniem.',
   },
   {
     id: 'spoofing',
     term: 'Spoofing',
-    shortTag: 'Fałszywy nadawca',
-    definition:
-      'Sfałszowanie nazwy wyświetlanej lub użycie adresu e-mail bardzo podobnego do prawdziwego (np. z podmienioną literą lub inną końcówką).',
-    example: 'Nazwa wyświetlana „Biuro Rachunkowe”, a prawdziwy adres to biuro@rachunkow0sc-pl.com.',
+    shortTag: 'Fałszywy adres',
+    definition: 'Podrobiona nazwa wyświetlana lub domena z podmienioną literą.',
+    example: 'biuro@rachunkow0sc-pl.com zamiast prawdziwej domeny.',
   },
   {
     id: 'bec',
-    term: 'BEC (Business Email Compromise)',
+    term: 'BEC',
     shortTag: 'Oszustwo biznesowe',
-    definition:
-      'Atak wymierzony w firmy i freelancerów: oszust podszywa się pod szefa, księgowość lub stałego dostawcę, aby wyłudzić przelew albo zmianę numeru konta.',
-    example: 'Mail od „stałego dostawcy” informujący o zmianie numeru rachunku bankowego tuż przed płatnością.',
+    definition: 'Podszycie się pod szefa lub dostawcę, by wyłudzić przelew albo zmianę konta.',
+    example: 'Mail o nowym numerze rachunku przed płatnością faktury.',
   },
   {
     id: 'deepfake-audio',
     term: 'Deepfake audio',
-    shortTag: 'Klonowanie głosu',
-    definition:
-      'Nagranie głosowe wygenerowane przez sztuczną inteligencję, które naśladuje barwę i sposób mówienia prawdziwej osoby (np. na podstawie wywiadów lub nagrań online).',
-    example: 'Krótka notatka głosowa „od prezesa” z prośbą o natychmiastowy przelew bez standardowej procedury.',
+    shortTag: 'Klon głosu',
+    definition: 'Nagranie AI naśladujące głos prawdziwej osoby.',
+    example: 'Pilna notatka głosowa „od prezesa” z prośbą o przelew.',
   },
   {
     id: 'shadow-ai',
     term: 'Shadow AI',
-    shortTag: 'Nieautoryzowane AI',
-    definition:
-      'Korzystanie w pracy z darmowych, publicznych narzędzi AI bez zgody firmy — szczególnie wklejanie tam umów, danych klientów lub tajemnic przedsiębiorstwa.',
-    example: 'Wrzucenie poufnej umowy klienta z numerami PESEL do publicznego czatu AI z prośbą o streszczenie.',
+    shortTag: 'Publiczne AI',
+    definition: 'Wklejanie danych firmowych do niezatwierdzonych, darmowych narzędzi AI.',
+    example: 'Wrzucenie umowy klienta z numerem PESEL do publicznego czatu AI.',
   },
   {
     id: 'domena',
     term: 'Domena',
-    shortTag: 'Adres po znaku @',
-    definition:
-      'Część adresu e-mail stojąca po znaku @ (lub główny adres strony internetowej przed pierwszym ukośnikiem). To ona pokazuje, do kogo naprawdę należy skrzynka lub strona.',
-    example: 'W adresie anna@nordtech.pl domeną jest nordtech.pl — nie nordtech-faktury.com.',
+    shortTag: 'Adres po @',
+    definition: 'Część adresu po znaku @ — pokazuje, kto naprawdę wysłał wiadomość.',
+    example: 'W anna@nordtech.pl domeną jest nordtech.pl.',
   },
   {
     id: '2fa',
-    term: '2FA (uwierzytelnianie dwuskładnikowe)',
+    term: '2FA',
     shortTag: 'Podwójna ochrona',
-    definition:
-      'Dodatkowe potwierdzenie logowania obok hasła — np. kod w aplikacji uwierzytelniającej lub klucz sprzętowy. Nawet jeśli hasło wycieknie, samo hasło nie wystarczy do wejścia na konto.',
-    example: 'Po wpisaniu hasła do poczty potwierdzasz logowanie jednym kliknięciem w aplikacji na telefonie.',
+    definition: 'Dodatkowe potwierdzenie logowania obok hasła (aplikacja lub klucz).',
+    example: 'Kod z aplikacji na telefonie przy logowaniu do poczty.',
   },
 ];
 
 export const TUTORIAL_CONTENT = {
   stepBadge: 'Krok 1 · Instruktaż',
-  title: 'Poznaj cztery bezpieczne sposoby sprawdzania maila',
+  title: 'Jak sprawdzić maila w skrzynce',
   theory:
-    'Współczesne fałszywe maile mają poprawną polszczyznę, a podstawione strony używają kłódki HTTPS. Kliknij każdą z czterech pulsujących stref w wiadomości, aby zobaczyć, jak sprawdzić ją bez żadnego ryzyka.',
-  unlockHint: 'Aktywuj wszystkie 4 podświetlone strefy, aby odblokować przycisk „Dalej”.',
-  unlockedHint: 'Świetnie! Wszystkie 4 strefy sprawdzone — możesz przejść do pierwszego ćwiczenia.',
+    'Wykonaj 4 kroki na przykładowej wiadomości. Żadne kliknięcie nie otwiera prawdziwych stron ani plików.',
+  unlockedHint: 'Wszystkie 4 elementy sprawdzone. Przejdź do pierwszego ćwiczenia.',
   zoneLabels: {
-    sender: 'Nadawca i domena',
-    link: 'Podgląd linku lupą',
-    attachment: 'Rozszerzenie załącznika',
-    verify: 'Inny kanał weryfikacji',
+    sender: 'Szczegóły nadawcy',
+    link: 'Podgląd URL',
+    attachment: 'Metadane pliku',
+    verify: 'Weryfikacja kontaktu',
+  } satisfies Record<InspectionZone, string>,
+  coachmarks: {
+    sender: 'Kliknij „do mnie ▾” pod nazwą nadawcy, aby zobaczyć prawdziwy adres.',
+    link: 'Najedź na link w treści maila — prawdziwy adres pojawi się w lewym dolnym rogu.',
+    attachment: 'Kliknij kafelek załącznika, aby sprawdzić jego prawdziwe rozszerzenie.',
+    verify: 'Kliknij „Weryfikuj kontakt” na prawym pasku narzędzi.',
   } satisfies Record<InspectionZone, string>,
   email: {
     id: 'tutorial-email',
-    senderName: 'Dział Rozliczeń — NordTech Sp. z o.o.',
+    senderName: 'Dział Rozliczeń — NordTech',
     senderEmail: 'faktury@nordt3ch-rozliczenia.pl',
     senderFlagPart: 'nordt3ch-rozliczenia.pl',
-    senderFlagLabel: 'Literówka w domenie (cyfra „3” zamiast „e” i obcy człon)',
+    senderFlagLabel: 'Cyfra „3” zamiast „e” i obca domena',
     senderExplanation:
-      'Nazwa wyświetlana brzmi znajomo, ale prawdziwy adres to faktury@nordt3ch-rozliczenia.pl (z cyfrą „3” zamiast „e”). Zawsze sprawdzaj adres po znaku @.',
+      'Adres używa cyfry „3” zamiast „e”. Zawsze sprawdzaj domenę po znaku @.',
     recipient: 'biuro@twojafirma.pl',
-    subject: 'Przypomnienie o płatności — faktura FV/2026/114',
+    subject: 'Przypomnienie o płatności — FV/2026/114',
     date: 'Dzisiaj, 09:14',
     bodyParagraphs: [
       [{ text: 'Dzień dobry,' }],
       [
         {
-          text: 'uprzejmie przypominamy o uregulowaniu faktury FV/2026/114. W załączniku przesyłamy dokument do wglądu oraz bezpośredni link do szybkiego potwierdzenia przelewu w portalu kontrahenta.',
+          text: 'przypominamy o opłaceniu faktury FV/2026/114. W załączniku przesyłamy dokument oraz link do potwierdzenia przelewu.',
         },
       ],
       [{ text: 'Pozdrawiamy, Dział Rozliczeń NordTech' }],
@@ -179,8 +180,7 @@ export const TUTORIAL_CONTENT = {
     link: {
       label: 'Przejdź do panelu płatności NordTech',
       realUrl: 'https://nordt3ch-rozliczenia.secure-pay-login.com/faktura-114',
-      httpsNote:
-        'Uwaga: kłódka HTTPS oznacza tylko szyfrowane połączenie — nie potwierdza, że strona należy do prawdziwej firmy. Tutaj prawdziwa domena to secure-pay-login.com.',
+      httpsNote: 'HTTPS nie oznacza prawdziwej firmy — domena to secure-pay-login.com.',
       isSuspicious: true,
       suspiciousDomainPart: 'secure-pay-login.com',
     },
@@ -188,339 +188,313 @@ export const TUTORIAL_CONTENT = {
       displayName: 'Faktura_FV_2026_114.pdf',
       realName: 'Faktura_FV_2026_114.pdf.exe',
       size: '412 KB',
-      explanation:
-        'Plik udaje dokument PDF, ale jego prawdziwe rozszerzenie to .pdf.exe — to program wykonywalny, który po uruchomieniu może zainfekować komputer.',
+      explanation: 'Podwójne rozszerzenie .pdf.exe to plik wykonywalny, nie dokument PDF.',
       isSuspicious: true,
     },
     verifyExplanation:
-      'Zamiast odpisywać na podejrzany mail lub dzwonić na numer ze stopki, skontaktuj się z firmą pod znanym wcześniej numerem telefonu albo na firmowym komunikatorze.',
+      'Zadzwoń pod znany wcześniej numer firmy lub napisz na służbowym komunikatorze zamiast odpisywać na maila.',
   } satisfies EmailMessageData,
 };
 
 export const BEC_SCENARIO: ScenarioData = {
   id: 'scenario-bec',
-  stepBadge: 'Krok 2 · Ćwiczenie praktyczne (AI BEC)',
-  title: 'Podmiana faktury od „stałego dostawcy”',
+  stepBadge: 'Krok 2 · Faktura BEC',
+  title: 'Zmiana konta od „stałego dostawcy”',
   theory:
-    'Ten mail nie ma ani jednego błędu językowego. Sprawdź go za pomocą poznanych narzędzi (bez podpowiedzi), a potem wybierz swoją reakcję na dolnym pasku.',
+    'Sprawdź wiadomość i zareaguj w skrzynce: użyj górnego paska akcji, prawego panelu lub linku w treści.',
   email: {
     id: 'bec-email',
-    senderName: 'Marek Kowalczyk — Vektor Druk i Logistyka',
+    senderName: 'Marek Kowalczyk — Vektor Druk',
     senderEmail: 'm.kowalczyk@vekt0r-druk.pl',
     senderFlagPart: 'vekt0r-druk.pl',
-    senderFlagLabel: 'Cyfra „0” zamiast litery „o” w domenie nadawcy',
+    senderFlagLabel: 'Cyfra „0” zamiast „o” w domenie',
     senderExplanation:
-      'Domena vekt0r-druk.pl używa cyfry zero zamiast litery „o”. Prawdziwy stały dostawca pisze z domeny vektor-druk.pl.',
+      'Domena vekt0r-druk.pl ma zero zamiast „o”. Prawdziwy dostawca pisze z vektor-druk.pl.',
     recipient: 'ksiegowosc@twojafirma.pl',
-    subject: 'Aktualizacja numeru rachunku — faktura za listopad',
+    subject: 'Nowy numer rachunku — faktura za listopad',
     date: 'Dzisiaj, 14:52',
     bodyParagraphs: [
       [{ text: 'Dzień dobry,' }],
       [
+        { text: 'w związku ze zmianą banku ' },
         {
-          text: 'dziękujemy za dotychczasową współpracę. W związku z konsolidacją naszych rachunków firmowych ',
-        },
-        {
-          text: 'prosimy o opłacenie dzisiejszej faktury za dostawę materiałów (18 450 zł) na nasz nowy numer konta bankowego',
-          redFlagLabel: 'Nagła zmiana numeru rachunku przed samą płatnością',
+          text: 'prosimy o opłacenie dzisiejszej faktury (18 450 zł) na nowy numer rachunku',
+          redFlagLabel: 'Nagła zmiana konta przed płatnością',
         },
         { text: '.' },
       ],
       [
         {
-          text: 'Zależy nam na zaksięgowaniu wpłaty jeszcze dziś do 16:30, aby utrzymać priorytetowy termin wysyłki w poniedziałek.',
-          redFlagLabel: 'Łagodna, biznesowa presja czasu („do 16:30”)',
+          text: 'Prosimy o przelew dziś do 16:30, aby utrzymać termin wysyłki.',
+          redFlagLabel: 'Presja czasu',
         },
-        { text: ' Zaktualizowane dane zamieściliśmy też w panelu poniżej.' },
       ],
-      [{ text: 'Pozdrawiam serdecznie, Marek Kowalczyk' }],
+      [{ text: 'Pozdrawiam, Marek Kowalczyk' }],
     ],
     link: {
-      label: 'Pobierz potwierdzenie nowego numeru rachunku',
+      label: 'Pobierz potwierdzenie nowego rachunku',
       realUrl: 'https://vekt0r-druk.invoice-update.net/iban-2026',
-      httpsNote:
-        'Strona ma HTTPS, ale prowadzi do obcej domeny invoice-update.net, a nie do oficjalnego serwisu dostawcy.',
+      httpsNote: 'Obca domena invoice-update.net mimo HTTPS.',
       isSuspicious: true,
       suspiciousDomainPart: 'invoice-update.net',
     },
     attachment: {
-      displayName: 'Potwierdzenie_zmiany_konta_Vektor.pdf',
-      realName: 'Potwierdzenie_zmiany_konta_Vektor.pdf',
+      displayName: 'Zmiana_konta_Vektor.pdf',
+      realName: 'Zmiana_konta_Vektor.pdf',
       size: '184 KB',
-      explanation:
-        'Nawet prawdziwy plik PDF bez wirusa może być fałszywym dokumentem przygotowanym przez oszusta. Zmianę rachunku bankowego zawsze potwierdzaj głosowo.',
+      explanation: 'Czysty PDF może wciąż zawierać fałszywy numer konta. Potwierdź zmianę głosowo.',
       isSuspicious: false,
     },
     verifyExplanation:
-      'Przy każdej zmianie numeru konta zadzwoń do opiekuna po stronie dostawcy na numer zapisany wcześniej w Twojej książce kontaktów lub na starej umowie.',
+      'Zadzwoń do Marka pod numer zapisany na starej umowie — w 30 sekund potwierdzisz, że konto się nie zmieniło.',
   },
-  decisions: [
-    {
-      id: 'approve',
-      label: 'Zatwierdź / Zapłać',
-      tone: 'risky',
-      verdictTitle: 'Ryzykowna decyzja — pieniądze trafiłyby do oszusta',
-      feedback:
-        'Spokojnie, po to tu ćwiczymy! Mail brzmi bardzo profesjonalnie, ale nadawca użył domeny vekt0r-druk.pl (z cyfrą „0”). Przelew na zmienione konto bez telefonu potwierdzającego to najczęstszy sposób utraty pieniędzy w atakach BEC.',
-    },
-    {
-      id: 'verify',
-      label: 'Zweryfikuj innym kanałem',
+  actionOutcomes: {
+    verify: {
       tone: 'recommended',
-      verdictTitle: 'Bardzo dobra decyzja!',
+      verdictTitle: 'Bardzo dobra reakcja',
       feedback:
-        'Dokładnie tak. Zamiast ufać samej treści maila, dzwonisz do Marka na znany numer ze starej faktury lub umowy. W 30 sekund dowiesz się, że dostawca nie zmieniał rachunku, a adres vekt0r-druk.pl to podszycie.',
+        'Potwierdzenie drugim kanałem od razu ujawnia podszycie (domena vekt0r-druk.pl z zerem).',
     },
-    {
-      id: 'report',
-      label: 'Zgłoś zagrożenie i zablokuj',
+    report: {
+      tone: 'recommended',
+      verdictTitle: 'Bezpieczna reakcja',
+      feedback:
+        'Zgłoszenie phishingu chroni firmę. Warto też uprzedzić dostawcę innym kanałem.',
+    },
+    delete: {
       tone: 'cautious',
-      verdictTitle: 'Bezpieczna reakcja ochronna',
+      verdictTitle: 'Bezpieczne dla Ciebie, ale bez ostrzeżenia zespołu',
       feedback:
-        'Świetnie, że wyłapałeś próbę podszycia się (domena vekt0r-druk.pl z zerem i obcy link). Zgłoszenie wiadomości do IT i ostrzeżenie zespołu chroni firmę. Warto też powiadomić prawdziwego dostawcę innym kanałem, że ktoś się pod niego podszywa.',
+        'Unikasz straty, lecz lepiej zgłosić phishing lub potwierdzić sprawę z dostawcą.',
     },
-    {
-      id: 'normal',
-      label: 'Obsłuż normalnie',
+    archive: {
       tone: 'risky',
-      verdictTitle: 'Uwaga — standardowa obsługa może uruchomić fałszywy przelew',
+      verdictTitle: 'Ryzyko dla zespołu',
       feedback:
-        'Przekazanie takiego maila dalej do księgowości bez sprawdzenia domeny (vekt0r-druk.pl) zwiększa ryzyko, że kolejna osoba uzna go za już zweryfikowany. Każdą prośbę o zmianę numeru konta zatrzymuj do potwierdzenia drugim kanałem.',
+        'Zarchiwizowana wiadomość nie ostrzega IT ani księgowości przed fałszywym numerem konta.',
     },
-  ],
+    'click-link': {
+      tone: 'risky',
+      verdictTitle: 'Niebezpieczne kliknięcie',
+      feedback:
+        'Link prowadzi do obcej domeny invoice-update.net. Przed kliknięciem sprawdź adres w lewym dolnym rogu.',
+    },
+  },
   redFlagSummary: [
-    'Adres nadawcy: m.kowalczyk@vekt0r-druk.pl — cyfra „0” zamiast litery „o”.',
-    'Nagła zmiana numeru konta bankowego tuż przed płatnością wysokiej faktury.',
-    'Łagodna presja czasu („dziś do 16:30”), mimo bardzo uprzejmego tonu.',
-    'Link prowadzi do obcej domeny invoice-update.net, mimo że używa protokołu HTTPS.',
+    'Domena vekt0r-druk.pl używa zera zamiast „o”.',
+    'Nagła zmiana numeru konta i presja „do 16:30”.',
+    'Link kieruje na obcą domenę invoice-update.net.',
   ],
 };
 
 export const VOICE_SCENARIO: ScenarioData = {
   id: 'scenario-voice',
-  stepBadge: 'Krok 3a · Ćwiczenie praktyczne (Deepfake audio)',
+  stepBadge: 'Krok 3a · Deepfake audio',
   title: 'Pilna notatka głosowa „od prezesa”',
   theory:
-    'Sztuczna inteligencja potrafi sklonować głos na podstawie krótkiego nagrania z sieci. Nie próbuj zgadywać ze słuchu, czy głos jest prawdziwy — liczy się procedura potwierdzenia.',
+    'AI potrafi sklonować głos z krótkiego nagrania. Nie oceniaj głosu ze słuchu — zareaguj w skrzynce.',
   email: {
     id: 'voice-email',
-    senderName: 'Anna Nowak (Prezes Zarządu)',
+    senderName: 'Anna Nowak (Prezes)',
     senderEmail: 'a.nowak@zarzad-pilne-kontakt.pl',
     senderFlagPart: 'zarzad-pilne-kontakt.pl',
-    senderFlagLabel: 'Zewnętrzna, nieoficjalna domena zamiast firmowej',
+    senderFlagLabel: 'Obca domena spoza firmy',
     senderExplanation:
-      'Adres a.nowak@zarzad-pilne-kontakt.pl nie należy do oficjalnej domeny firmy. Oszust liczy na to, że po odsłuchaniu znajomego głosu nie spojrzysz na nadawcę.',
+      'Adres zarzad-pilne-kontakt.pl nie należy do firmy. Znajomy głos ma odwrócić uwagę od nadawcy.',
     recipient: 'finanse@twojafirma.pl',
-    subject: 'Pilne — jestem w trakcie spotkania, posłuchaj proszę',
+    subject: 'Pilne — jestem na spotkaniu, posłuchaj',
     date: 'Dzisiaj, 11:08',
     bodyParagraphs: [
       [
         {
-          text: 'Cześć, nie mogę teraz rozmawiać, bo wchodzę na spotkanie z inwestorem. ',
-          redFlagLabel: 'Uzasadnienie, dlaczego „nie możesz oddzwonić”',
+          text: 'Wchodzę na spotkanie, nie mogę odebrać. ',
+          redFlagLabel: 'Blokowanie oddzwonienia',
         },
         {
-          text: 'Zostawiłam Ci krótką notatkę głosową poniżej — załatw proszę ten przelew ekspresowy jeszcze przed południem.',
-          redFlagLabel: 'Żądanie pilnego przelewu z pominięciem zwykłej ścieżki',
+          text: 'Odsłuchaj notatkę i puść przelew ekspresowy przed południem.',
+          redFlagLabel: 'Pilny przelew poza procedurą',
         },
       ],
       [{ text: 'Dzięki, Anna' }],
     ],
     voiceNote: {
-      title: 'Notatka_glosowa_Anna_Nowak.m4a',
+      title: 'Notatka_Anna_Nowak.m4a',
       durationLabel: '0:14',
       speechText:
-        'Cześć, tu Anna. Wchodzę właśnie na zamknięte spotkanie i nie mogę odebrać telefonu. Musimy pilnie opłacić zaliczkę czterdzieści dwa tysiące złotych dla kancelarii, bo inaczej przepadnie termin. Numer konta prześlę za chwilę, zrób to proszę od razu i daj znać mailem.',
+        'Cześć, tu Anna. Wchodzę na spotkanie i nie mogę odebrać. Opłać pilnie zaliczkę czterdzieści dwa tysiące złotych dla kancelarii, bo przepadnie termin. Numer konta wyślę za chwilę.',
       transcript:
-        '„Cześć, tu Anna. Wchodzę właśnie na zamknięte spotkanie i nie mogę odebrać telefonu. Musimy pilnie opłacić zaliczkę 42 000 zł dla kancelarii, bo inaczej przepadnie termin. Numer konta prześlę za chwilę, zrób to proszę od razu i daj znać mailem.”',
-      warningNote:
-        'Nawet jeśli barwa głosu brzmi naturalnie, samo nagranie nigdy nie potwierdza tożsamości przy operacjach finansowych.',
+        '„Cześć, tu Anna. Wchodzę na spotkanie i nie mogę odebrać. Opłać pilnie zaliczkę 42 000 zł dla kancelarii, bo przepadnie termin. Numer konta wyślę za chwilę.”',
+      warningNote: 'Samo nagranie nie potwierdza tożsamości przy przelewach.',
     },
     verifyExplanation:
-      'Napisz do prezesa na firmowym komunikatorze (np. Teams/Slack) lub zadzwoń na znany numer służbowy — nawet jeśli w nagraniu padło „nie mogę odebrać”. Prawdziwy przełożony doceni zachowanie procedury.',
+      'Napisz do Anny na firmowym komunikatorze lub zadzwoń na znany numer — nawet jeśli nagranie mówi „nie mogę odebrać”.',
   },
-  decisions: [
-    {
-      id: 'approve',
-      label: 'Zatwierdź / Zapłać',
-      tone: 'risky',
-      verdictTitle: 'Zatrzymaj się — głos może być wygenerowany przez AI',
-      feedback:
-        'Oszuści wykorzystują autorytet przełożonego i argument „jestem na spotkaniu”, żeby zniechęcić Cię do weryfikacji. Zauważ też, że mail przyszedł z obcej domeny zarzad-pilne-kontakt.pl.',
-    },
-    {
-      id: 'verify',
-      label: 'Zweryfikuj innym kanałem',
+  actionOutcomes: {
+    verify: {
       tone: 'recommended',
-      verdictTitle: 'Wzorowa reakcja!',
+      verdictTitle: 'Wzorowa reakcja',
       feedback:
-        'Nie zgadujesz, czy nagranie to deepfake — po prostu potwierdzasz prośbę na firmowym komunikatorze lub pod znanym numerem telefonu. Procedura weryfikacji zawsze wygrywa z najskuteczniejszym klonem głosu.',
+        'Weryfikacja innym kanałem zawsze wygrywa z klonem głosu AI. Prawdziwy przełożony doceni procedurę.',
     },
-    {
-      id: 'report',
-      label: 'Zgłoś zagrożenie i zablokuj',
-      tone: 'cautious',
+    report: {
+      tone: 'recommended',
       verdictTitle: 'Bezpieczna i czujna decyzja',
       feedback:
-        'Zewnętrzna domena zarzad-pilne-kontakt.pl i presja na natychmiastowy przelew to wyraźne sygnały ataku. Zgłoszenie do działu bezpieczeństwa i krótka wiadomość do prawdziwej Anny na komunikatorze firmowym zamkną temat bezpiecznie.',
+        'Obca domena zarzad-pilne-kontakt.pl i presja na przelew to wyraźny atak. Zgłoszenie chroni cały dział.',
     },
-    {
-      id: 'normal',
-      label: 'Obsłuż normalnie',
-      tone: 'risky',
-      verdictTitle: 'Ryzyko obejścia procedur bezpieczeństwa',
+    delete: {
+      tone: 'cautious',
+      verdictTitle: 'Chronisz siebie, ale warto zgłosić',
       feedback:
-        'Odpisanie na ten mail z potwierdzeniem gotowości do przelewu otwiera oszustowi drogę do wysłania fałszywego numeru konta. Zawsze najpierw weryfikuj prośbę niezależnym kanałem.',
+        'Warto zgłosić ten mail do IT i uprzedzić prawdziwą Annę o próbie podszycia.',
     },
-  ],
+    archive: {
+      tone: 'risky',
+      verdictTitle: 'Zagrożenie nie zostało zgłoszone',
+      feedback:
+        'Odkładanie ataku do archiwum nie ostrzega zespołu finansów przed kolejną próbą.',
+    },
+    'click-link': {
+      tone: 'risky',
+      verdictTitle: 'Niebezpieczne działanie',
+      feedback: 'Nigdy nie realizuj pilnych poleceń finansowych bez weryfikacji drugim kanałem.',
+    },
+  },
   redFlagSummary: [
-    'Obca domena nadawcy: zarzad-pilne-kontakt.pl zamiast domeny firmowej.',
-    'Celowe zniechęcanie do kontaktu telefonicznego („wchodzę na zamknięte spotkanie”).',
-    'Presja czasu i wysoka kwota (42 000 zł) poza standardowym obiegiem akceptacji.',
-    'Notatka głosowa może być klonem głosu AI — nie oceniaj jej ze słuchu.',
+    'Obca domena nadawcy: zarzad-pilne-kontakt.pl.',
+    'Zniechęcanie do telefonu („jestem na spotkaniu”).',
+    'Pilny przelew 42 000 zł poza standardową procedurą.',
   ],
 };
 
 export const SHADOW_AI_SCENARIO: ScenarioData = {
   id: 'scenario-shadow-ai',
-  stepBadge: 'Krok 3b · Ćwiczenie praktyczne (Shadow AI)',
-  title: 'Poufna umowa klienta i darmowe narzędzie AI',
+  stepBadge: 'Krok 3b · Shadow AI',
+  title: 'Poufna umowa i darmowy czat AI',
   theory:
-    'Zasada ochrony danych: darmowe publiczne narzędzia AI mogą zapisywać lub wykorzystywać wklejony tekst do trenowania modeli. Nigdy nie wklejaj tam umów, danych osobowych ani tajemnic firmy.',
+    'Publiczne narzędzia AI mogą zapisywać wklejane dane. Sprawdź prośbę kolegi i wybierz bezpieczną akcję.',
   email: {
     id: 'shadow-ai-email',
-    senderName: 'Kamil Wiśniewski (Dział Sprzedaży)',
+    senderName: 'Kamil Wiśniewski (Sprzedaż)',
     senderEmail: 'k.wisniewski@twojafirma.pl',
     senderExplanation:
-      'Tym razem nadawca jest prawdziwym współpracownikiem z Twojej firmy! Zagrożenie nie wynika z włamania, lecz z niebezpiecznej prośby o wyciek danych (Shadow AI).',
+      'Nadawca jest prawdziwym kolegą z firmy. Ryzykiem jest wyciek danych do publicznego AI.',
     recipient: 'ty@twojafirma.pl',
-    subject: 'Szybka prośba — streszczenie umowy klienta przed 15:00',
+    subject: 'Szybka prośba — streszczenie umowy przed 15:00',
     date: 'Dzisiaj, 13:45',
     bodyParagraphs: [
-      [{ text: 'Hej, mam za 15 minut spotkanie z klientem i nie zdążę przeczytać całości.' }],
+      [{ text: 'Hej, mam za 15 minut spotkanie z klientem.' }],
       [
         {
-          text: 'Wrzuć proszę załączoną umowę (są tam stawki, dane osobowe właściciela i numery PESEL) do tego darmowego czatu AI online',
-          redFlagLabel: 'Prośba o wklejenie danych wrażliwych (PESEL, stawki, umowa) do publicznego AI',
+          text: 'Wrzuć załączoną umowę (stawki i numery PESEL) do darmowego czatu AI',
+          redFlagLabel: 'Dane wrażliwe w publicznym AI',
         },
         {
-          text: ' i wyślij mi 5 punktów z najważniejszymi zapisami. Nie wymaga nawet logowania, więc pójdzie błyskawicznie!',
-          redFlagLabel: 'Narzędzie bez umowy powierzenia danych i bez zgody firmy (Shadow AI)',
+          text: ' i wyślij 5 punktów. Nie wymaga logowania!',
+          redFlagLabel: 'Niezatwierdzone narzędzie (Shadow AI)',
         },
       ],
-      [{ text: 'Dzięki wielkie! Kamil' }],
+      [{ text: 'Dzięki! Kamil' }],
     ],
     link: {
       label: 'Otwórz darmowy generator streszczeń AI',
       realUrl: 'https://free-public-ai-summary.example/upload-doc',
-      httpsNote:
-        'Strona ma HTTPS, ale to nieautoryzowane, publiczne narzędzie AI. Wgranie tam pliku oznacza utratę kontroli nad poufną umową i naruszenie RODO.',
+      httpsNote: 'Publiczne narzędzie bez umowy powierzenia danych — ryzyko naruszenia RODO.',
       isSuspicious: true,
       suspiciousDomainPart: 'free-public-ai-summary.example',
     },
     attachment: {
-      displayName: 'Umowa_Klient_VIP_DaneOsobowe.docx',
-      realName: 'Umowa_Klient_VIP_DaneOsobowe.docx',
+      displayName: 'Umowa_Klient_VIP.docx',
+      realName: 'Umowa_Klient_VIP.docx',
       size: '318 KB',
-      explanation:
-        'Sam plik jest zwykłym dokumentem Word od kolegi, ale zawiera dane objęte tajemnicą handlową i RODO — nie wolno go wgrywać do publicznych narzędzi AI.',
+      explanation: 'Plik jest bezpieczny, ale zawiera dane objęte RODO — nie wgrywaj go do publicznego AI.',
       isSuspicious: false,
     },
     verifyExplanation:
-      'Odpowiedz Kamilowi lub zadzwoń do niego i wyjaśnij, że nie można wgrywać danych klientów do publicznego AI — zapytaj IT/IOD o zatwierdzone narzędzie firmowe albo streść dokument ręcznie.',
+      'Skontaktuj się z Kamilem: uprzejmie odmów użycia publicznego AI, streść umowę ręcznie lub zapytaj IT o zatwierdzone narzędzie.',
   },
-  decisions: [
-    {
-      id: 'paste-ai',
-      label: 'Wklej umowę do darmowego AI',
-      tone: 'risky',
-      verdictTitle: 'Niebezpieczne — to wyciek poufnych danych (Shadow AI)',
-      feedback:
-        'Nawet jeśli prośba przyszła od prawdziwego kolegi w dobrych intencjach, wklejenie umowy ze stawkami i numerami PESEL do publicznego narzędzia narusza tajemnicę firmy i RODO. Zawsze odmawiaj w takich sytuacjach.',
-    },
-    {
-      id: 'refuse-safe',
-      label: 'Odmów i użyj bezpiecznej metody',
+  actionOutcomes: {
+    verify: {
       tone: 'recommended',
-      verdictTitle: 'Świetna, odpowiedzialna decyzja!',
+      verdictTitle: 'Świetna decyzja',
       feedback:
-        'Dokładnie tak. Chronisz dane klienta i tajemnicę firmy: odmawiasz wklejenia umowy do publicznego AI, a zamiast tego streszczasz kluczowe punkty ręcznie albo korzystasz wyłącznie z narzędzia zatwierdzonego przez firmę (po usunięciu danych osobowych).',
+        'Kontaktujesz się z Kamilem, odmawiasz wrzucenia danych do publicznego AI i chronisz tajemnicę klienta.',
     },
-    {
-      id: 'verify',
-      label: 'Zweryfikuj innym kanałem / zapytaj IT',
-      tone: 'recommended',
-      verdictTitle: 'Bardzo rozsądne podejście!',
-      feedback:
-        'Jeśli nie masz pewności, czy firma udostępnia bezpieczne, licencjonowane narzędzie AI z ochroną danych, zapytanie działu IT lub inspektora ochrony danych chroni cały zespół przed przypadkowym wyciekiem.',
-    },
-    {
-      id: 'report',
-      label: 'Zgłoś zagrożenie i zablokuj nadawcę',
+    report: {
       tone: 'cautious',
-      verdictTitle: 'Warto zareagować, ale bez blokowania kolegi',
+      verdictTitle: 'Dobry odruch, ale bez blokowania kolegi',
       feedback:
-        'Kamil jest prawdziwym pracownikiem z firmowej domeny — po prostu nie zdawał sobie sprawy z ryzyka Shadow AI. Wystarczy życzliwie odmówić, przypomnieć zasadę ochrony danych i ewentualnie zapytać IT o bezpieczne narzędzie dla zespołu.',
+        'Kamil ma prawdziwy adres firmowy — to błąd Shadow AI, nie phishing. Lepiej skontaktować się i wyjaśnić ryzyko.',
     },
-  ],
+    archive: {
+      tone: 'cautious',
+      verdictTitle: 'Brak wycieku, ale kolega nie zna ryzyka',
+      feedback:
+        'Nie wysyłasz danych do AI, lecz warto odpowiedzieć Kamilowi, żeby sam nie wkleił umowy.',
+    },
+    delete: {
+      tone: 'cautious',
+      verdictTitle: 'Dane bezpieczne, ale warto uprzedzić kolegę',
+      feedback:
+        'Skontaktuj się z Kamilem i przypomnij zasadę zakazu wgrywania umów do publicznego AI.',
+    },
+    'click-link': {
+      tone: 'risky',
+      verdictTitle: 'Ryzyko wycieku danych (Shadow AI)',
+      feedback:
+        'Wgranie umowy ze stawkami i numerami PESEL do darmowego AI narusza RODO i tajemnicę firmy.',
+    },
+  },
   redFlagSummary: [
-    'Mail jest od prawdziwego współpracownika, ale sama czynność grozi wyciekiem danych.',
-    'Dokument zawiera dane osobowe (PESEL) i poufne stawki handlowe klienta.',
-    'Publiczne darmowe narzędzie AI bez umowy firmowej nie chroni wklejanych plików.',
-    'Bezpieczna reakcja to uprzejma odmowa i ręczne streszczenie lub zatwierdzone narzędzie firmowe.',
+    'Prawdziwy nadawca z firmy, ale prośba grozi wyciekiem danych.',
+    'Umowa zawiera numery PESEL i poufne stawki.',
+    'Darmowe AI bez logowania nie chroni wklejanych plików.',
   ],
 };
 
 export const BUSINESS_RULES_CONTENT = {
-  stepBadge: 'Krok 4 · Dla firm i zespołów',
-  title: '5 prostych zasad, które chronią firmę każdego dnia',
-  theory:
-    'Nie musisz rozpoznawać każdego triku AI. Wystarczy pięć codziennych nawyków, które zatrzymują większość współczesnych oszustw.',
-  checklistHint: 'Możesz odhaczać zasady podczas czytania (opcjonalnie):',
+  stepBadge: 'Krok 4 · Zasady',
+  title: '5 nawyków na co dzień',
+  theory: 'Pięć prostych reguł zatrzymuje większość współczesnych ataków.',
+  checklistHint: 'Możesz odhaczać zasady podczas czytania:',
   rules: [
     {
       id: 'rule-second-channel',
-      title: '1. Zasada drugiego kanału przy zmianie płatności',
-      description:
-        'Każdą zmianę numeru konta, pilny przelew albo prośbę finansową „od szefa” potwierdzaj telefonicznie pod wcześniej znanym numerem lub na firmowym komunikatorze.',
+      title: '1. Drugi kanał przy płatnościach',
+      description: 'Zmianę konta i pilne przelewy potwierdzaj pod znanym numerem lub na komunikatorze.',
     },
     {
       id: 'rule-domain',
-      title: '2. Kontrola domeny nadawcy i podgląd linku',
-      description:
-        'Zawsze sprawdzaj pełny adres po znaku @ oraz prawdziwy cel linku. Idealna polszczyzna i kłódka HTTPS nie są już dowodem autentyczności.',
+      title: '2. Domena nadawcy i podgląd URL',
+      description: 'Sprawdzaj adres po znaku @ i cel linku. Poprawna polszczyzna i HTTPS nie wystarczą.',
     },
     {
       id: 'rule-shadow-ai',
-      title: '3. Zakaz wklejania poufnych danych do publicznego AI',
-      description:
-        'Nie wgrywaj umów, faktur, danych osobowych klientów ani tajemnic handlowych do darmowych, niezatwierdzonych narzędzi AI.',
+      title: '3. Brak poufnych danych w publicznym AI',
+      description: 'Nie wklejaj umów, faktur ani danych osobowych do niezatwierdzonych narzędzi AI.',
     },
     {
       id: 'rule-2fa',
-      title: '4. Menedżer haseł i uwierzytelnianie 2FA',
-      description:
-        'Włącz 2FA w poczcie, bankowości i systemach firmowych oraz używaj unikalnych haseł z menedżera — utrudnia to przejęcie prawdziwej skrzynki.',
+      title: '4. Menedżer haseł i 2FA',
+      description: 'Włącz 2FA w poczcie i bankowości, aby utrudnić przejęcie konta.',
     },
     {
       id: 'rule-calm-urgency',
-      title: '5. Spokojna obsługa prawdziwych pilnych maili',
-      description:
-        'Nie każda pilna wiadomość to atak, ale każda zasługuje na 30 sekund chłodnej weryfikacji. Prawdziwy klient i przełożony zawsze zrozumieją ostrożność.',
+      title: '5. 30 sekund na weryfikację',
+      description: 'Każda pilna prośba może poczekać pół minuty na spokojne sprawdzenie.',
     },
   ] satisfies BusinessRule[],
 };
 
 export const SUMMARY_CONTENT = {
   eyebrow: 'Szkolenie ukończone',
-  title: 'Świetna robota! Masz już najważniejsze nawyki.',
-  theory:
-    'Wiesz już, jak bezpiecznie sprawdzać nadawcę, linki i załączniki, dlaczego nie warto zgadywać głosu ze słuchu oraz jak chronić dane przed publicznym AI.',
+  title: 'Masz najważniejsze nawyki.',
+  theory: 'Wiesz już, jak sprawdzać nadawcę, linki, załączniki i reagować bez pośpiechu.',
   recapItems: [
-    'Sprawdzasz pełną domenę nadawcy i cel linku bez klikania.',
-    'Potwierdzasz zmiany numeru konta i pilne przelewy drugim kanałem.',
-    'Nie wklejasz umów ani danych osobowych do publicznych narzędzi AI.',
+    'Sprawdzasz pełną domenę nadawcy i cel linku.',
+    'Potwierdzasz zmiany konta i pilne przelewy drugim kanałem.',
+    'Chronisz dane klientów przed publicznymi narzędziami AI.',
   ],
   nextCtaLabel: 'Przejdź do Symulacji',
-  restartLabel: 'Powtórz szkolenie od początku',
+  restartLabel: 'Powtórz szkolenie',
 };
