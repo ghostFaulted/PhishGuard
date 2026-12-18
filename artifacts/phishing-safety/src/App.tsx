@@ -161,9 +161,11 @@ function WelcomePage() {
         <div className="container welcome-inner">
           <h1 id="welcome-title">Zanim klikniesz — sprawdź.</h1>
           <p className="welcome-description">
-            PhishGuard pozwala ćwiczyć bezpieczną obsługę poczty w widoku przypominającym codzienną
-            skrzynkę e-mail. Sprawdzasz nadawców, linki oraz załączniki i uczysz się reagować na
-            podejrzane wiadomości bez presji i bez ryzyka.
+            Na tej stronie najpierw przechodzisz krótkie szkolenie z rozpoznawania podejrzanych
+            wiadomości, a potem sprawdzasz swoją wiedzę w symulacji skrzynki jako praktycznym
+            teście. Po jego ukończeniu otrzymujesz imienny certyfikat ukończenia, a na koniec
+            możesz dodatkowo zainstalować nasz plugin do przeglądarki, który pomoże chronić Twoją
+            pocztę na co dzień. Całe narzędzie jest całkowicie bezpłatne.
           </p>
           <div className="welcome-actions">
             <Button href="/szkolenie" data-testid="link-start-training">
