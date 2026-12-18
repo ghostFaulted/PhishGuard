@@ -22,3 +22,8 @@ timeoutMs = 20000
 [nix]
 channel = "stable-25_05"
 packages = ["tesseract"]
+
+[userenv]
+
+[userenv.shared]
+PHISHGUARD_ADMIN_PASSWORD_HASH = "scrypt$32768$8$1$glqQqAZfd2biAjQKISXj47tPqN4d7P_z$vNntdj61uqI4mr4pla2QuhqIwLZ5GECyz7vbLibcAyKvJdr1RO4YXMiY_KCImmNm3-qCQ845OKKSrnV8eb2m_Q"
