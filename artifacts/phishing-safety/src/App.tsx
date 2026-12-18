@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Detector from '@/pages/detector';
 import {
+  ArrowLeft,
   ArrowRight,
   CircleHelp,
   Clock3,
@@ -25,7 +26,7 @@ import SimulationAdmin from '@/pages/simulation-admin';
 const queryClient = new QueryClient();
 
 function AppLayout({ children }: { children: ReactNode }) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -36,6 +37,13 @@ function AppLayout({ children }: { children: ReactNode }) {
   }, [location]);
 
   const closeMenu = () => setMenuOpen(false);
+  const handleGoBack = () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      setLocation('/');
+    }
+  };
 
   return (
     <div className="page-shell" id="top">
@@ -100,7 +108,22 @@ function AppLayout({ children }: { children: ReactNode }) {
         </nav>
       </header>
 
-      <main className="page-main">{children}</main>
+      <main className="page-main">
+        {location !== '/' && (
+          <div className="container subpage-back-bar">
+            <button
+              type="button"
+              className="back-nav-button"
+              onClick={handleGoBack}
+              data-testid="button-go-back"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Wróć</span>
+            </button>
+          </div>
+        )}
+        {children}
+      </main>
 
       <footer className="footer">
         <div className="container footer-row">
@@ -165,9 +188,10 @@ function WelcomePage() {
           <p className="welcome-description">
             Na tej stronie najpierw przechodzisz krótkie szkolenie z rozpoznawania podejrzanych
             wiadomości, a potem sprawdzasz swoją wiedzę w symulacji skrzynki jako praktycznym
-            teście. Po jego ukończeniu otrzymujesz imienny certyfikat ukończenia, a na koniec
-            możesz dodatkowo zainstalować nasz plugin do przeglądarki, który pomoże chronić Twoją
-            pocztę na co dzień. Całe narzędzie jest całkowicie bezpłatne.
+            teście. Po jego ukończeniu otrzymujesz imienny certyfikat ukończenia, który możesz
+            dodać do swojego CV, a na koniec możesz dodatkowo zainstalować nasz plugin do
+            przeglądarki, który pomoże chronić Twoją pocztę na co dzień. Całe narzędzie jest
+            całkowicie bezpłatne.
           </p>
           <div className="welcome-actions">
             <Button href="/szkolenie" data-testid="link-start-training">
