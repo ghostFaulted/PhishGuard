@@ -11,12 +11,12 @@ import {
   Clock3,
   Eye,
   Menu,
-  Moon,
-  Sun,
   X,
 } from 'lucide-react';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { MailAnalyzer } from './components/mail-analyzer';
+import { MatrixLoader } from './components/matrix-loader';
+import './components/certificate-section.css';
 import { Button, Card, Modal } from '@/components/phishguard-ui';
 import { TrainingModule } from '@/components/TrainingModule';
 
@@ -26,28 +26,11 @@ function AppLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(true);
-
-  useEffect(() => {
-    const savedTheme = window.localStorage.getItem('phishguard-theme');
-    const shouldUseDark = savedTheme !== 'light';
-    setDarkMode(shouldUseDark);
-    document.documentElement.classList.toggle('dark', shouldUseDark);
-    document.documentElement.classList.toggle('light', !shouldUseDark);
-  }, []);
 
   useEffect(() => {
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [location]);
-
-  const toggleTheme = () => {
-    const nextTheme = !darkMode;
-    setDarkMode(nextTheme);
-    document.documentElement.classList.toggle('dark', nextTheme);
-    document.documentElement.classList.toggle('light', !nextTheme);
-    window.localStorage.setItem('phishguard-theme', nextTheme ? 'dark' : 'light');
-  };
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -99,16 +82,9 @@ function AppLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="nav-actions">
-            <button
-              className="icon-button"
-              type="button"
-              aria-label={darkMode ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}
-              title={darkMode ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}
-              onClick={toggleTheme}
-              data-testid="button-toggle-theme"
-            >
-              {darkMode ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
+            <Button size="small" href="/szkolenie" className="nav-cta" onClick={closeMenu}>
+              Zacznij <ArrowRight size={16} aria-hidden="true" />
+            </Button>
             <button
               className="icon-button menu-toggle"
               type="button"
@@ -266,14 +242,14 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 
 function App() {
   useEffect(() => {
-    const useDark = window.localStorage.getItem('phishguard-theme') !== 'light';
-    document.documentElement.classList.toggle('dark', useDark);
-    document.documentElement.classList.toggle('light', !useDark);
+    document.documentElement.classList.add('dark');
+    document.documentElement.classList.remove('light');
   }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <MatrixLoader />
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
           <Router />
         </WouterRouter>

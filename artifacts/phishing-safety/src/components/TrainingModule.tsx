@@ -6,6 +6,7 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  Lock,
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
@@ -15,6 +16,8 @@ import {
   type GuidedCoachmark,
   type InspectionZone,
 } from '@/components/EmailViewer';
+import { CertificateSection } from '@/components/certificate-section';
+import './certificate-section.css';
 import { Badge, Button, Modal, ProgressBar } from '@/components/phishguard-ui';
 import {
   BEC_SCENARIO,
@@ -33,6 +36,20 @@ import './TrainingModule.css';
 const STORAGE_KEY = 'phishguard-training-progress-v1';
 const ALL_TUTORIAL_ZONES: InspectionZone[] = ['sender', 'link', 'attachment', 'verify'];
 const VALID_ACTIONS = new Set<string>(['archive', 'report', 'delete', 'click-link', 'verify']);
+const REQUIRED_SCENARIO_IDS = [
+  BEC_SCENARIO.id,
+  VOICE_SCENARIO.id,
+  SHADOW_AI_SCENARIO.id,
+] as const;
+
+function hasCompletedAllRequiredExercises(
+  tutorialZones: Record<InspectionZone, boolean>,
+  decisions: Record<string, GmailActionType>,
+): boolean {
+  const zonesDone = ALL_TUTORIAL_ZONES.every((zone) => Boolean(tutorialZones[zone]));
+  const scenariosDone = REQUIRED_SCENARIO_IDS.every((id) => Boolean(decisions[id]));
+  return zonesDone && scenariosDone;
+}
 
 interface TrainingProgress {
   stepIndex: number;
@@ -111,7 +128,8 @@ function loadTrainingProgress(): TrainingProgress {
       ? parsed.checkedRules.filter((item): item is string => typeof item === 'string')
       : [];
 
-    const completed = Boolean(parsed.completed) || stepIndex === maxStep;
+    const allExercisesDone = hasCompletedAllRequiredExercises(tutorialZones, decisions);
+    const completed = Boolean(parsed.completed) && allExercisesDone;
 
     return {
       stepIndex,
@@ -196,11 +214,16 @@ export function TrainingModule() {
   const goToStep = (nextIndex: number) => {
     cancelSpeechSynthesis();
     const bounded = Math.max(0, Math.min(TRAINING_STEPS.length - 1, nextIndex));
-    setProgress((prev) => ({
-      ...prev,
-      stepIndex: bounded,
-      completed: prev.completed || bounded === TRAINING_STEPS.length - 1,
-    }));
+    setProgress((prev) => {
+      const allDone = hasCompletedAllRequiredExercises(prev.tutorialZones, prev.decisions);
+      return {
+        ...prev,
+        stepIndex: bounded,
+        completed:
+          (prev.completed && allDone) ||
+          (bounded === TRAINING_STEPS.length - 1 && allDone),
+      };
+    });
     scrollStageIntoViewIfNeeded();
   };
 
@@ -469,43 +492,90 @@ export function TrainingModule() {
           </>
         )}
 
-        {currentStep.id === 'summary' && (
-          <>
-            <div className="training-stage-head">
-              <div className="eyebrow">
-                <span className="eyebrow-dot" />
-                {SUMMARY_CONTENT.eyebrow}
-              </div>
-              <h3>{SUMMARY_CONTENT.title}</h3>
-              <p className="training-theory">{SUMMARY_CONTENT.theory}</p>
-            </div>
+        {currentStep.id === 'summary' && (() => {
+          const canReceiveCertificate = hasCompletedAllRequiredExercises(
+            progress.tutorialZones,
+            progress.decisions,
+          );
+          const firstIncompleteStepIndex = !allTutorialZonesDone
+            ? 1
+            : !progress.decisions[BEC_SCENARIO.id]
+              ? 2
+              : !progress.decisions[VOICE_SCENARIO.id]
+                ? 3
+                : 4;
 
-            <div className="training-summary-card" data-testid="training-summary">
-              <ul className="training-summary-list">
-                {SUMMARY_CONTENT.recapItems.map((item, idx) => (
-                  <li key={idx}>
-                    <CheckCircle2 size={18} aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="training-summary-actions">
-                <Button href="/symulacja" data-testid="link-go-to-simulation">
-                  {SUMMARY_CONTENT.nextCtaLabel} <ArrowRight size={18} aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={handleRestart}
-                  data-testid="button-restart-training"
-                >
-                  <RotateCcw size={16} aria-hidden="true" />
-                  {SUMMARY_CONTENT.restartLabel}
-                </Button>
+          return (
+            <>
+              <div className="training-stage-head">
+                <div className="eyebrow">
+                  <span className="eyebrow-dot" />
+                  {SUMMARY_CONTENT.eyebrow}
+                </div>
+                <h3>{SUMMARY_CONTENT.title}</h3>
+                <p className="training-theory">{SUMMARY_CONTENT.theory}</p>
               </div>
-            </div>
-          </>
-        )}
+
+              <div className="training-summary-card" data-testid="training-summary">
+                <ul className="training-summary-list">
+                  {SUMMARY_CONTENT.recapItems.map((item, idx) => (
+                    <li key={idx}>
+                      <CheckCircle2 size={18} aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="training-summary-actions">
+                  <Button href="/symulacja" data-testid="link-go-to-simulation">
+                    {SUMMARY_CONTENT.nextCtaLabel} <ArrowRight size={18} aria-hidden="true" />
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={handleRestart}
+                    data-testid="button-restart-training"
+                  >
+                    <RotateCcw size={16} aria-hidden="true" />
+                    {SUMMARY_CONTENT.restartLabel}
+                  </Button>
+                </div>
+              </div>
+
+              {canReceiveCertificate ? (
+                <div className="training-certificate-block" id="certificate" data-testid="training-certificate-unlocked">
+                  <div className="training-stage-head">
+                    <div className="eyebrow">
+                      <span className="eyebrow-dot" />
+                      Certyfikat ukończenia
+                    </div>
+                    <h3>Odbierz swój imienny certyfikat PhishGuard</h3>
+                    <p className="training-theory">
+                      Ukończyłeś wszystkie ćwiczenia i scenariusze testowe. Wpisz imię i nazwisko, aby wygenerować i pobrać certyfikat.
+                    </p>
+                  </div>
+                  <CertificateSection />
+                </div>
+              ) : (
+                <div className="training-certificate-locked" data-testid="training-certificate-locked">
+                  <div className="training-certificate-locked-head">
+                    <Lock size={20} aria-hidden="true" />
+                    <strong>Certyfikat jest zablokowany do ukończenia testu</strong>
+                  </div>
+                  <p>
+                    Aby wpisać swoje imię i nazwisko oraz wygenerować certyfikat PhishGuard, przejdź wszystkie 4 elementy instruktażu oraz odpowiedz na wszystkie 3 scenariusze testowe.
+                  </p>
+                  <Button
+                    size="small"
+                    onClick={() => goToStep(firstIncompleteStepIndex)}
+                    data-testid="button-go-to-incomplete-step"
+                  >
+                    Przejdź do brakującego ćwiczenia <ArrowRight size={16} aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
+            </>
+          );
+        })()}
 
         <div className="training-footer-nav">
           {navHintText && (
