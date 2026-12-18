@@ -626,6 +626,11 @@ html.light .button-linkedin:hover {
 }
 
 @media print {
+  @page {
+    size: landscape;
+    margin: 8mm;
+  }
+
   .topbar,
   .hero,
   .journey,
@@ -636,6 +641,10 @@ html.light .button-linkedin:hover {
   .training-summary-card,
   .training-footer-nav,
   .training-certificate-block > .training-stage-head,
+  .sim-summary-hero,
+  .sim-review-section,
+  .sim-section-head,
+  .extension-fab,
   #training > .container > .section-header,
   #simulation,
   #check-email,
@@ -646,22 +655,30 @@ html.light .button-linkedin:hover {
     display: none !important;
   }
 
+  .subpage-section,
+  .sim-summary-shell,
+  .sim-certificate-section,
   .training-stage {
     padding: 0 !important;
+    margin: 0 !important;
     border: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
   }
 
-  #certificate {
+  #certificate,
+  #simulation-certificate {
     padding: 0 !important;
+    margin: 0 !important;
     border: 0 !important;
     background: transparent !important;
   }
 
   .cert-sheet {
     box-shadow: none !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
