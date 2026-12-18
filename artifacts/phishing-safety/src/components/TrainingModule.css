@@ -1,3 +1,9 @@
+.training-shell,
+.training-stage {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
 .training-shell {
   display: grid;
   gap: 16px;
@@ -149,18 +155,10 @@
   background: color-mix(in srgb, var(--green) 11%, var(--surface));
 }
 
+.training-feedback.is-risky,
 .training-feedback.is-cautious {
   border-left-color: var(--amber);
   background: color-mix(in srgb, var(--amber) 11%, var(--surface));
-}
-
-.training-feedback.is-risky {
-  border-left-color: var(--red);
-  background: color-mix(in srgb, var(--red) 14%, var(--surface));
-}
-
-.light .training-feedback.is-risky {
-  background: color-mix(in srgb, var(--red) 8%, var(--surface));
 }
 
 .training-feedback-head {
@@ -183,19 +181,10 @@
   color: var(--red);
 }
 
-.training-feedback-explanation,
-.training-feedback-rule {
+.training-feedback-explanation {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--ink);
-}
-
-.training-feedback-rule {
-  color: var(--muted);
-}
-
-.training-feedback-rule strong {
   color: var(--ink);
 }
 
@@ -295,4 +284,10 @@
   .training-summary-actions .button {
     width: 100%;
   }
+}
+
+@media (max-width: 540px) {
+  .training-prompt { position: relative; }
+  .training-term-wrap { position: static; }
+  .training-term-popover { max-width: 100%; }
 }

@@ -124,9 +124,11 @@ function loadTrainingProgress(): TrainingProgress {
     if (parsed.inspectedAttachments && typeof parsed.inspectedAttachments === 'object') {
       for (const [stepId, list] of Object.entries(parsed.inspectedAttachments)) {
         if (validStepIds.has(stepId) && Array.isArray(list)) {
-          inspectedAttachments[stepId] = list.filter(
-            (n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < 10,
-          );
+          const step = TRAINING_STEPS.find((item) => item.id === stepId);
+          // Ignore removed files in older saves without resetting the course.
+          const count = step?.email.attachments?.length ?? (step?.email.attachment ? 1 : 0);
+          inspectedAttachments[stepId] = Array.from({ length: count }, (_, i) => i)
+            .filter((i) => list.includes(i));
         }
       }
     }
@@ -431,16 +433,11 @@ export function TrainingModule() {
     activatedZonesRecord[zone] = true;
   }
 
-  const navHintText = (() => {
-    if (isSummary || stepDone) return '';
-    if (currentStep.kind === 'inspect-attachments' && inspectedAttachmentCount > 0) {
-      return `Sprawdzono ${inspectedAttachmentCount} z ${requiredAttachmentCount} załączników.`;
-    }
-    if (currentStep.kind === 'verify-then-report' && progress.deepfakeVerified) {
-      return 'Krok 2 z 2: kliknij „Zgłoś phishing” na górnym pasku.';
-    }
-    return '';
-  })();
+  const inspectionTarget = currentStep.kind === 'inspect-attachments'
+    ? 'attachment' : currentStep.requiredZone;
+  const highlight = !activeFeedback ? null
+    : inspectionTarget ?? (selectedAction === 'click-link' || currentStep.id === 'shadow-ai'
+      ? 'link' : 'sender');
 
   return (
     <div className="training-shell" ref={stageRef} data-testid="training-module">
@@ -480,7 +477,10 @@ export function TrainingModule() {
             </div>
 
             <EmailViewer
+              key={currentStep.id}
               email={currentStep.email}
+              training={{ highlight }}
+              highlightTarget={!activeFeedback ? inspectionTarget : null}
               mode={
                 currentStep.kind === 'inspect-zone' || currentStep.kind === 'inspect-attachments'
                   ? 'tutorial'
@@ -494,7 +494,6 @@ export function TrainingModule() {
               selectedAction={selectedAction}
               onGmailAction={handleGmailAction}
               hideInspectionHints={Boolean(currentStep.hideInspectionHints)}
-              showRedFlags={stepDone}
             />
 
             {activeFeedback && (
@@ -513,16 +512,13 @@ export function TrainingModule() {
                   <span>{activeFeedback.verdictTitle}</span>
                 </div>
                 <p className="training-feedback-explanation">{activeFeedback.explanation}</p>
-                <p className="training-feedback-rule">
-                  <strong>Zasada:</strong> {activeFeedback.rule}
-                </p>
               </div>
             )}
 
             <div className="training-footer-nav">
-              {navHintText && (
+              {requiredAttachmentCount > 0 && (
                 <span className="training-nav-hint" data-testid="training-nav-hint">
-                  {navHintText}
+                  Załącznik: {inspectedAttachmentCount}/{requiredAttachmentCount}
                 </span>
               )}
 
