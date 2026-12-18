@@ -6,6 +6,8 @@ import {
   Award,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   FileText,
   Inbox,
@@ -31,11 +33,18 @@ import { CertificateSection } from '@/components/certificate-section';
 import { Badge, Button } from '@/components/phishguard-ui';
 import './SimulationModule.css';
 
-const DEFAULT_SESSION_SIZE = 6;
+const DEFAULT_SESSION_SIZE = 10;
+const CERTIFICATE_PASS_PERCENT = 60;
 const INITIAL_ARRIVED_COUNT = 2;
 const MAX_INBOX_CONCURRENT = 3; // 1 being read + at most 2 waiting
 
 type MailFolder = 'inbox' | 'accepted' | 'reported';
+type ReviewFilter = 'all' | 'incorrect' | 'correct';
+const DIFFICULTY_ORDER: SimulationPlayableScenario['difficulty'][] = [
+  'beginner',
+  'intermediate',
+  'advanced',
+];
 
 type SimulationActionKey =
   | 'inspect-sender'
@@ -123,6 +132,9 @@ export function SimulationModule() {
 
   const [evaluationResult, setEvaluationResult] = useState<SimulationEvaluationResult | null>(null);
   const [evaluationError, setEvaluationError] = useState<string | null>(null);
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
+  const [reviewSelectedId, setReviewSelectedId] = useState<string | null>(null);
+  const [reviewMobileOpen, setReviewMobileOpen] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -144,6 +156,11 @@ export function SimulationModule() {
   const scenarios = useMemo(
     () => (sessionQuery.data?.status === 'ready' ? sessionQuery.data.scenarios : []),
     [sessionQuery.data],
+  );
+
+  const scenariosById = useMemo(
+    () => new Map(scenarios.map((scenario) => [scenario.id, scenario])),
+    [scenarios],
   );
 
   // Initialize first 2 emails when scenarios load (1 opened + 1 unread)
@@ -312,6 +329,9 @@ export function SimulationModule() {
     try {
       const result = await evaluateMutation.mutateAsync({ data: { answers } });
       setEvaluationResult(result);
+      setReviewFilter('all');
+      setReviewSelectedId(result.items[0]?.scenarioId ?? null);
+      setReviewMobileOpen(false);
       scrollToStage();
     } catch {
       setEvaluationError(
@@ -330,6 +350,9 @@ export function SimulationModule() {
     setActionHistory({});
     setEvaluationResult(null);
     setEvaluationError(null);
+    setReviewFilter('all');
+    setReviewSelectedId(null);
+    setReviewMobileOpen(false);
     evaluateMutation.reset();
     setSessionSeed((prev) => prev + 1);
     scrollToStage();
@@ -404,8 +427,72 @@ export function SimulationModule() {
     );
   }
 
-  // Summary / Results view
+  // Summary / Inline Inbox Review view
   if (evaluationResult) {
+    const incorrectCount = evaluationResult.items.filter((item) => !item.isCorrect).length;
+    const correctCount = evaluationResult.correctCount;
+    const difficultyBreakdown = DIFFICULTY_ORDER.map((difficulty) => {
+      const matching = evaluationResult.items.filter((item) => item.difficulty === difficulty);
+      return {
+        difficulty,
+        label: DIFFICULTY_LABELS[difficulty],
+        total: matching.length,
+        correct: matching.filter((item) => item.isCorrect).length,
+      };
+    }).filter((entry) => entry.total > 0);
+
+    const indexedItems = evaluationResult.items.map((item, originalIndex) => ({
+      item,
+      originalIndex,
+    }));
+
+    const filteredItems = indexedItems.filter(({ item }) => {
+      if (reviewFilter === 'incorrect') return !item.isCorrect;
+      if (reviewFilter === 'correct') return item.isCorrect;
+      return true;
+    });
+
+    const activeReviewIndex = filteredItems.findIndex(
+      ({ item }) => item.scenarioId === reviewSelectedId,
+    );
+    const activeEntry =
+      activeReviewIndex >= 0 ? filteredItems[activeReviewIndex] : filteredItems[0] ?? null;
+    const activePosition = activeReviewIndex >= 0 ? activeReviewIndex : activeEntry ? 0 : -1;
+    const prevEntry = activePosition > 0 ? filteredItems[activePosition - 1] : null;
+    const nextEntry =
+      activePosition >= 0 && activePosition < filteredItems.length - 1
+        ? filteredItems[activePosition + 1]
+        : null;
+
+    const handleChangeReviewFilter = (nextFilter: ReviewFilter) => {
+      setReviewFilter(nextFilter);
+      const matching = indexedItems.filter(({ item }) => {
+        if (nextFilter === 'incorrect') return !item.isCorrect;
+        if (nextFilter === 'correct') return item.isCorrect;
+        return true;
+      });
+      if (!matching.some(({ item }) => item.scenarioId === reviewSelectedId)) {
+        setReviewSelectedId(matching[0]?.item.scenarioId ?? null);
+      }
+      setReviewMobileOpen(false);
+    };
+
+    const handleSelectReviewItem = (scenarioId: string) => {
+      setReviewSelectedId(scenarioId);
+      setReviewMobileOpen(true);
+    };
+
+    const selectedItem = activeEntry?.item ?? null;
+    const selectedOriginalIndex = activeEntry?.originalIndex ?? 0;
+    const originalScenario = selectedItem ? scenariosById.get(selectedItem.scenarioId) ?? null : null;
+    const selectedActions = selectedItem ? actionHistory[selectedItem.scenarioId] ?? [] : [];
+    const selectedFinalFolder = selectedItem ? getFolder(selectedItem.scenarioId) : 'inbox';
+    const clickedSuspiciousLink = Boolean(
+      selectedItem &&
+        selectedActions.includes('click-link') &&
+        selectedItem.verdict === 'suspicious',
+    );
+
     return (
       <div className="sim-shell" ref={stageRef} data-testid="simulation-results">
         <section className="sim-summary-hero" aria-labelledby="sim-score-heading">
@@ -421,6 +508,24 @@ export function SimulationModule() {
             <p className="sim-summary-lead">
               {getScoreSummaryMessage(evaluationResult.scorePercent)}
             </p>
+            <div
+              className="sim-difficulty-breakdown"
+              aria-label="Wyniki według poziomu trudności"
+              data-testid="simulation-difficulty-breakdown"
+            >
+              {difficultyBreakdown.map((entry) => (
+                <div
+                  key={entry.difficulty}
+                  className={`sim-diff-pill${entry.correct === entry.total ? ' is-perfect' : ''}`}
+                  data-testid={`difficulty-stat-${entry.difficulty}`}
+                >
+                  <span className="sim-diff-label">{entry.label}</span>
+                  <strong className="sim-diff-score">
+                    {entry.correct}/{entry.total}
+                  </strong>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="sim-summary-actions">
@@ -436,162 +541,395 @@ export function SimulationModule() {
 
         <section className="sim-review-section" aria-labelledby="sim-review-heading">
           <div className="sim-section-head">
-            <h3 id="sim-review-heading">Przegląd wiadomości ze skrzynki</h3>
+            <h3 id="sim-review-heading">Przegląd ocenionych wiadomości</h3>
             <p>
-              Zobacz swoje decyzje, wykonane sprawdzenia oraz sygnały i wskazówki z biblioteki
-              scenariuszy.
+              Wybierz wiadomość z listy po lewej, aby porównać oryginalną treść z oceną, swoimi
+              działaniami i wskazówkami.
             </p>
           </div>
 
-          <div className="sim-review-list">
-            {evaluationResult.items.map((item, idx) => {
-              const actions = actionHistory[item.scenarioId] ?? [];
-              const finalFolder = getFolder(item.scenarioId);
-              const clickedSuspiciousLink =
-                actions.includes('click-link') && item.verdict === 'suspicious';
-
-              return (
-                <article
-                  key={item.scenarioId}
-                  className={`sim-review-card ${item.isCorrect ? 'is-correct' : 'is-incorrect'}`}
-                  data-testid={`review-item-${idx}`}
+          <div
+            className={`sim-review-workspace${reviewMobileOpen ? ' is-reading-mobile' : ''}`}
+            data-testid="simulation-review-inbox"
+          >
+            {/* Left Filterable List Pane */}
+            <aside className="sim-review-list-pane" aria-label="Lista ocenionych wiadomości">
+              <div className="sim-review-filters" role="tablist" aria-label="Filtruj wiadomości">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={reviewFilter === 'all'}
+                  className={`sim-filter-tab${reviewFilter === 'all' ? ' is-active' : ''}`}
+                  onClick={() => handleChangeReviewFilter('all')}
+                  data-testid="review-filter-all"
                 >
-                  <div className="sim-review-top">
-                    <div className="sim-review-title-block">
-                      <span className="sim-review-index">
-                        Wiadomość {idx + 1} · {item.category} · {DIFFICULTY_LABELS[item.difficulty]}
-                      </span>
-                      <h4>{item.subject}</h4>
-                      <div className="sim-review-sender">
-                        <strong>{item.senderName}</strong>{' '}
-                        <span className="sim-mono">&lt;{item.senderEmail}&gt;</span>
+                  <span>Wszystkie</span>
+                  <span className="sim-filter-count">{evaluationResult.items.length}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={reviewFilter === 'incorrect'}
+                  className={`sim-filter-tab is-incorrect${reviewFilter === 'incorrect' ? ' is-active' : ''}`}
+                  onClick={() => handleChangeReviewFilter('incorrect')}
+                  data-testid="review-filter-incorrect"
+                >
+                  <span>Błędne</span>
+                  <span className="sim-filter-count">{incorrectCount}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={reviewFilter === 'correct'}
+                  className={`sim-filter-tab is-correct${reviewFilter === 'correct' ? ' is-active' : ''}`}
+                  onClick={() => handleChangeReviewFilter('correct')}
+                  data-testid="review-filter-correct"
+                >
+                  <span>Trafne</span>
+                  <span className="sim-filter-count">{correctCount}</span>
+                </button>
+              </div>
+
+              {filteredItems.length === 0 ? (
+                <div className="sim-review-list-empty">
+                  <CheckCircle2 size={26} aria-hidden="true" />
+                  <strong>
+                    {reviewFilter === 'incorrect'
+                      ? 'Brak błędnych decyzji!'
+                      : 'Brak wiadomości w tym filtrze'}
+                  </strong>
+                  <p>
+                    {reviewFilter === 'incorrect'
+                      ? 'Wszystkie wiadomości zostały ocenione trafnie.'
+                      : 'Przełącz filtr na Wszystkie, aby przejrzeć pełną listę.'}
+                  </p>
+                  <Button
+                    size="small"
+                    variant="secondary"
+                    onClick={() => handleChangeReviewFilter('all')}
+                  >
+                    Pokaż wszystkie
+                  </Button>
+                </div>
+              ) : (
+                <div
+                  className="sim-review-list-items"
+                  role="listbox"
+                  aria-label="Ocenione wiadomości"
+                >
+                  {filteredItems.map(({ item, originalIndex }) => {
+                    const isSelected = selectedItem?.scenarioId === item.scenarioId;
+                    return (
+                      <button
+                        key={item.scenarioId}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        className={`sim-review-row ${item.isCorrect ? 'is-correct' : 'is-incorrect'}${isSelected ? ' is-selected' : ''}`}
+                        onClick={() => handleSelectReviewItem(item.scenarioId)}
+                        data-testid={`review-item-${originalIndex}`}
+                      >
+                        <div className="sim-review-row-top">
+                          <span className="sim-review-row-badges">
+                            <span
+                              className={`sim-row-status ${item.isCorrect ? 'is-correct' : 'is-incorrect'}`}
+                            >
+                              {item.isCorrect ? (
+                                <CheckCircle2 size={13} aria-hidden="true" />
+                              ) : (
+                                <XCircle size={13} aria-hidden="true" />
+                              )}
+                              {item.isCorrect ? 'Trafna' : 'Błędna'}
+                            </span>
+                            <span className="sim-row-diff">
+                              {DIFFICULTY_LABELS[item.difficulty]}
+                            </span>
+                          </span>
+                          <span className="sim-review-row-num">#{originalIndex + 1}</span>
+                        </div>
+                        <div className="sim-review-row-sender">{item.senderName}</div>
+                        <div className="sim-review-row-subject">{item.subject}</div>
+                        <div className="sim-review-row-verdict">
+                          {item.isCorrect ? (
+                            <span>Ocena: {VERDICT_LABELS[item.verdict]}</span>
+                          ) : (
+                            <span>
+                              Twoja: {VERDICT_LABELS[item.playerDecision]} · Prawidłowa:{' '}
+                              {VERDICT_LABELS[item.verdict]}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </aside>
+
+            {/* Right Reading + Feedback Pane */}
+            <section
+              className="sim-review-reading-pane"
+              aria-label="Podgląd wiadomości i ocena"
+              data-testid="review-reading-pane"
+            >
+              {!selectedItem ? (
+                <div className="mail-reading-empty">
+                  <Inbox size={32} aria-hidden="true" />
+                  <h4>Wybierz wiadomość do przeglądu</h4>
+                  <p>Kliknij dowolną pozycję na liście, aby zobaczyć oryginalny e-mail i wyjaśnienie.</p>
+                </div>
+              ) : (
+                <>
+                  <div className="sim-review-toolbar">
+                    <div className="sim-review-toolbar-left">
+                      <button
+                        type="button"
+                        className="mail-mobile-back"
+                        onClick={() => setReviewMobileOpen(false)}
+                        data-testid="review-mobile-back"
+                      >
+                        <ArrowLeft size={16} aria-hidden="true" />
+                        Lista
+                      </button>
+
+                      <div className="sim-review-nav">
+                        <button
+                          type="button"
+                          className="mail-tool-btn"
+                          onClick={() => prevEntry && setReviewSelectedId(prevEntry.item.scenarioId)}
+                          disabled={!prevEntry}
+                          data-testid="review-prev"
+                          aria-label="Poprzednia wiadomość"
+                        >
+                          <ChevronLeft size={15} aria-hidden="true" />
+                          <span>Poprzednia</span>
+                        </button>
+                        <span className="sim-review-pos" data-testid="review-position">
+                          {activePosition + 1} / {filteredItems.length}
+                        </span>
+                        <button
+                          type="button"
+                          className="mail-tool-btn"
+                          onClick={() => nextEntry && setReviewSelectedId(nextEntry.item.scenarioId)}
+                          disabled={!nextEntry}
+                          data-testid="review-next"
+                          aria-label="Następna wiadomość"
+                        >
+                          <span>Następna</span>
+                          <ChevronRight size={15} aria-hidden="true" />
+                        </button>
                       </div>
                     </div>
 
                     <div className="sim-review-outcome">
-                      {item.isCorrect ? (
+                      {selectedItem.isCorrect ? (
                         <span className="sim-outcome-pill is-correct">
-                          <CheckCircle2 size={16} aria-hidden="true" />
+                          <CheckCircle2 size={15} aria-hidden="true" />
                           Trafna decyzja
                         </span>
                       ) : (
                         <span className="sim-outcome-pill is-incorrect">
-                          <XCircle size={16} aria-hidden="true" />
+                          <XCircle size={15} aria-hidden="true" />
                           Błędna decyzja
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="sim-verdict-compare">
-                    <div className="sim-verdict-box">
-                      <span>Twoja decyzja ({FOLDER_LABELS[finalFolder]}):</span>
-                      <Badge variant={item.playerDecision}>
-                        {VERDICT_LABELS[item.playerDecision]}
-                      </Badge>
-                    </div>
-                    <div className="sim-verdict-box">
-                      <span>Prawidłowa ocena:</span>
-                      <Badge variant={item.verdict}>{VERDICT_LABELS[item.verdict]}</Badge>
-                    </div>
-                  </div>
-
-                  <div className="sim-review-block">
-                    <h5>Twoje działania</h5>
-                    {actions.length > 0 ? (
-                      <div className="sim-action-chips">
-                        {actions.map((actionKey) => (
-                          <span
-                            key={actionKey}
-                            className={`sim-action-chip${actionKey === 'click-link' && item.verdict === 'suspicious' ? ' is-risky' : ''}`}
-                          >
-                            {ACTION_LABELS[actionKey]}
-                          </span>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="sim-muted-note">Brak dodatkowych akcji przed oceną.</p>
-                    )}
-                    {clickedSuspiciousLink && (
-                      <p className="sim-warning-inline">
-                        <AlertTriangle size={15} aria-hidden="true" />
-                        <span>
-                          W tej podejrzanej wiadomości wykonano symulowane kliknięcie linku — w
-                          prawdziwej poczcie groziłoby to przejściem na stronę wyłudzającą dane.
+                  <div className="sim-review-body">
+                    {/* Original Email Snapshot */}
+                    <article
+                      className="sim-review-email-card"
+                      aria-label="Oryginalna wiadomość e-mail"
+                      data-testid="review-original-email"
+                    >
+                      <div className="sim-review-email-meta">
+                        <span className="sim-review-index">
+                          Wiadomość {selectedOriginalIndex + 1} z {evaluationResult.total} ·{' '}
+                          {selectedItem.category} · {DIFFICULTY_LABELS[selectedItem.difficulty]}
                         </span>
-                      </p>
-                    )}
-                  </div>
+                        <h4>{selectedItem.subject}</h4>
+                        <div className="sim-review-email-sender">
+                          <div className="mail-avatar" aria-hidden="true">
+                            {getInitials(selectedItem.senderName)}
+                          </div>
+                          <div className="sim-review-sender-lines">
+                            <div className="sim-review-sender-top">
+                              <strong>{selectedItem.senderName}</strong>
+                              {originalScenario?.receivedAt && (
+                                <span className="mail-msg-date">{originalScenario.receivedAt}</span>
+                              )}
+                            </div>
+                            <div className="sim-review-sender-addr">
+                              <span className="sim-mono">&lt;{selectedItem.senderEmail}&gt;</span>
+                              {originalScenario?.recipient && (
+                                <span className="sim-review-recipient">
+                                  {' '}
+                                  · Do: {originalScenario.recipient}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
 
-                  {item.senderExplanation && (
-                    <div className="sim-review-block">
-                      <h5>Analiza nadawcy</h5>
-                      <p>{item.senderExplanation}</p>
-                    </div>
-                  )}
+                      {originalScenario && (
+                        <div className="mail-msg-text sim-review-email-body">
+                          {originalScenario.body
+                            .split(/\n{2,}/)
+                            .map((block) => block.trim())
+                            .filter(Boolean)
+                            .map((paragraph, pIdx) => (
+                              <p key={pIdx}>{paragraph}</p>
+                            ))}
+                        </div>
+                      )}
 
-                  {item.links.length > 0 && (
-                    <div className="sim-review-block">
-                      <h5>Linki w wiadomości (nieaktywne)</h5>
-                      <ul className="sim-meta-details-list">
-                        {item.links.map((link, lIdx) => (
-                          <li key={`${link.url}-${lIdx}`}>
-                            <strong>{link.label}:</strong>{' '}
-                            <span className="sim-mono">{link.url}</span>
-                            {link.httpsNote && (
-                              <span className="sim-meta-note"> — {link.httpsNote}</span>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                      {originalScenario &&
+                        (originalScenario.links.length > 0 ||
+                          originalScenario.attachments.length > 0) && (
+                          <div className="sim-review-email-extras">
+                            {originalScenario.links.map((link, lIdx) => (
+                              <span
+                                key={`${link.url}-${lIdx}`}
+                                className="sim-review-inline-chip"
+                              >
+                                <Link2 size={13} aria-hidden="true" />
+                                <span>{link.label}</span>
+                              </span>
+                            ))}
+                            {originalScenario.attachments.map((att, aIdx) => (
+                              <span
+                                key={`${att.realName}-${aIdx}`}
+                                className="sim-review-inline-chip"
+                              >
+                                <Paperclip size={13} aria-hidden="true" />
+                                <span>
+                                  {att.displayName} ({att.size})
+                                </span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                    </article>
 
-                  {item.attachments.length > 0 && (
-                    <div className="sim-review-block">
-                      <h5>Załączniki w wiadomości (nieaktywne)</h5>
-                      <ul className="sim-meta-details-list">
-                        {item.attachments.map((att, aIdx) => (
-                          <li key={`${att.realName}-${aIdx}`}>
-                            <strong>{att.displayName}</strong>{' '}
-                            <span className="sim-mono">
-                              ({att.realName}, {att.size})
+                    {/* Structured Evaluation Feedback */}
+                    <div className="sim-review-feedback" data-testid="review-feedback-panel">
+                      <div className="sim-verdict-compare">
+                        <div className="sim-verdict-box">
+                          <span>Twoja decyzja ({FOLDER_LABELS[selectedFinalFolder]}):</span>
+                          <Badge variant={selectedItem.playerDecision}>
+                            {VERDICT_LABELS[selectedItem.playerDecision]}
+                          </Badge>
+                        </div>
+                        <div className="sim-verdict-box">
+                          <span>Prawidłowa ocena:</span>
+                          <Badge variant={selectedItem.verdict}>
+                            {VERDICT_LABELS[selectedItem.verdict]}
+                          </Badge>
+                        </div>
+                      </div>
+
+                      <div className="sim-review-block">
+                        <h5>Twoje działania</h5>
+                        {selectedActions.length > 0 ? (
+                          <div className="sim-action-chips">
+                            {selectedActions.map((actionKey) => (
+                              <span
+                                key={actionKey}
+                                className={`sim-action-chip${actionKey === 'click-link' && selectedItem.verdict === 'suspicious' ? ' is-risky' : ''}`}
+                              >
+                                {ACTION_LABELS[actionKey]}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="sim-muted-note">Brak dodatkowych akcji przed oceną.</p>
+                        )}
+                        {clickedSuspiciousLink && (
+                          <p className="sim-warning-inline">
+                            <AlertTriangle size={15} aria-hidden="true" />
+                            <span>
+                              W tej podejrzanej wiadomości wykonano symulowane kliknięcie linku — w
+                              prawdziwej poczcie groziłoby to przejściem na stronę wyłudzającą dane.
                             </span>
-                            {att.explanation && (
-                              <span className="sim-meta-note"> — {att.explanation}</span>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                          </p>
+                        )}
+                      </div>
 
-                  {item.clues.length > 0 && (
-                    <div className="sim-review-block">
-                      <h5>{item.isCorrect ? 'Kluczowe sygnały' : 'Przeoczone sygnały'}</h5>
-                      <ul className="sim-clues-list">
-                        {item.clues.map((clue, cIdx) => (
-                          <li key={`${clue.title}-${cIdx}`}>
-                            <strong>{clue.title}:</strong> {clue.explanation}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                      {selectedItem.senderExplanation && (
+                        <div className="sim-review-block">
+                          <h5>Analiza nadawcy</h5>
+                          <p>{selectedItem.senderExplanation}</p>
+                        </div>
+                      )}
 
-                  {item.tips.length > 0 && (
-                    <div className="sim-review-block">
-                      <h5>Wskazówki na przyszłość</h5>
-                      <ul className="sim-tips-list">
-                        {item.tips.map((tip, tIdx) => (
-                          <li key={tIdx}>{tip}</li>
-                        ))}
-                      </ul>
+                      {selectedItem.links.length > 0 && (
+                        <div className="sim-review-block">
+                          <h5>Linki w wiadomości (nieaktywne)</h5>
+                          <ul className="sim-meta-details-list">
+                            {selectedItem.links.map((link, lIdx) => (
+                              <li key={`${link.url}-${lIdx}`}>
+                                <strong>{link.label}:</strong>{' '}
+                                <span className="sim-mono">{link.url}</span>
+                                {link.httpsNote && (
+                                  <span className="sim-meta-note"> — {link.httpsNote}</span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {selectedItem.attachments.length > 0 && (
+                        <div className="sim-review-block">
+                          <h5>Załączniki w wiadomości (nieaktywne)</h5>
+                          <ul className="sim-meta-details-list">
+                            {selectedItem.attachments.map((att, aIdx) => (
+                              <li key={`${att.realName}-${aIdx}`}>
+                                <strong>{att.displayName}</strong>{' '}
+                                <span className="sim-mono">
+                                  ({att.realName}, {att.size})
+                                </span>
+                                {att.explanation && (
+                                  <span className="sim-meta-note"> — {att.explanation}</span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {selectedItem.clues.length > 0 && (
+                        <div className="sim-review-block">
+                          <h5>
+                            {selectedItem.isCorrect ? 'Kluczowe sygnały' : 'Przeoczone sygnały'}
+                          </h5>
+                          <ul className="sim-clues-list">
+                            {selectedItem.clues.map((clue, cIdx) => (
+                              <li key={`${clue.title}-${cIdx}`}>
+                                <strong>{clue.title}:</strong> {clue.explanation}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {selectedItem.tips.length > 0 && (
+                        <div className="sim-review-block">
+                          <h5>Wskazówki na przyszłość</h5>
+                          <ul className="sim-tips-list">
+                            {selectedItem.tips.map((tip, tIdx) => (
+                              <li key={tIdx}>{tip}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </article>
-              );
-            })}
+                  </div>
+                </>
+              )}
+            </section>
           </div>
         </section>
 
@@ -601,54 +939,70 @@ export function SimulationModule() {
           aria-labelledby="sim-cert-heading"
           data-testid="simulation-certificate-section"
         >
-          {evaluationResult.scorePercent >= 60 ? (
-            <>
-              <div className="sim-section-head">
-                <div className="eyebrow">
-                  <span className="eyebrow-dot" />
-                  Certyfikat ukończenia
+          {(() => {
+            const requiredCorrect = Math.ceil(
+              (evaluationResult.total * CERTIFICATE_PASS_PERCENT) / 100,
+            );
+            const passedForCertificate =
+              evaluationResult.scorePercent >= CERTIFICATE_PASS_PERCENT;
+
+            if (!passedForCertificate) {
+              return (
+                <div className="sim-cert-locked" data-testid="simulation-certificate-locked">
+                  <div className="sim-section-head">
+                    <div className="eyebrow">
+                      <span className="eyebrow-dot" />
+                      Warunki uzyskania certyfikatu
+                    </div>
+                    <h3 id="sim-cert-heading">
+                      <Lock size={20} aria-hidden="true" /> Certyfikat dostępny od{' '}
+                      {CERTIFICATE_PASS_PERCENT}% trafnych decyzji
+                    </h3>
+                    <p>
+                      Certyfikat przyznajemy po ocenieniu wszystkich {evaluationResult.total}{' '}
+                      wiadomości z wynikiem min. {requiredCorrect}/{evaluationResult.total} (
+                      {CERTIFICATE_PASS_PERCENT}%). Twój wynik: {evaluationResult.correctCount}/
+                      {evaluationResult.total} ({evaluationResult.scorePercent}%).
+                    </p>
+                  </div>
+                  <div className="sim-state-actions">
+                    <Button
+                      onClick={handleStartNewSession}
+                      data-testid="button-retry-for-certificate"
+                    >
+                      <RotateCcw size={16} aria-hidden="true" />
+                      Spróbuj ponownie
+                    </Button>
+                  </div>
                 </div>
-                <h3 id="sim-cert-heading">
-                  <Award size={22} aria-hidden="true" /> Odbierz certyfikat ukończenia testu
-                </h3>
-                <p>
-                  Zaliczyłeś test z wynikiem {evaluationResult.scorePercent}% ({evaluationResult.correctCount}
-                  /{evaluationResult.total} trafnych decyzji — próg zaliczenia to min. 60%). Wpisz
-                  imię i nazwisko, aby pobrać certyfikat lub dodać go do LinkedIn.
-                </p>
-              </div>
-              <CertificateSection
-                courseTitle="Praktyczny test skrzynki e-mail PhishGuard"
-                description="Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia testu PhishGuard — gotowe do pobrania jako PNG, zapisania jako PDF lub dodania do CV i LinkedIn."
-                confirmationLead="pomyślnie ukończył(a)"
-              />
-            </>
-          ) : (
-            <div
-              className="training-certificate-locked"
-              data-testid="simulation-certificate-locked"
-            >
-              <div className="training-certificate-locked-head">
-                <Lock size={20} aria-hidden="true" />
-                <strong id="sim-cert-heading">
-                  Certyfikat wymaga co najmniej 60% trafnych decyzji
-                </strong>
-              </div>
-              <p>
-                Twój wynik to {evaluationResult.scorePercent}% ({evaluationResult.correctCount}/
-                {evaluationResult.total}). Aby zaliczyć test i odblokować imienny certyfikat
-                PhishGuard, osiągnij minimum 60% poprawnych odpowiedzi.
-              </p>
-              <Button
-                size="small"
-                onClick={handleStartNewSession}
-                data-testid="button-retry-for-certificate"
-              >
-                <RotateCcw size={16} aria-hidden="true" />
-                Spróbuj ponownie
-              </Button>
-            </div>
-          )}
+              );
+            }
+
+            return (
+              <>
+                <div className="sim-section-head">
+                  <div className="eyebrow">
+                    <span className="eyebrow-dot" />
+                    Certyfikat ukończenia
+                  </div>
+                  <h3 id="sim-cert-heading">
+                    <Award size={22} aria-hidden="true" /> Odbierz certyfikat ukończenia testu
+                  </h3>
+                  <p>
+                    Warunek spełniony: oceniono wszystkie {evaluationResult.total} wiadomości z
+                    wynikiem {evaluationResult.correctCount}/{evaluationResult.total} (
+                    {evaluationResult.scorePercent}%, próg: min. {CERTIFICATE_PASS_PERCENT}%).
+                    Wpisz imię i nazwisko, aby pobrać certyfikat lub dodać go do LinkedIn.
+                  </p>
+                </div>
+                <CertificateSection
+                  courseTitle="Praktyczny test skrzynki e-mail PhishGuard"
+                  description="Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia testu PhishGuard — gotowe do pobrania jako PNG, zapisania jako PDF lub dodania do CV i LinkedIn."
+                  confirmationLead="pomyślnie ukończył(a)"
+                />
+              </>
+            );
+          })()}
         </section>
       </div>
     );
@@ -686,6 +1040,10 @@ export function SimulationModule() {
         </div>
 
         <div className="mail-bar-right">
+          <span className="mail-cert-pill" data-testid="simulation-cert-terms">
+            <Award size={13} aria-hidden="true" />
+            Certyfikat od {CERTIFICATE_PASS_PERCENT}% ({Math.ceil((scenarios.length * CERTIFICATE_PASS_PERCENT) / 100)}/{scenarios.length})
+          </span>
           <span className="mail-triage-counter" data-testid="simulation-confirmed-count">
             Oceniono: {triagedCount} / {scenarios.length}
           </span>
@@ -777,10 +1135,10 @@ export function SimulationModule() {
               <strong>Dwie decyzje:</strong>
             </p>
             <p>
-              <strong>Zaakceptuj</strong> — uznajesz wiadomość za bezpieczną.
+              <strong>Zaakceptuj</strong> — bezpieczna.
             </p>
             <p>
-              <strong>Zgłoś</strong> — uznajesz ją za próbę oszustwa lub spam.
+              <strong>Zgłoś</strong> — phishing lub spam.
             </p>
           </div>
         </aside>

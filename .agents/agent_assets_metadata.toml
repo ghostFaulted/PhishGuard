@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "tZafs90pqtzN86Ajwfl8H"
+uri = "file://exports/simulation-scenarios-production.csv"
+type = "table"
+title = "Production Simulation Scenarios (89 scenarios)"
+description = "Admin-compatible 15-column CSV export of all 89 production phishing simulation scenarios."
+logical_id = "ab856544-e40e-4d5f-b964-ec404ebbf233"
+content_hash = "sha256:0052dd6811c921f2e1a679ff6e0c694eb0ba0c9596dd97948ade62f339f03104"
+size = 91793
+mtime_ms = 1797599211683
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:ad655ec2-0bf8-4bb3-be48-ed13dab4d7a6/ab856544-e40e-4d5f-b964-ec404ebbf233/908581b9-be66-4737-8e2f-720cd338efb4"
+storage_version_token = "1797599273521102"
+content_type = "text/csv"

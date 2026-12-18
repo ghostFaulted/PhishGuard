@@ -1,0 +1,500 @@
+senderName,senderEmail,senderExplanation,recipient,subject,body,receivedAt,links,attachments,verdict,clues,tips,category,difficulty,active
+Miejska Biblioteka — informacja,powiadomienia@biblioteka.example.invalid,Adres nadawcy i treść wiadomości są spójne ze zwykłym powiadomieniem o odbiorze rezerwacji.,czytelnik@example.invalid,Zarezerwowana książka czeka na odbiór,"Dzień dobry,
+
+Zarezerwowana pozycja „Historia kryptografii” jest gotowa do odbioru w Filii nr 4 do najbliższego piątku.
+
+Przed wizytą warto sprawdzić aktualne godziny otwarcia placówki. Na tę wiadomość nie trzeba odpowiadać.
+
+Pozdrawiamy,
+Miejska Biblioteka Publiczna","Dzisiaj, 09:10",[],[],safe,"[{""title"":""Brak presji i żądania danych"",""explanation"":""Wiadomość informuje o terminie odbioru, nie grozi karą i nie wymaga podawania żadnych danych.""},{""title"":""Brak podejrzanych linków"",""explanation"":""Treść nie kieruje do formularza logowania ani płatności.""}]","[""Jeśli chcesz sprawdzić status wypożyczeń, wejdź samodzielnie do katalogu biblioteki.""]",usługi publiczne,beginner,true
+Przychodnia Rodzinna — rejestracja,rejestracja@przychodnia-rodzinna.example.invalid,Nadawca przesyła neutralne przypomnienie o wizycie bez ujawniania wrażliwych danych i bez linków do logowania.,pacjent@example.invalid,"Przypomnienie o wizycie — czwartek, 15:00","Dzień dobry,
+
+Przypominamy o umówionej wizycie w czwartek o godz. 15:00 w gabinecie nr 12.
+
+W przypadku konieczności zmiany terminu prosimy o kontakt telefoniczny z rejestracją pod numerem znanym z wizytówki przychodni.
+
+Zespół rejestracji","Wczoraj, 16:05",[],[],safe,"[{""title"":""Bezpieczny kanał kontaktu"",""explanation"":""Wiadomość odsyła do znanego numeru rejestracji zamiast narzucać nowy link lub numer.""},{""title"":""Ochrona prywatności"",""explanation"":""Treść nie zawiera szczegółów medycznych ani prośby o numer PESEL.""}]","[""Nigdy nie podawaj numeru PESEL ani danych medycznych w odpowiedzi na niezweryfikowany e-mail.""]",zdrowie,beginner,true
+Dział kadr — Firma,kadry@firma.example.invalid,Wewnętrzny adres w firmowej domenie i rutynowa prośba zgodna z obiegiem dokumentów w zespole.,pracownik@firma.example.invalid,Plan urlopów na przyszły kwartał,"Cześć,
+
+Przypominamy o uzupełnieniu wstępnego planu urlopów na przyszły kwartał do końca tego tygodnia.
+
+Formularz jest dostępny w firmowym intranecie w zakładce Kadry i płace.
+
+Pozdrawiamy,
+Dział kadr","Wczoraj, 14:32","[{""label"":""Otwórz firmowy intranet"",""url"":""https://intranet.firma.example.invalid/kadry/urlopy"",""httpsNote"":""Link prowadzi do spójnej poddomeny firmowej (domena .invalid jest fikcyjna na potrzeby symulacji)."",""isSuspicious"":false}]",[],safe,"[{""title"":""Spójna domena nadawcy i linku"",""explanation"":""Zarówno adres nadawcy, jak i link korzystają z tej samej domeny firma.example.invalid.""},{""title"":""Realistyczny kontekst"",""explanation"":""Wiadomość nie wywiera panicznej presji ani nie prosi o podanie hasła w treści odpowiedzi.""}]","[""Wewnętrzne linki zawsze porównuj z domeną, z której korzystasz na co dzień w pracy.""]",praca,beginner,true
+Kurier Ekspres — status przesyłki,status@kurierekspres.example.invalid,Standardowe powiadomienie o doręczeniu paczki z pasującej domeny bez prośby o dopłatę.,odbiorca@example.invalid,Przesyłka nr KE-904218 została doręczona,"Dzień dobry,
+
+Informujemy, że przesyłka o numerze KE-904218 została dzisiaj doręczona do wybranego punktu odbioru.
+
+Kod odbioru znajdziesz w aplikacji mobilnej przewoźnika. Nie wymagamy żadnych dodatkowych opłat.
+
+Kurier Ekspres","Dzisiaj, 11:18",[],[],safe,"[{""title"":""Brak żądania dopłaty"",""explanation"":""Wiadomość wyłącznie informuje o doręczeniu i odsyła do aplikacji przewoźnika.""},{""title"":""Brak linków do formularzy płatności"",""explanation"":""Nadawca nie wymusza kliknięcia ani logowania przez e-mail.""}]","[""Status przesyłek najbezpieczniej sprawdzać w oficjalnej aplikacji przewoźnika.""]",dostawa,beginner,true
+Dom Kultury — zapisy,warsztaty@domkultury.example.invalid,Neutralne potwierdzenie zapisu na bezpłatne warsztaty bez próby wyłudzenia danych lub płatności.,uczestnik@example.invalid,Potwierdzenie zapisu na sobotnie warsztaty fotograficzne,"Dzień dobry,
+
+Dziękujemy za zgłoszenie na otwarte warsztaty fotografii miejskiej.
+
+Spotykamy się w sobotę o godz. 10:00 w sali 2B. Prosimy o zabranie naładowanego aparatu lub smartfona. Udział w zajęciach jest bezpłatny.
+
+Do zobaczenia,
+Miejski Dom Kultury","Wtorek, 13:40",[],[],safe,"[{""title"":""Spójny, spokojny ton"",""explanation"":""Wiadomość przekazuje praktyczne szczegóły wydarzenia bez ponaglania i straszenia.""},{""title"":""Brak nieoczekiwanych załączników"",""explanation"":""Nadawca nie wymaga otwierania podejrzanych plików ani potwierdzania karty.""}]","[""Nawet przy bezpiecznie wyglądającym zaproszeniu sprawdź, czy rzeczywiście zapisywałeś się na to wydarzenie.""]",usługi publiczne,beginner,true
+Poczta Krajowa — e-Awizo,awizo@poczta-krajowa.example.invalid,"Neutralne zawiadomienie z właściwej domeny operatora pocztowego, które informuje o odbiorze listu w placówce bez linków płatniczych.",adresat@example.invalid,List polecony nr RR84920144PL czeka w placówce,"Dzień dobry,
+
+Informujemy, że przesyłka polecona nr RR84920144PL jest gotowa do odbioru osobistego w Urzędzie Pocztowym nr 14 (ul. Lipowa 8) przez najbliższe 14 dni.
+
+Do odbioru wystarczy okazać dokument tożsamości. Nie pobieramy żadnych opłat przez e-mail ani SMS.
+
+Pozdrawiamy,
+Poczta Krajowa","Dzisiaj, 08:25",[],[],safe,"[{""title"":""Brak linku do płatności lub formularza"",""explanation"":""Wiadomość informuje wyłącznie o odbiorze osobistym w konkretnej placówce i nie wymaga podawania żadnych danych.""},{""title"":""Standardowy 14-dniowy termin"",""explanation"":""Nadawca nie wywiera sztucznej presji czasu ani nie straszy natychmiastowym zwrotem przesyłki.""}]","[""Prawdziwe e-awizo nie wymaga dopłat kartą płatniczą ani logowania do banku.""]",dostawa,beginner,true
+Szkoła Językowa Lingua — sekretariat,sekretariat@lingua-szkola.example.invalid,"Adres nadawcy i link do harmonogramu zajęć należą do tej samej domeny szkoły językowej, a treść ma charakter organizacyjny.",kursant@example.invalid,Zmiana sali na środowe zajęcia angielskiego (grupa B1),"Cześć,
+
+W najbliższą środę zajęcia grupy B1 (godz. 18:00) odbędą się wyjątkowo w sali 204 na drugim piętrze zamiast w sali 108.
+
+Aktualny rozkład sal znajdziesz również w planie zajęć na stronie naszej szkoły. Na tę wiadomość nie trzeba odpowiadać.
+
+Pozdrawiamy,
+Sekretariat Lingua","Wczoraj, 17:10","[{""label"":""Zobacz plan zajęć i sal"",""url"":""https://lingua-szkola.example.invalid/plan-zajec"",""httpsNote"":""Link prowadzi do tej samej domeny co adres nadawcy i nie zawiera formularza logowania."",""isSuspicious"":false}]",[],safe,"[{""title"":""Spójna domena nadawcy i linku"",""explanation"":""Zarówno adres sekretariatu, jak i link do planu sal korzystają z domeny lingua-szkola.example.invalid.""},{""title"":""Brak żądania danych lub wpłat"",""explanation"":""Wiadomość przekazuje jedynie informację organizacyjną o zmianie sali.""}]","[""Zawsze sprawdzaj, czy domena w linku pokrywa się z domeną instytucji, od której spodziewasz się wiadomości.""]",edukacja,beginner,true
+Kino Miejskie — bilety,bilety@kinomiejskie.example.invalid,Standardowe potwierdzenie zakupu biletów z właściwej domeny kina oraz czystym załącznikiem PDF bez próśb o dodatkowe płatności.,widz@example.invalid,"Twoje bilety na seans „Nocne niebo” — piątek, 19:30","Dzień dobry,
+
+Dziękujemy za zakup 2 biletów na seans „Nocne niebo” (piątek, godz. 19:30, sala nr 3, rząd F, miejsca 7–8).
+
+Bilety z kodem QR załączamy w pliku PDF. Wystarczy okazać je na ekranie telefonu przy wejściu na salę.
+
+Miłego seansu,
+Kino Miejskie","Dzisiaj, 13:15",[],"[{""displayName"":""Bilety_Kino_9921.pdf"",""realName"":""Bilety_Kino_9921.pdf"",""size"":""84 KB"",""explanation"":""Zwykły dokument PDF ze zgodną nazwą wyświetlaną i rzeczywistą."",""isSuspicious"":false}]",safe,"[{""title"":""Konkretne szczegóły seansu bez dopłat"",""explanation"":""Wiadomość podaje salę, rząd i miejsca oraz nie wymaga klikania w linki płatnicze.""},{""title"":""Czysty załącznik PDF"",""explanation"":""Plik ma pojedyncze rozszerzenie .pdf i typowy rozmiar biletu elektronicznego.""}]","[""Przy biletach w załączniku zawsze upewnij się, że rzeczywista nazwa pliku kończy się na .pdf.""]",kultura i rozrywka,beginner,true
+Klub Fitness Forma — recepcja,recepcja@klubforma.example.invalid,"Rutynowa informacja organizacyjna ze spójnej domeny klubu fitness, bez linków do formularzy i bez żądania danych.",klubowicz@example.invalid,Zmiana godziny jutrzejszych zajęć jogi,"Cześć,
+
+Informujemy, że jutrzejsze poranne zajęcia jogi (08:00) zostały przeniesione na godzinę 18:30 w tej samej sali.
+
+Jeśli nowa pora Ci nie odpowiada, możesz bezpłatnie wypisać się z listy w aplikacji klubu lub w recepcji.
+
+Pozdrawiamy,
+Klub Fitness Forma","Wczoraj, 18:45",[],[],safe,"[{""title"":""Neutralna wiadomość organizacyjna"",""explanation"":""Nadawca informuje o zmianie grafiku bez pośpiechu, gróźb ani próśb o dane płatnicze.""},{""title"":""Odesłanie do znanej aplikacji lub recepcji"",""explanation"":""Brak podejrzanych linków do logowania w treści wiadomości.""}]","[""Zmiany w rezerwacjach zawsze najlepiej potwierdzać bezpośrednio w oficjalnej aplikacji usługi.""]",usługi lokalne,beginner,true
+AutoSerwis Centrum — obsługa,serwis@autoserwis-centrum.example.invalid,"Spokojna wiadomość o zakończeniu przeglądu ze spójnej domeny warsztatu, bez linków do przedpłat online.",klient@example.invalid,Samochód gotowy do odbioru po przeglądzie okresowym,"Dzień dobry,
+
+Informujemy, że przegląd okresowy oraz wymiana filtrów zostały zakończone. Samochód czeka na odbiór dzisiaj do godz. 18:00 lub jutro od 08:00.
+
+Rozliczenie nastąpi na miejscu przy odbiorze kluczyków. W razie pytań prosimy o telefon pod numer serwisu z protokołu przyjęcia.
+
+AutoSerwis Centrum","Dzisiaj, 14:20",[],[],safe,"[{""title"":""Brak prośby o przelew przez link"",""explanation"":""Warsztat zaprasza do rozliczenia na miejscu i nie podsuwa formularza płatności online.""},{""title"":""Spójny kontekst i spokojny ton"",""explanation"":""Wiadomość nie wywiera presji czasu ani nie prosi o dane osobowe.""}]","[""W przypadku usług lokalnych zawsze weryfikuj ewentualne prośby o przedpłatę znanym numerem telefonu.""]",usługi lokalne,beginner,true
+Szkoła Podstawowa nr 12 — sekretariat,sekretariat@sp12-miasto.example.invalid,"Standardowe zaproszenie na zebranie z rodzicami bez załączników, linków logowania ani próśb o wpłaty.",rodzic@example.invalid,"Zaproszenie na zebranie z rodzicami — czwartek, 17:30","Dzień dobry,
+
+Zapraszamy na okresowe zebranie z wychowawcą klasy 4B w najbliższy czwartek o godz. 17:30 w sali nr 15.
+
+Omówimy postępy uczniów oraz plan wycieczki wiosennej. Informacja została zamieszczona również w dzienniku elektronicznym.
+
+Pozdrawiamy,
+Sekretariat SP nr 12","Poniedziałek, 12:15",[],[],safe,"[{""title"":""Odesłanie do dziennika elektronicznego bez linku"",""explanation"":""Szkoła nie podsuwa fałszywego formularza logowania do e-dziennika.""},{""title"":""Brak presji i żądania danych"",""explanation"":""Wiadomość zawiera wyłącznie datę, godzinę i numer sali.""}]","[""Do dziennika elektronicznego loguj się zawsze przez ręcznie wpisany adres lub zapisaną zakładkę.""]",edukacja,beginner,true
+Palarnia Kawy — godziny otwarcia,kontakt@palarnia-kawy.example.invalid,"Zwykły komunikat informacyjny z domeny lokalu bez żadnych linków, załączników czy próśb o dane.",klient@example.invalid,Świąteczne godziny otwarcia naszej kawiarni,"Dzień dobry,
+
+Informujemy, że w najbliższą sobotę nasza kawiarnia przy ul. Długiej 12 będzie otwarta krócej — w godzinach 09:00–15:00.
+
+Od poniedziałku wracamy do stałych godzin pracy. Zapraszamy na świeżo paloną kawę!
+
+Zespół Palarni Kawy","Czwartek, 11:00",[],[],safe,"[{""title"":""Czysto informacyjna treść"",""explanation"":""Brak jakichkolwiek wezwań do działania, logowania lub płatności.""},{""title"":""Brak linków i załączników"",""explanation"":""Wiadomość nie próbuje przekierować odbiorcy na żadną stronę.""}]","[""Proste komunikaty informacyjne bez linków i żądań danych z reguły nie stanowią zagrożenia.""]",usługi lokalne,beginner,true
+Paczkomat — dopłata,dostawa@oplata-paczki.example.invalid,"Domena nadawcy jest przypadkowa i nie należy do żadnego znanego przewoźnika, a wiadomość wymusza szybką mikro-dopłatę.",odbiorca@example.invalid,"Paczka wstrzymana — dopłać 1,49 zł","Twoja przesyłka została wstrzymana z powodu błędnej wagi.
+
+Dopłać 1,49 zł w ciągu 30 minut, aby uniknąć natychmiastowego zwrotu do nadawcy. Nie odpowiadaj na tę wiadomość.","Dzisiaj, 07:42","[{""label"":""Ureguluj dopłatę 1,49 zł"",""url"":""http://oplata-paczki.example.invalid/platnosc/149"",""httpsNote"":""Link korzysta z nieszyfrowanego HTTP i obcej domeny niepowiązanej z przewoźnikiem."",""isSuspicious"":true,""suspiciousDomainPart"":""oplata-paczki.example.invalid""}]",[],suspicious,"[{""title"":""Niewielka kwota i presja czasu"",""explanation"":""Kwota 1,49 zł i 30-minutowe ultimatum mają uśpić czujność i skłonić do wpisania danych karty.""},{""title"":""Niepasująca domena i brak HTTPS"",""explanation"":""Adres http://oplata-paczki.example.invalid nie wskazuje na oficjalnego operatora.""}]","[""Przewoźnicy nie żądają mikro-dopłat przez przypadkowe linki z e-maila."",""Sprawdź status paczki w oficjalnej aplikacji lub wpisując adres strony samodzielnie.""]",dostawa,beginner,true
+Urząd Skarbowy — zwrot,zwrot@podatki-refund.example.invalid,"Adres podszywa się pod urząd skarbowy, używając nieoficjalnej domeny z angielskim słowem „refund”.",podatnik@example.invalid,Masz nieodebrany zwrot podatku 1 840 zł,"Szanowny Podatniku,
+
+W wyniku korekty rozliczenia przysługuje Ci zwrot w wysokości 1 840 zł.
+
+Wypełnij formularz w ciągu 2 godzin, podając numer karty płatniczej oraz kod SMS z banku. Po upływie terminu środki przepadną.","Dzisiaj, 06:51","[{""label"":""Odbierz zwrot podatku"",""url"":""https://podatki-refund.example.invalid/formularz"",""httpsNote"":""Obecność HTTPS nie potwierdza, że strona należy do administracji skarbowej."",""isSuspicious"":true,""suspiciousDomainPart"":""podatki-refund.example.invalid""}]",[],suspicious,"[{""title"":""Żądanie numeru karty i kodu SMS"",""explanation"":""Urząd skarbowy nie wypłaca zwrotu na kartę płatniczą i nigdy nie prosi o kod SMS.""},{""title"":""Nierealny, dwugodzinny termin"",""explanation"":""Straszenie przepadkiem pieniędzy po 2 godzinach to klasyczna technika presji.""}]","[""Rozliczenia podatkowe sprawdzaj wyłącznie po samodzielnym zalogowaniu się w oficjalnym serwisie rządowym.""]",urzędy,beginner,true
+Konkurs — Nagroda Główna,wygrana@super-bon-2026.example.invalid,"Nieznana domena konkursowa obiecuje wysoką wygraną w losowaniu, w którym odbiorca nie brał udziału.",klient@example.invalid,GRATULACJE! Wygrałeś bon 2 000 zł — odbierz dziś,"Gratulujemy!
+
+Twój adres e-mail został wylosowany jako zwycięzca bonu zakupowego o wartości 2 000 zł.
+
+Aby odebrać nagrodę, potwierdź dane osobowe i opłać symboliczną przesyłkę kurierską 4,99 zł przed północą.","Dzisiaj, 08:19","[{""label"":""Odbierz bon 2 000 zł"",""url"":""https://super-bon-2026.example.invalid/odbior"",""httpsNote"":""Podejrzana domena promocyjna utworzona wyłącznie pod rzekomą wygraną."",""isSuspicious"":true,""suspiciousDomainPart"":""super-bon-2026.example.invalid""}]",[],suspicious,"[{""title"":""Zbyt dobra oferta bez udziału w konkursie"",""explanation"":""Niespodziewana wysoka nagroda ma wywołać ekscytację i ograniczyć krytyczne myślenie.""},{""title"":""Opłata za odbiór nagrody"",""explanation"":""Prośba o niewielką opłatę kartą służy zwykle do wyłudzenia danych płatniczych lub aktywacji ukrytej subskrypcji.""}]","[""Nie klikaj linków obiecujących niespodziewane wygrane ani nie podawaj karty, by odebrać rzekomą nagrodę.""]",zakupy,beginner,true
+StreamFlix — rozliczenia,platnosci@streamflix-odnowienie.example.invalid,Nadawca używa obcej domeny z dopiskiem „-odnowienie” zamiast oficjalnej domeny serwisu.,uzytkownik@example.invalid,Ostatnie ostrzeżenie: Twoja subskrypcja zostanie usunięta,"Nie udało się pobrać opłaty za kolejny miesiąc.
+
+Jeśli nie zaktualizujesz danych karty płatniczej w ciągu 4 godzin, Twoje konto oraz cała historia oglądania zostaną trwale usunięte.","Dzisiaj, 10:04","[{""label"":""Zaktualizuj kartę płatniczą"",""url"":""https://streamflix-odnowienie.example.invalid/karta"",""httpsNote"":""Domena zawiera nazwę serwisu jako przedrostek, ale nie należy do oficjalnego dostawcy."",""isSuspicious"":true,""suspiciousDomainPart"":""streamflix-odnowienie.example.invalid""}]",[],suspicious,"[{""title"":""Groźba trwałego usunięcia konta"",""explanation"":""Legalne serwisy po nieudanej płatności jedynie wstrzymują plan, a nie usuwają konta w 4 godziny.""},{""title"":""Podszywanie się w domenie"",""explanation"":""Domena streamflix-odnowienie.example.invalid nie jest oficjalnym adresem platformy.""}]","[""Stan subskrypcji sprawdzaj po zalogowaniu się bezpośrednio w aplikacji lub przez zakładkę w przeglądarce.""]",subskrypcje,beginner,true
+Bank — pilna blokada,alert@bank-blokada-konta.example.invalid,"Adres nadawcy ma alarmistyczną, niefirmową domenę i nie pasuje do żadnego oficjalnego banku.",klient@example.invalid,PILNE: Twoje konto zostało zablokowane,"Szanowny Kliencie,
+
+Ze względów bezpieczeństwa Twój dostęp do bankowości internetowej został zablokowany.
+
+Zaloguj się natychmiast przez poniższy link i wpisz login, hasło oraz PIN, aby odblokować środki.","Dzisiaj, 07:15","[{""label"":""Odblokuj konto teraz"",""url"":""http://bank-blokada-konta.example.invalid/login"",""httpsNote"":""Nieszyfrowany adres HTTP w podejrzanej domenie niezwiązanej z bankiem."",""isSuspicious"":true,""suspiciousDomainPart"":""bank-blokada-konta.example.invalid""}]",[],suspicious,"[{""title"":""Prośba o login, hasło i PIN"",""explanation"":""Bank nigdy nie prosi o podawanie kompletu danych dostępowych przez link z e-maila.""},{""title"":""Alarmistyczny ton i brak personalizacji"",""explanation"":""Ogólny zwrot „Szanowny Kliencie” w połączeniu z pilną blokadą to częsty schemat phishingu.""}]","[""W przypadku komunikatu o blokadzie konta zamknij wiadomość i zadzwoń na infolinię z odwrotu karty.""]",bankowość,beginner,true
+Aplikacja Zdrowie — e-Recepta,erecepta@zdrowie-kod-sms.example.invalid,"Nieoficjalna domena podszywająca się pod system ochrony zdrowia, która żąda numeru PESEL i logowania przez nieszyfrowany link HTTP.",pacjent@example.invalid,Twoja e-Recepta wygasa dziś o 20:00 — pobierz kod,"Szanowny Pacjencie,
+
+W systemie oczekuje Twoja pilna e-Recepta, która zostanie anulowana dzisiaj o godzinie 20:00.
+
+Aby odblokować 4-cyfrowy kod odbioru w aptece, wejdź w poniższy link i potwierdź swój numer PESEL oraz dane logowania do bankowości.","Dzisiaj, 09:05","[{""label"":""Odbierz kod e-Recepty"",""url"":""http://zdrowie-kod-sms.example.invalid/recepta/kod"",""httpsNote"":""Nieszyfrowany link HTTP w obcej domenie niezwiązanej z oficjalnym serwisem pacjenta."",""isSuspicious"":true,""suspiciousDomainPart"":""zdrowie-kod-sms.example.invalid""}]",[],suspicious,"[{""title"":""Żądanie PESEL i logowania do banku przez link"",""explanation"":""Kod e-Recepty nie wymaga wpisywania danych bankowych na zewnętrznych stronach z e-maila.""},{""title"":""Brak HTTPS i nieoficjalna domena"",""explanation"":""Adres http://zdrowie-kod-sms.example.invalid nie należy do oficjalnego portalu zdrowia.""}]","[""Recepty sprawdzaj wyłącznie po samodzielnym zalogowaniu się w oficjalnej aplikacji lub serwisie pacjenta.""]",zdrowie,beginner,true
+Operator GSM — zwrot nadpłaty,zwrot@nadplata-gsm-2026.example.invalid,Przypadkowa domena z rokiem w nazwie podszywa się pod operatora komórkowego i wymusza podanie danych karty w krótkim czasie.,abonent@example.invalid,"Nadpłata na rachunku 87,50 zł — odbierz zwrot na kartę","Dzień dobry,
+
+W ostatnim okresie rozliczeniowym pobraliśmy podwójną opłatę za Twój abonament telefoniczny (nadpłata 87,50 zł).
+
+Wypełnij formularz zwrotu w ciągu 3 godzin i podaj dane karty płatniczej, aby otrzymać natychmiastowy przelew zwrotny.","Dzisiaj, 11:40","[{""label"":""Odbierz zwrot 87,50 zł"",""url"":""https://nadplata-gsm-2026.example.invalid/zwrot-karta"",""httpsNote"":""Obca domena stworzona pod kampanię wyłudzania danych kart płatniczych."",""isSuspicious"":true,""suspiciousDomainPart"":""nadplata-gsm-2026.example.invalid""}]",[],suspicious,"[{""title"":""Prośba o kartę płatniczą do odbioru nadpłaty"",""explanation"":""Operatorzy rozliczają nadpłaty automatycznie na poczet kolejnej faktury i nie wymagają podawania karty przez link.""},{""title"":""Sztuczny 3-godzinny limit czasu"",""explanation"":""Krótki termin ma zmusić odbiorcę do działania bez sprawdzenia salda w oficjalnej aplikacji.""}]","[""Stan rozliczeń z operatorem sprawdzaj bezpośrednio w oficjalnej aplikacji abonenckiej.""]",energetyka i rachunki,beginner,true
+Sklep Nordik — potwierdzenie,zamowienia@sklepnordik.example.invalid,"Adres nadawcy odpowiada sklepowi, a wiadomość nie wymaga klikania w linki ani dopłat.",klient@example.invalid,Potwierdzenie zamówienia nr 4821,"Dzień dobry,
+
+Dziękujemy za złożenie zamówienia nr 4821. Płatność została zaksięgowana, a paczka trafi do przygotowania w ciągu 24 godzin.
+
+Szczegóły zamówienia i fakturę znajdziesz w panelu klienta po samodzielnym zalogowaniu się na stronie sklepu.
+
+Zespół Sklep Nordik","Poniedziałek, 11:26",[],[],safe,"[{""title"":""Brak nieoczekiwanej dopłaty"",""explanation"":""Wiadomość potwierdza już opłacone zamówienie i nie prosi o ponowne wpisywanie danych karty.""},{""title"":""Odesłanie do samodzielnego logowania"",""explanation"":""Nadawca zachęca do otwarcia strony sklepu samodzielnie zamiast podsuwać formularz logowania.""}]","[""Jeśli otrzymasz potwierdzenie zakupu, którego nie pamiętasz, sprawdź historię na koncie sklepu i w banku.""]",zakupy,intermediate,true
+Energia Miejska — e-Faktura,efaktura@energiamiejska.example.invalid,Regularne powiadomienie z właściwej domeny dostawcy z czystym plikiem PDF i normalnym terminem płatności.,odbiorca@example.invalid,Nowa e-Faktura za prąd nr FV/2026/11/8834,"Dzień dobry,
+
+Wystawiliśmy rozliczenie za energię elektryczną za okres listopadowy. Kwota do zapłaty wynosi 214,60 zł, a termin płatności upływa za 14 dni.
+
+Dokument PDF załączamy do wiadomości. Płatności możesz dokonać w swoim banku na dotychczasowy numer rachunku rozliczeniowego.
+
+Energia Miejska S.A.","Wczoraj, 09:48",[],"[{""displayName"":""Faktura_FV_2026_11_8834.pdf"",""realName"":""Faktura_FV_2026_11_8834.pdf"",""size"":""142 KB"",""explanation"":""Standardowy plik PDF ze zgodną nazwą wyświetlaną i rzeczywistą, bez podwójnego rozszerzenia."",""isSuspicious"":false}]",safe,"[{""title"":""Standardowy 14-dniowy termin"",""explanation"":""Brak groźby natychmiastowego odcięcia prądu ani linków do szybkich płatności.""},{""title"":""Zgodna nazwa załącznika"",""explanation"":""Rzeczywista nazwa pliku kończy się na .pdf i odpowiada nazwie widocznej w wiadomości.""}]","[""Przed przelewem zawsze porównaj numer rachunku z poprzednimi opłaconymi fakturami.""]",energetyka i rachunki,intermediate,true
+Bank Wspólny — informacje,informacje@bankwspolny.example.invalid,"Komunikat edukacyjny z właściwej domeny banku, który nie zawiera żadnych linków do logowania.",klient@example.invalid,Planowana przerwa techniczna w nocy z soboty na niedzielę,"Dzień dobry,
+
+Informujemy, że w nocy z soboty na niedzielę w godzinach 01:00–04:00 przeprowadzimy planowane prace serwisowe.
+
+W tym czasie bankowość internetowa oraz aplikacja mobilna będą chwilowo niedostępne. Płatności kartą w sklepach stacjonarnych będą działać bez zakłóceń. Wiadomość ma charakter wyłącznie informacyjny.
+
+Bank Wspólny","Wczoraj, 18:12",[],[],safe,"[{""title"":""Charakter czysto informacyjny"",""explanation"":""Bank nie wymaga żadnego działania, logowania ani potwierdzania tożsamości.""},{""title"":""Spójny adres nadawcy"",""explanation"":""Wiadomość pochodzi ze zwykłej domeny banku bez alarmistycznych dopisków.""}]","[""Prawdziwe komunikaty serwisowe banków nie zawierają formularzy logowania ani próśb o weryfikację danych.""]",bankowość,intermediate,true
+Koleje Krajowe — bilety,bilety@kolejekrajowe.example.invalid,Potwierdzenie zakupu biletu z właściwej domeny przewoźnika z bezpiecznym załącznikiem PDF.,pasazer@example.invalid,Twój bilet elektroniczny: Warszawa Centralna → Kraków Główny,"Dzień dobry,
+
+Dziękujemy za zakup biletu na połączenie IC 1315 (odjazd w piątek o 08:25, wagon 4, miejsce 52).
+
+Bilet w formacie PDF znajduje się w załączniku. Podczas kontroli wystarczy okazać kod QR na ekranie telefonu wraz z dokumentem tożsamości.
+
+Życzymy udanej podróży,
+Koleje Krajowe","Wczoraj, 12:04",[],"[{""displayName"":""Bilet_IC1315.pdf"",""realName"":""Bilet_IC1315.pdf"",""size"":""96 KB"",""explanation"":""Bezpieczny dokument PDF z pojedynczym rozszerzeniem zgodnym z nazwą."",""isSuspicious"":false}]",safe,"[{""title"":""Konkretne dane podróży"",""explanation"":""Wiadomość zawiera numer pociągu, wagon i miejsce bez próby wyłudzenia dopłaty.""},{""title"":""Czysty załącznik PDF"",""explanation"":""Plik ma pojedyncze rozszerzenie .pdf i typowy rozmiar biletu elektronicznego.""}]","[""Nawet przy oczekiwanym bilecie sprawdź, czy załącznik nie ma ukrytego rozszerzenia (np. .exe lub .html).""]",podróże,intermediate,true
+Dział IT — Firma,it-serwis@firma.example.invalid,Zapowiedź aktualizacji z firmowego adresu IT bez prośby o hasło i bez podejrzanych załączników.,pracownik@firma.example.invalid,Aktualizacja systemu pocztowego w piątek po 19:00,"Cześć,
+
+W piątek między 19:00 a 19:30 zainstalujemy poprawki bezpieczeństwa na serwerze pocztowym. Może wystąpić kilkuminutowa przerwa w odbieraniu wiadomości.
+
+Nie musisz niczego instalować ani ponownie wpisywać hasła. W razie pytań skontaktuj się z nami przez wewnętrzny portal zgłoszeń.
+
+Zespół IT","Dzisiaj, 10:40","[{""label"":""Portal zgłoszeń IT"",""url"":""https://pomoc.firma.example.invalid/zgloszenia"",""httpsNote"":""Link prowadzi do wewnętrznej poddomeny w tej samej domenie firmowej."",""isSuspicious"":false}]",[],safe,"[{""title"":""Wyraźny brak prośby o hasło"",""explanation"":""Zespół IT wprost informuje, że nie trzeba podawać danych logowania ani instalować plików.""},{""title"":""Zgodna domena nadawcy i portalu"",""explanation"":""Adres pomoc.firma.example.invalid jest spójny z firmową domeną nadawcy.""}]","[""Prawdziwy dział IT nigdy nie potrzebuje Twojego hasła, by przeprowadzić aktualizację serwera.""]",praca,intermediate,true
+Księgarnia Czytelnia — zamówienia,sklep@ksiegarnia-czytelnia.example.invalid,Spójna domena księgarni w adresie nadawcy i linku do biblioteki użytkownika oraz czysty dokument PDF z potwierdzeniem zakupu.,klient@example.invalid,Twój e-book jest gotowy do pobrania (zamówienie #CZ-7731),"Dzień dobry,
+
+Dziękujemy za zakup e-booka „Praktyczna higiena cyfrowa”. Plik w formacie EPUB i MOBI jest już dostępny na Twojej półce po zalogowaniu na konto w księgarni.
+
+W załączniku przesyłamy elektroniczne potwierdzenie zakupu w formacie PDF.
+
+Zespół Księgarni Czytelnia","Wczoraj, 19:20","[{""label"":""Przejdź do swojej półki e-booków"",""url"":""https://ksiegarnia-czytelnia.example.invalid/konto/polka"",""httpsNote"":""Link korzysta z tej samej domeny co adres nadawcy."",""isSuspicious"":false}]","[{""displayName"":""Potwierdzenie_CZ_7731.pdf"",""realName"":""Potwierdzenie_CZ_7731.pdf"",""size"":""78 KB"",""explanation"":""Standardowy plik PDF ze zgodną nazwą wyświetlaną i rzeczywistą."",""isSuspicious"":false}]",safe,"[{""title"":""Zgodna domena sklepu w e-mailu i linku"",""explanation"":""Zarówno adres nadawcy, jak i link kierują do ksiegarnia-czytelnia.example.invalid.""},{""title"":""Czysty załącznik PDF bez presji"",""explanation"":""Załącznik ma pojedyncze rozszerzenie .pdf, a treść nie wymusza dopłat ani podawania karty.""}]","[""Jeśli nie pamiętasz takiego zakupu, wejdź na stronę sklepu ręcznie z zakładek i sprawdź historię zamówień.""]",zakupy,intermediate,true
+Wspólnota Mieszkaniowa Słoneczna,zarzad@wspolnota-sloneczna.example.invalid,"Spójny adres zarządu wspólnoty, brak linków zewnętrznych i czytelny dokument PDF z porządkiem rocznego zebrania.",wlasciciel@example.invalid,Zawiadomienie o rocznym zebraniu wspólnoty — 28 stycznia,"Dzień dobry,
+
+Zapraszamy właścicieli lokali na roczne zebranie sprawozdawcze Wspólnoty Mieszkaniowej Słoneczna, które odbędzie się 28 stycznia o godz. 18:00 w świetlicy osiedlowej.
+
+Porządek obrad oraz projekt planu gospodarczego zamieszczamy w załączonym pliku PDF. Indywidualne rachunki czynszowe pozostają bez zmian.
+
+Zarząd Wspólnoty","Poniedziałek, 16:05",[],"[{""displayName"":""Porzadek_obrad_2027.pdf"",""realName"":""Porzadek_obrad_2027.pdf"",""size"":""164 KB"",""explanation"":""Zwykły plik PDF o typowym rozmiarze i pojedynczym rozszerzeniu."",""isSuspicious"":false}]",safe,"[{""title"":""Brak nagłej zmiany rachunku czynszowego"",""explanation"":""Wiadomość wyraźnie podkreśla, że numery rachunków nie uległy zmianie i nie wymaga pilnych przelewów.""},{""title"":""Bezpieczny załącznik i brak podejrzanych linków"",""explanation"":""Załącznik to standardowy plik PDF, a w treści nie ma odnośników do formularzy.""}]","[""Przed otwarciem załączników od administracji zawsze upewnij się, że plik ma pojedyncze rozszerzenie .pdf.""]",usługi publiczne,intermediate,true
+Apteka Rodzinna — rezerwacje,zamowienia@apteka-rodzinna.example.invalid,Spójna domena apteki i standardowe potwierdzenie rezerwacji z płatnością dopiero przy odbiorze osobistym.,klient@example.invalid,Rezerwacja nr AP-3109 jest gotowa do odbioru w aptece,"Dzień dobry,
+
+Twoje zamówienie nr AP-3109 czeka na odbiór w Aptece Rodzinnej (ul. Krótka 4) przez najbliższe 3 dni robocze.
+
+Płatność odbywa się wyłącznie na miejscu przy okienku. Nie wymagamy wcześniejszego podawania danych karty ani numeru PESEL w sieci.
+
+Pozdrawiamy,
+Apteka Rodzinna","Dzisiaj, 10:12",[],[],safe,"[{""title"":""Płatność wyłącznie na miejscu"",""explanation"":""Wiadomość nie kieruje do żadnego formularza płatności ani nie prosi o dane wrażliwe.""},{""title"":""Spójny nadawca i spokojny ton"",""explanation"":""Adres pasuje do nazwy apteki, a termin odbioru jest standardowy.""}]","[""Jeśli otrzymasz potwierdzenie rezerwacji, której nie składałeś, po prostu ją zignoruj lub zadzwoń do placówki.""]",zdrowie,intermediate,true
+Światłowód Dom — e-Faktura,rozliczenia@swiatlowod-dom.example.invalid,"Regularne rozliczenie z właściwej domeny operatora, 14-dniowy termin płatności na stały rachunek i bezpieczny załącznik PDF.",abonent@example.invalid,E-Faktura za internet nr NET/2026/12/4401,"Dzień dobry,
+
+Wystawiliśmy miesięczną fakturę za usługę internetu światłowodowego na kwotę 79,00 zł. Termin płatności upływa za 14 dni.
+
+Dokument PDF znajduje się w załączniku. Przelew możesz wykonać na dotychczasowy indywidualny numer rachunku lub sprawdzić saldo po samodzielnym zalogowaniu w panelu klienta.
+
+Światłowód Dom Sp. z o.o.","Wczoraj, 08:50",[],"[{""displayName"":""Faktura_NET_2026_12_4401.pdf"",""realName"":""Faktura_NET_2026_12_4401.pdf"",""size"":""118 KB"",""explanation"":""Poprawny dokument PDF ze zgodną nazwą wyświetlaną i rzeczywistą."",""isSuspicious"":false}]",safe,"[{""title"":""Brak groźby odłączenia usługi"",""explanation"":""Wiadomość podaje normalny 14-dniowy termin i nie zawiera linków do szybkiej płatności.""},{""title"":""Czysty załącznik PDF"",""explanation"":""Nazwa rzeczywista nie ukrywa pliku wykonywalnego ani archiwum.""}]","[""Przed opłaceniem nowej faktury zawsze sprawdź, czy numer rachunku zgadza się z poprzednim miesiącem.""]",energetyka i rachunki,intermediate,true
+Urząd Miasta — sprawy obywatelskie,sprawy-obywatelskie@miasto.gov.example.invalid,Komunikat z urzędowej domeny informujący o odbiorze dokumentu w placówce bez linków do logowania i bez opłat.,mieszkaniec@example.invalid,Twój nowy dowód osobisty jest gotowy do odbioru,"Dzień dobry,
+
+Informujemy, że wyrobiony dowód osobisty (wniosek nr DO/2026/19402) jest gotowy do odbioru osobistego w Wydziale Spraw Obywatelskich, pokój 18.
+
+Prosimy o zabranie dotychczasowego dokumentu tożsamości. Odbiór dowodu osobistego jest bezpłatny.
+
+Urząd Miasta","Wczoraj, 14:15",[],[],safe,"[{""title"":""Brak linków i żądań danych osobowych"",""explanation"":""Urząd informuje jedynie o gotowości dokumentu i nie prosi o wpisanie numeru PESEL w sieci.""},{""title"":""Zgodna domena urzędowa"",""explanation"":""Adres nadawcy jest spójny z nazwą instytucji i nie zawiera przypadkowych dopisków.""}]","[""Urzędy nie pobierają opłat za odbiór dowodu osobistego przez linki przesyłane e-mailem.""]",urzędy,intermediate,true
+Serwis Rowerowy Koło — biuro,biuro@serwis-kolo.example.invalid,"Spójny adres serwisu, konkretny kosztorys w czystym pliku PDF bez linków płatniczych i prośba o potwierdzenie zakresu prac.",klient@example.invalid,Kosztorys przeglądu roweru — do akceptacji przed naprawą,"Cześć,
+
+Zgodnie z ustaleniami przy oddawaniu roweru przesyłam w załączniku wstępny kosztorys przeglądu napędu i wymiany klocków hamulcowych.
+
+Daj proszę znać w odpowiedzi lub telefonicznie, czy możemy zaczynać prace. Płatność jak zawsze przy odbiorze roweru.
+
+Pozdrawiam,
+Tomek — Serwis Koło","Wtorek, 15:40",[],"[{""displayName"":""Kosztorys_przegladu_2026.pdf"",""realName"":""Kosztorys_przegladu_2026.pdf"",""size"":""105 KB"",""explanation"":""Bezpieczny plik PDF bez makr i bez ukrytego rozszerzenia."",""isSuspicious"":false}]",safe,"[{""title"":""Realistyczny kontekst i brak przedpłaty"",""explanation"":""Serwis prosi wyłącznie o akceptację zakresu prac, a rozliczenie odbywa się przy odbiorze.""},{""title"":""Zgodna nazwa załącznika"",""explanation"":""Rzeczywista nazwa pliku odpowiada nazwie wyświetlanej i kończy się na .pdf.""}]","[""Zawsze sprawdzaj rzeczywiste rozszerzenie załączonych kosztorysów i ofert przed ich otwarciem.""]",usługi lokalne,intermediate,true
+Platforma EduPlus — kursy,kursy@eduplus-nauka.example.invalid,Powiadomienie ze spójnej domeny platformy edukacyjnej z linkiem prowadzącym do tej samej domeny.,uczestnik@example.invalid,Zaświadczenie z kursu „Podstawy Excela” jest dostępne,"Dzień dobry,
+
+Gratulujemy ukończenia kursu „Podstawy Excela w pracy biurowej”. Twoje imienne zaświadczenie zostało wygenerowane i czeka w zakładce Moje certyfikaty.
+
+Możesz pobrać je w dowolnym momencie — dostęp do materiałów kursu pozostaje aktywny bezterminowo.
+
+Zespół EduPlus","Poniedziałek, 19:05","[{""label"":""Otwórz zakładkę Moje certyfikaty"",""url"":""https://eduplus-nauka.example.invalid/konto/certyfikaty"",""httpsNote"":""Link prowadzi dokładnie do tej samej domeny co adres nadawcy."",""isSuspicious"":false}]",[],safe,"[{""title"":""Zgodność domeny nadawcy i linku"",""explanation"":""Oba adresy należą do domeny eduplus-nauka.example.invalid bez obcych przekierowań.""},{""title"":""Brak sztucznego pośpiechu"",""explanation"":""Wiadomość podkreśla, że zaświadczenie można pobrać w dowolnym momencie.""}]","[""Dla jeszcze większej pewności możesz wejść na platformę kursową bezpośrednio z zakładek w przeglądarce.""]",edukacja,intermediate,true
+Hotel Panorama — recepcja,recepcja@hotel-panorama.example.invalid,Standardowe informacje przed przyjazdem ze spójnej domeny hotelu bez próśb o ponowną weryfikację karty płatniczej.,gosc@example.invalid,Informacje przed przyjazdem — rezerwacja nr HP-6120,"Dzień dobry,
+
+Cieszymy się na Twój pobyt w Hotelu Panorama w najbliższy weekend (zameldowanie od godz. 15:00, wymeldowanie do 11:00).
+
+Parking podziemny jest dostępny dla gości bez wcześniejszej rezerwacji. Nie wymagamy żadnych dodatkowych opłat ani potwierdzania karty przez internet — wszystkie formalności dopełnimy w recepcji.
+
+Do zobaczenia,
+Hotel Panorama","Środa, 13:10",[],[],safe,"[{""title"":""Brak prośby o ponowną autoryzację karty"",""explanation"":""Oszuści często podszywają się pod hotele, żądając pilnego podania danych karty — tutaj wyraźnie wskazano formalności w recepcji.""},{""title"":""Spójny adres i praktyczne szczegóły"",""explanation"":""Wiadomość pochodzi z domeny hotelu i podaje konkretny numer rezerwacji.""}]","[""Jeśli hotel poprosi e-mailem o pilne podanie danych karty pod groźbą anulowania pobytu, zadzwoń bezpośrednio na oficjalną recepcję.""]",podróże,intermediate,true
+Bank — bezpieczeństwo,alert@bezpieczenstwo-bank.example.invalid,"Nadawca używa podobnie brzmiącej, ale nieznanej domeny podszywającej się pod dział bezpieczeństwa banku.",klient@example.invalid,Dostęp do bankowości zostanie zawieszony,"Wykryliśmy nietypową aktywność na Twoim rachunku.
+
+Potwierdź dane logowania natychmiast, aby uniknąć zawieszenia dostępu. Po upływie wyznaczonego terminu odblokowanie wymagać będzie wizyty w oddziale.","Dzisiaj, 08:03","[{""label"":""Potwierdź dostęp do konta"",""url"":""https://bezpieczenstwo-bank.example.invalid/logowanie"",""httpsNote"":""Kłódka HTTPS nie potwierdza, że strona należy do prawdziwego banku."",""isSuspicious"":true,""suspiciousDomainPart"":""bezpieczenstwo-bank.example.invalid""}]",[],suspicious,"[{""title"":""Wymuszenie logowania przez link"",""explanation"":""Wiadomość próbuje przekierować użytkownika na fałszywą stronę logowania.""},{""title"":""Groźba zawieszenia konta"",""explanation"":""Straszenie utratą dostępu ma wywołać pośpiech i skłonić do pominięcia weryfikacji adresu.""}]","[""Nie loguj się do banku przez link z e-maila. Zawsze wpisuj adres ręcznie lub używaj aplikacji mobilnej.""]",bankowość,intermediate,true
+Zakład Energetyczny — windykacja,rozliczenia@energia-odciecie.example.invalid,"Domena „energia-odciecie” nie należy do żadnego zakładu energetycznego i została dobrana, by wywołać strach.",odbiorca@example.invalid,Ostateczne wezwanie: wyłączenie prądu dziś o 18:00,"Informujemy o nieopłaconej niedopłacie w wysokości 18,40 zł na Twoim liczniku.
+
+Jeżeli zaległość nie zostanie uregulowana przez szybki przelew przed godziną 18:00, nastąpi automatyczne odłączenie zasilania.","Dzisiaj, 11:50","[{""label"":""Zapłać zaległość 18,40 zł"",""url"":""https://energia-odciecie.example.invalid/szybka-platnosc"",""httpsNote"":""Podejrzana domena niezwiązana z dostawcą energii."",""isSuspicious"":true,""suspiciousDomainPart"":""energia-odciecie.example.invalid""}]",[],suspicious,"[{""title"":""Groźba natychmiastowego odcięcia mediów"",""explanation"":""Dostawcy energii nie odłączają prądu tego samego dnia z powodu rzekomej niedopłaty 18,40 zł.""},{""title"":""Brak numeru klienta i punktu poboru"",""explanation"":""Wiadomość nie podaje numeru licznika ani adresu lokalu, a jedynie link do szybkiej płatności.""}]","[""Saldo rachunków za media sprawdzaj w oficjalnym e-BOK dostawcy, a nie przez link w wiadomości.""]",energetyka i rachunki,intermediate,true
+Portal Ogłoszeń — Bezpieczna Przesyłka,platnosci@ogloszenia-odbior-srodkow.example.invalid,Fałszywa domena podszywająca się pod system płatności portalu ogłoszeniowego.,sprzedajacy@example.invalid,Kupujący opłacił Twój przedmiot — odbierz 450 zł,"Dobra wiadomość! Kupujący opłacił Twoje ogłoszenie i zamówił kuriera po odbiór paczki.
+
+Aby odebrać środki w wysokości 450 zł, kliknij poniższy link i potwierdź dane swojej karty płatniczej (wraz z kodem CVV), na którą mamy przelać pieniądze.","Dzisiaj, 12:27","[{""label"":""Odbierz płatność 450 zł"",""url"":""https://ogloszenia-odbior-srodkow.example.invalid/odbierz/450"",""httpsNote"":""Obca domena wyłudzająca dane karty pod pretekstem odbioru pieniędzy."",""isSuspicious"":true,""suspiciousDomainPart"":""ogloszenia-odbior-srodkow.example.invalid""}]",[],suspicious,"[{""title"":""Prośba o kod CVV, aby „otrzymać” pieniądze"",""explanation"":""Do odebrania przelewu nigdy nie podaje się numeru karty ani kodu CVV.""},{""title"":""Podejrzany adres domeny"",""explanation"":""Domena ogloszenia-odbior-srodkow.example.invalid nie jest adresem prawdziwego portalu.""}]","[""Gdy sprzedajesz w internecie, do otrzymania pieniędzy wystarczy numer rachunku bankowego — nigdy nie wpisuj danych karty.""]",zakupy,intermediate,true
+Poczta Chmurowa — limit miejsca,admin@skrzynka-limit-99.example.invalid,Domena nadawcy nie odpowiada dostawcy poczty i próbuje wywołać obawę przed utratą e-maili.,uzytkownik@example.invalid,Skrzynka zapełniona w 99% — nowe wiadomości są odrzucane,"Twoja skrzynka e-mail osiągnęła 99% pojemności.
+
+Zaloguj się w ciągu 24 godzin, aby bezpłatnie zwiększyć limit miejsca i odzyskać 5 wstrzymanych wiadomości.","Dzisiaj, 09:33","[{""label"":""Zwiększ limit skrzynki"",""url"":""https://skrzynka-limit-99.example.invalid/weryfikacja"",""httpsNote"":""Zewnętrzna domena imitująca komunikat administratora poczty."",""isSuspicious"":true,""suspiciousDomainPart"":""skrzynka-limit-99.example.invalid""}]",[],suspicious,"[{""title"":""Obietnica „wstrzymanych wiadomości”"",""explanation"":""Informacja o zablokowanych e-mailach ma skłonić do szybkiego wpisania hasła na podstawionej stronie.""},{""title"":""Obca domena administratora"",""explanation"":""Adres skrzynka-limit-99.example.invalid nie należy do Twojego dostawcy poczty.""}]","[""Zajętość skrzynki sprawdzaj bezpośrednio w ustawieniach swojego konta pocztowego, nigdy przez zewnętrzny link.""]",konta i bezpieczeństwo,intermediate,true
+Kadry — premia roczna,benefity@firma-premie.example.invalid,"Domena „firma-premie” różni się od właściwej domeny firmy, a załącznik to arkusz z makrami (.xlsm).",pracownik@firma.example.invalid,Tabela premii kwartalnych — sprawdź swoją kwotę,"Cześć,
+
+W załączniku przesyłamy zaktualizowane zestawienie premii kwartalnych dla pracowników.
+
+Aby zobaczyć dane dla swojego działu, otwórz arkusz i kliknij „Włącz zawartość” w pasku u góry programu Excel.","Dzisiaj, 13:15",[],"[{""displayName"":""Premie_Q4_2026.xlsm"",""realName"":""Premie_Q4_2026.xlsm"",""size"":""64 KB"",""explanation"":""Arkusz .xlsm może zawierać złośliwe makra uruchamiane po kliknięciu „Włącz zawartość”."",""isSuspicious"":true}]",suspicious,"[{""title"":""Zachęta do włączenia makr"",""explanation"":""Prośba o kliknięcie „Włącz zawartość” w pliku .xlsm to częsty sposób uruchamiania złośliwego kodu.""},{""title"":""Zmieniona domena nadawcy"",""explanation"":""Adres firma-premie.example.invalid nie jest oficjalną domeną pracodawcy.""}]","[""Nie włączaj makr w niespodziewanych dokumentach z poczty. Potwierdź plik bezpośrednio w dziale kadr.""]",praca,intermediate,true
+System Opłat Drogowych — windykacja,windykacja@autostrada-mandat-pl.example.invalid,"Fałszywa domena „autostrada-mandat-pl” nie należy do żadnego oficjalnego systemu opłat drogowych, a treść straszy wysoką karą w 12 godzin.",kierowca@example.invalid,"Nieopłacony przejazd autostradą (16,20 zł) — uniknij kary 500 zł","Informujemy, że kamera odcinkowa zarejestrowała nieopłacony przejazd pojazdu osobowego na kwotę 16,20 zł.
+
+Jeśli nie opłacisz zaległości w ciągu 12 godzin za pomocą szybkiego linku poniżej, zostanie naliczona kara administracyjna w wysokości 500 zł.","Dzisiaj, 12:12","[{""label"":""Opłać przejazd 16,20 zł"",""url"":""https://autostrada-mandat-pl.example.invalid/platnosc"",""httpsNote"":""Obca domena z frazą „mandat” próbująca wyłudzić dane karty pod pretekstem drobnej opłaty."",""isSuspicious"":true,""suspiciousDomainPart"":""autostrada-mandat-pl.example.invalid""}]",[],suspicious,"[{""title"":""Brak numeru rejestracyjnego i odcinka drogi"",""explanation"":""Wiadomość nie podaje ani numeru pojazdu, ani daty czy konkretnej autostrady.""},{""title"":""Groźba wysokiej kary w 12 godzin"",""explanation"":""Skontrastowanie małej kwoty (16,20 zł) z dużą karą (500 zł) ma zmusić do szybkiego kliknięcia.""}]","[""Ewentualne opłaty drogowe sprawdzaj wyłącznie w oficjalnej aplikacji przewoźnika lub na rządowym portalu wpisanym ręcznie.""]",podróże,intermediate,true
+ePodpis — Dokument do podpisania,dokumenty@epodpis-weryfikacja-konta.example.invalid,Zewnętrzna domena udająca usługę podpisu elektronicznego wymaga zalogowania się hasłem do skrzynki pocztowej.,pracownik@firma.example.invalid,Masz 1 pilny dokument do podpisu: Umowa_poufnosci_2026.pdf,"Dzień dobry,
+
+Kontrahent przesłał Ci dokument wymagający akceptacji elektronicznej do końca dnia.
+
+Kliknij poniższy przycisk i zaloguj się swoim służbowym adresem e-mail oraz hasłem do poczty, aby otworzyć i podpisać plik.","Dzisiaj, 10:52","[{""label"":""Otwórz i podpisz dokument"",""url"":""https://epodpis-weryfikacja-konta.example.invalid/sign/login"",""httpsNote"":""Podejrzana domena zewnętrzna zbierająca firmowe dane logowania."",""isSuspicious"":true,""suspiciousDomainPart"":""epodpis-weryfikacja-konta.example.invalid""}]",[],suspicious,"[{""title"":""Prośba o hasło do poczty, by otworzyć PDF"",""explanation"":""Usługi podpisu elektronicznego nigdy nie wymagają podawania hasła do Twojej firmowej skrzynki pocztowej.""},{""title"":""Brak nazwy kontrahenta i podejrzana domena"",""explanation"":""Ogólnikowy opis „Kontrahent” i obca domena epodpis-weryfikacja-konta.example.invalid wskazują na phishing.""}]","[""Nigdy nie wpisuj hasła do służbowej poczty na stronach udających podgląd dokumentu lub podpis elektroniczny.""]",praca,intermediate,true
+Konto Chmurowe — bezpieczeństwo,powiadomienia@chmura-konto.example.invalid,Spójna domena usługi i poprawna praktyka bezpieczeństwa: powiadomienie o zmianie hasła bez podawania bezpośredniego formularza logowania.,uzytkownik@example.invalid,Potwierdzenie zmiany hasła do konta,"Dzień dobry,
+
+Hasło do Twojego konta zostało zmienione dzisiaj o godz. 10:02 z przeglądarki Firefox (system Windows, lokalizacja: Polska).
+
+Jeśli to Ty wprowadziłeś zmianę, nie musisz nic robić. Jeśli nie rozpoznajesz tej operacji, otwórz samodzielnie stronę serwisu w przeglądarce, przejdź do sekcji Bezpieczeństwo i unieważnij aktywne sesje.
+
+Zespół bezpieczeństwa","Dzisiaj, 10:03",[],[],safe,"[{""title"":""Brak pułapki z linkiem „Cofnij zmianę”"",""explanation"":""Wiadomość instruuje, by samodzielnie otworzyć serwis zamiast podsuwać podejrzany link.""},{""title"":""Spokojny, rzeczowy komunikat"",""explanation"":""Brak sztucznego odliczania czasu czy prośby o podanie starego hasła.""}]","[""Gdy dostaniesz alert o zmianie hasła, której nie wykonywałeś, zawsze wejdź do ustawień konta ręcznie wpisanym adresem.""]",konta i bezpieczeństwo,advanced,true
+Kancelaria Prawna Nowak i Wspólnicy,a.nowak@kancelaria-nowak.example.invalid,"Korespondencja ze spójnej domeny kancelarii, z bezpiecznym plikiem PDF i propozycją potwierdzenia ustaleń telefonicznie.",biuro@firma.example.invalid,Projekt aneksu nr 2 do umowy najmu — do uwag,"Dzień dobry,
+
+Nawiązując do wczorajszej rozmowy, przesyłam w załączniku projekt aneksu nr 2 do umowy najmu lokalu na kolejny rok.
+
+Proszę o przejrzenie zapisów w § 4 dotyczących terminu wypowiedzenia. Uwagi możemy omówić podczas zaplanowanej na czwartek rozmowy telefonicznej.
+
+Z poważaniem,
+Anna Nowak","Wczoraj, 15:22",[],"[{""displayName"":""Aneks_nr_2_projekt.pdf"",""realName"":""Aneks_nr_2_projekt.pdf"",""size"":""218 KB"",""explanation"":""Zwykły plik PDF ze zgodnym rozszerzeniem i typowym rozmiarem dokumentu tekstowego."",""isSuspicious"":false}]",safe,"[{""title"":""Brak presji na pilną płatność lub logowanie"",""explanation"":""Nadawca prosi wyłącznie o zapoznanie się z treścią dokumentu przed umówioną rozmową.""},{""title"":""Czyste metadane załącznika"",""explanation"":""Rzeczywista nazwa Aneks_nr_2_projekt.pdf nie ukrywa skryptu ani pliku wykonywalnego.""}]","[""Przed otwarciem dokumentów umownych zawsze sprawdź rzeczywiste rozszerzenie pliku i domenę nadawcy.""]",praca,advanced,true
+Dział Bezpieczeństwa IT — Firma,bezpieczenstwo@firma.example.invalid,Oficjalna domena firmowa i wewnętrzny link do instrukcji w intranecie bez żądania kodów MFA.,pracownik@firma.example.invalid,Przypomnienie: aktywacja kluczy U2F / aplikacji MFA do końca miesiąca,"Cześć,
+
+Zgodnie z harmonogramem opublikowanym na spotkaniu ogólnym, do końca miesiąca przechodzimy na uwierzytelnianie dwuskładnikowe dla wszystkich kont pracowniczych.
+
+Instrukcję konfiguracji krok po kroku znajdziesz w firmowej bazie wiedzy. Nigdy nie prosimy o przesyłanie kodów jednorazowych e-mailem ani na czacie.
+
+Zespół Bezpieczeństwa IT","Poniedziałek, 09:00","[{""label"":""Instrukcja MFA w bazie wiedzy"",""url"":""https://wiki.firma.example.invalid/bezpieczenstwo/mfa"",""httpsNote"":""Link prowadzi do wewnętrznej poddomeny wiki w firmowej domenie."",""isSuspicious"":false}]",[],safe,"[{""title"":""Rozsądny termin i spójny kontekst"",""explanation"":""Wiadomość nawiązuje do firmowego harmonogramu i nie grozi natychmiastową blokadą konta.""},{""title"":""Spójność domen"",""explanation"":""Zarówno nadawca, jak i link do instrukcji należą do domeny firma.example.invalid.""}]","[""Konfigurację MFA wykonuj wyłącznie w oficjalnych ustawieniach konta, nigdy na zewnętrznych stronach z nieznanych linków.""]",konta i bezpieczeństwo,advanced,true
+Biuro Rachunkowe Bilans,ksiegowosc@biuro-bilans.example.invalid,"Spójny adres biura rachunkowego, rzeczowe podsumowanie bez pilnych zmian numeru konta i czysty dokument PDF.",biuro@firma.example.invalid,Podsumowanie rozliczeń VAT i ZUS za listopad,"Dzień dobry,
+
+W załączniku przesyłamy miesięczne zestawienie wyliczonych składek ZUS oraz podatku VAT za listopad.
+
+Terminy ustawowe pozostają bez zmian (do 20. oraz 25. dnia miesiąca). Wpłaty należy kierować na przypisany mikrorachunek podatkowy oraz indywidualny numer składkowy ZUS.
+
+Pozdrawiamy,
+Biuro Rachunkowe Bilans","Wtorek, 10:15",[],"[{""displayName"":""Zestawienie_listopad_2026.pdf"",""realName"":""Zestawienie_listopad_2026.pdf"",""size"":""184 KB"",""explanation"":""Poprawny dokument PDF bez makr i bez ukrytego rozszerzenia."",""isSuspicious"":false}]",safe,"[{""title"":""Brak nagłej zmiany numeru rachunku"",""explanation"":""Wiadomość odsyła do stałego mikrorachunku podatkowego i indywidualnego numeru ZUS.""},{""title"":""Bezpieczny załącznik i brak linków"",""explanation"":""Dokument to czysty plik .pdf, a w treści nie ma linków do zewnętrznych formularzy.""}]","[""Każdą nagłą prośbę o zmianę numeru konta bankowego kontrahenta zawsze weryfikuj telefonicznie.""]",faktury,advanced,true
+e-Urząd — powiadomienia,powiadomienia@eurzad.gov.example.invalid,Powiadomienie o nowym piśmie w skrzynce elektronicznej bez bezpośredniego linku logowania i bez żądania danych.,obywatel@example.invalid,Nowy dokument w Twojej skrzynce e-Doręczeń,"Dzień dobry,
+
+W Twojej skrzynce elektronicznej pojawiła się nowa korespondencja urzędowa (identyfikator przesyłki: ED-2026-44109).
+
+Aby zapoznać się z treścią pisma, zaloguj się samodzielnie na oficjalnym portalu gov w przeglądarce za pomocą Profilu Zaufanego lub aplikacji mObywatel. Wiadomość została wygenerowana automatycznie.
+
+System powiadomień e-Urząd","Dzisiaj, 08:45",[],[],safe,"[{""title"":""Brak linku do logowania i brak załączników"",""explanation"":""Prawdziwe powiadomienia urzędowe informują jedynie o pojawieniu się pisma i każą zalogować się samodzielnie.""},{""title"":""Brak żądania opłat ani danych karty"",""explanation"":""Treść nie zawiera żadnych gróźb ani formularzy do wypełnienia.""}]","[""Do serwisów rządowych zawsze wchodź przez ręcznie wpisany adres oficjalnego portalu.""]",urzędy,advanced,true
+Inspektor Ochrony Danych — Firma,iod@firma.example.invalid,Rutynowy półroczny przegląd uprawnień z oficjalnej domeny firmowej z linkiem do wewnętrznego panelu oraz wyraźnym zakazem przesyłania haseł.,kierownik@firma.example.invalid,Półroczny przegląd uprawnień zespołu w systemie CRM,"Cześć,
+
+Zbliża się planowany półroczny przegląd dostępów do zasobów działowych. Prosimy o potwierdzenie do piątku, które osoby w Twoim zespole nadal potrzebują roli edytora w CRM.
+
+Listę uprawnień znajdziesz w panelu audytowym w firmowej sieci. Przypominamy, że nigdy nie prosimy o przesyłanie haseł ani danych osobowych klientów w treści e-maila.
+
+Pozdrawiam,
+Inspektor Ochrony Danych","Wtorek, 11:05","[{""label"":""Otwórz panel przeglądu dostępów"",""url"":""https://audyt.firma.example.invalid/uprawnienia/crm"",""httpsNote"":""Link prowadzi do wewnętrznej poddomeny audyt w firmowej domenie firma.example.invalid."",""isSuspicious"":false}]",[],safe,"[{""title"":""Spójna domena nadawcy i panelu"",""explanation"":""Zarówno nadawca (iod@firma.example.invalid), jak i link (audyt.firma.example.invalid) należą do tej samej domeny firmowej.""},{""title"":""Realistyczny termin i zasady higieny danych"",""explanation"":""Wiadomość nie wymusza natychmiastowej reakcji i wyraźnie przestrzega przed wysyłaniem haseł mailem.""}]","[""Przy wewnętrznych prośbach o audyt zawsze porównuj pełną domenę główną linku z domeną Twojej firmy.""]",praca,advanced,true
+Ubezpieczenia Pewność — obsługa polis,polisy@ubezpieczenia-pewnosc.example.invalid,"Spójna domena ubezpieczyciela, bezpieczny załącznik PDF z ofertą oraz odesłanie do samodzielnego kontaktu z doradcą lub portalu klienta.",klient@example.invalid,Przypomnienie o wygaśnięciu polisy OC nr POL/2026/5541 za 21 dni,"Dzień dobry,
+
+Przypominamy, że za 21 dni kończy się okres ochrony Twojej polisy OC nr POL/2026/5541.
+
+W załączniku przesyłamy podsumowanie wariantów odnowienia w formacie PDF. Jeśli zechcesz wprowadzić zmiany w zakresie ochrony, zaloguj się samodzielnie w portalu klienta lub skontaktuj ze swoim stałym doradcą.
+
+Ubezpieczenia Pewność S.A.","Wczoraj, 10:28",[],"[{""displayName"":""Oferta_odnowienia_POL_2026_5541.pdf"",""realName"":""Oferta_odnowienia_POL_2026_5541.pdf"",""size"":""245 KB"",""explanation"":""Czysty dokument PDF o zgodnej nazwie wyświetlanej i rzeczywistej."",""isSuspicious"":false}]",safe,"[{""title"":""Wyprzedzenie 21 dni bez presji"",""explanation"":""Wiadomość daje dużo czasu na decyzję i nie straszy natychmiastową karą ani blokadą.""},{""title"":""Brak linków płatniczych i czysty PDF"",""explanation"":""Nadawca odsyła do samodzielnego logowania w portalu klienta, a załącznik nie ukrywa podwójnego rozszerzenia.""}]","[""Przed opłaceniem odnowienia polisy zawsze zweryfikuj numer rachunku w portalu ubezpieczyciela.""]",finanse,advanced,true
+Dział Prawny — Firma,prawny@firma.example.invalid,"Wewnętrzny komunikat z oficjalnej domeny firmy z linkiem do firmowego intranetu, rozsądnym terminem i bez żądania hasła.",pracownik@firma.example.invalid,Aktualizacja regulaminu pracy zdalnej — do zapoznania do końca miesiąca,"Cześć,
+
+W firmowym intranecie opublikowaliśmy zaktualizowany tekst regulaminu pracy zdalnej, który wejdzie w życie od nowego kwartału.
+
+Prosimy o zapoznanie się z dokumentem w wolnej chwili do końca miesiąca. W razie pytań prawnych zapraszamy na otwarty dyżur w środę na firmowym komunikatorze.
+
+Pozdrawiamy,
+Dział Prawny","Środa, 09:40","[{""label"":""Przeczytaj regulamin w intranecie"",""url"":""https://intranet.firma.example.invalid/dokumenty/praca-zdalna"",""httpsNote"":""Link prowadzi do wewnętrznej poddomeny intranet w firmowej domenie firma.example.invalid."",""isSuspicious"":false}]",[],safe,"[{""title"":""Spójna domena nadawcy i intranetu"",""explanation"":""Adres prawny@firma.example.invalid oraz link intranet.firma.example.invalid należą do tej samej firmowej domeny.""},{""title"":""Brak pilnej presji i brak formularza hasła"",""explanation"":""Wiadomość daje czas do końca miesiąca i odsyła pytania na firmowy komunikator.""}]","[""Zawsze sprawdzaj, czy poddomena intranetu rzeczywiście kończy się właściwą domeną główną Twojej firmy.""]",praca,advanced,true
+Bank Wspólny — powiadomienia,powiadomienia@bankwspolny.example.invalid,"Prawidłowo skonstruowane powiadomienie bankowe: właściwa domena banku, brak linków logowania i wyraźne odesłanie do ręcznego wejścia w bankowość.",klient@example.invalid,Roczne zestawienie opłat za 2026 rok jest gotowe w bankowości,"Dzień dobry,
+
+W Twojej skrzynce wiadomości w bankowości internetowej udostępniliśmy ustawowe zestawienie opłat za prowadzenie rachunku za miniony rok.
+
+Dokument ma charakter wyłącznie informacyjny. Aby go pobrać, zaloguj się samodzielnie w aplikacji mobilnej lub wpisując adres banku w przeglądarce — ta wiadomość nie zawiera linków logowania.
+
+Bank Wspólny","Dzisiaj, 08:10",[],[],safe,"[{""title"":""Brak linku logowania i brak załączników"",""explanation"":""Wiadomość informuje o dokumencie w systemie bankowym bez podsuwania zewnętrznego przycisku logowania.""},{""title"":""Dokładna, niezmieniona domena banku"",""explanation"":""Adres bankwspolny.example.invalid nie zawiera podejrzanych dopisków typu „-weryfikacja” ani „-bezpieczenstwo”.""}]","[""Do bankowości internetowej zawsze wchodź ręcznie lub przez oficjalną aplikację, nawet gdy komunikat wygląda wiarygodnie.""]",bankowość,advanced,true
+Dział Finansów — Firma,finanse@firma.example.invalid,Rutynowe przypomnienie o rozliczeniu delegacji z oficjalnej domeny firmowej z linkiem do wewnętrznego systemu finansowego.,pracownik@firma.example.invalid,Przypomnienie: rozliczenie wyjazdów służbowych za listopad,"Cześć,
+
+Przypominamy o uzupełnieniu rachunków za listopadowe delegacje w naszym systemie finansowym do piątku do godz. 15:00.
+
+Skany faktur dodajemy bezpośrednio w panelu rozliczeń — nie wysyłaj proszę danych kart firmowych w odpowiedzi na ten e-mail.
+
+Pozdrawiamy,
+Dział Finansów","Czwartek, 10:05","[{""label"":""Otwórz panel rozliczeń delegacji"",""url"":""https://finanse.firma.example.invalid/delegacje"",""httpsNote"":""Link prowadzi do wewnętrznej poddomeny finanse w firmowej domenie."",""isSuspicious"":false}]",[],safe,"[{""title"":""Wewnętrzna domena i brak prośby o dane karty"",""explanation"":""Wiadomość pochodzi z domeny firmy i wyraźnie prosi, aby nie wysyłać danych kart e-mailem.""},{""title"":""Brak nietypowego przelewu zewnętrznego"",""explanation"":""Treść dotyczy standardowej procedury rozliczeniowej, a nie pilnego przelewu do nowego kontrahenta.""}]","[""Wewnętrzne linki zawsze weryfikuj pod kątem literówek i dodatkowych myślników w głównej domenie.""]",finanse,advanced,true
+Kancelaria Notarialna Kowalczyk,kancelaria@notariusz-kowalczyk.example.invalid,"Spójna domena kancelarii, bezpieczny projekt dokumentu PDF oraz brak linków i próśb o pilne przelewy przed spotkaniem.",klient@example.invalid,Projekt pełnomocnictwa przed piątkowym spotkaniem w kancelarii,"Dzień dobry,
+
+W załączniku przesyłam do wglądu projekt pełnomocnictwa przygotowany przed naszym piątkowym spotkaniem o godz. 11:00.
+
+Proszę o sprawdzenie poprawności danych osobowych oraz zabranie ze sobą ważnego dowodu osobistego. Ewentualne uwagi wprowadzimy na miejscu przed podpisaniem aktu.
+
+Z poważaniem,
+Jan Kowalczyk — Kancelaria Notarialna","Wczoraj, 16:30",[],"[{""displayName"":""Projekt_pelnomocnictwa.pdf"",""realName"":""Projekt_pelnomocnictwa.pdf"",""size"":""132 KB"",""explanation"":""Zwykły dokument PDF bez makr i bez ukrytego rozszerzenia."",""isSuspicious"":false}]",safe,"[{""title"":""Brak żądania zaliczki ani skanu dowodu mailem"",""explanation"":""Notariusz prosi o okazanie dowodu na miejscu, a nie o przesłanie jego zdjęcia w odpowiedzi.""},{""title"":""Czysty załącznik PDF"",""explanation"":""Rzeczywista nazwa pliku kończy się na .pdf i jest zgodna z nazwą wyświetlaną.""}]","[""Nie wysyłaj skanów dowodu osobistego na niezweryfikowane adresy e-mail — w razie wątpliwości zadzwoń do kancelarii.""]",usługi publiczne,advanced,true
+Zespół DevOps — Firma,devops@firma.example.invalid,"Zapowiedź planowanej rotacji kluczy z firmowego adresu, 10-dniowy zapas czasu, link do wewnętrznej dokumentacji i wyraźny zakaz przesyłania kluczy prywatnych.",programista@firma.example.invalid,Planowana rotacja kluczy SSH na środowisku testowym (za 10 dni),"Cześć,
+
+Za 10 dni przeprowadzimy rutynową rotację kluczy dostępowych SSH na serwerach testowych zgodnie z polityką bezpieczeństwa.
+
+Instrukcję wygenerowania nowej pary kluczy i dodania klucza publicznego znajdziesz w wewnętrznej dokumentacji. Przypominamy: nigdy nie przesyłaj klucza prywatnego ani hasła przez e-mail ani komunikator.
+
+Zespół DevOps","Wtorek, 14:00","[{""label"":""Instrukcja rotacji kluczy SSH"",""url"":""https://docs.firma.example.invalid/devops/rotacja-ssh"",""httpsNote"":""Link prowadzi do wewnętrznej poddomeny docs w firmowej domenie firma.example.invalid."",""isSuspicious"":false}]",[],safe,"[{""title"":""10-dniowy termin i brak prośby o dane poufne"",""explanation"":""Wiadomość nie wywiera panicznej presji i wyraźnie przypomina o nieudostępnianiu klucza prywatnego.""},{""title"":""Spójność domeny firmowej"",""explanation"":""Zarówno nadawca, jak i link do dokumentacji należą do domeny firma.example.invalid.""}]","[""Prawdziwy zespół IT lub DevOps nigdy nie prosi o przesłanie hasła, kodu MFA ani klucza prywatnego.""]",konta i bezpieczeństwo,advanced,true
+Fundacja Pomocna Dłoń — podsumowanie,darczyncy@fundacja-dlon.example.invalid,"Neutralne zestawienie rocznych darowizn w bezpiecznym PDF ze spójnej domeny fundacji, bez linków płatniczych ani próśb o dane.",darczynca@example.invalid,Roczne zestawienie darowizn za 2026 rok do rozliczenia PIT,"Dzień dobry,
+
+Dziękujemy za regularne wsparcie naszej fundacji w 2026 roku. W załączniku przesyłamy zbiorcze zestawienie przekazanych darowizn, które może ułatwić roczne rozliczenie podatkowe.
+
+Wiadomość ma charakter informacyjny — nie wymaga żadnej odpowiedzi ani wpłaty.
+
+Z wyrazami wdzięczności,
+Fundacja Pomocna Dłoń","Poniedziałek, 10:20",[],"[{""displayName"":""Zestawienie_darowizn_2026.pdf"",""realName"":""Zestawienie_darowizn_2026.pdf"",""size"":""112 KB"",""explanation"":""Bezpieczny dokument PDF ze zgodną nazwą wyświetlaną i rzeczywistą."",""isSuspicious"":false}]",safe,"[{""title"":""Brak linków do logowania i płatności"",""explanation"":""Wiadomość nie kieruje na żaden formularz ani nie prosi o numer PESEL lub dane bankowe.""},{""title"":""Spójny nadawca i czysty plik PDF"",""explanation"":""Domena odpowiada nazwie fundacji, a załącznik ma pojedyncze rozszerzenie .pdf.""}]","[""Przed uwzględnieniem zestawienia w rozliczeniu PIT porównaj kwoty z historią własnych przelewów w banku.""]",finanse,advanced,true
+Księgowość — faktura,faktura@rozliczenia-dostawcy.example.invalid,"Adres nadawcy nie pasuje do stałego kontrahenta, a załącznik ukrywa plik wykonywalny pod podwójnym rozszerzeniem.",biuro@firma.example.invalid,Zaległa faktura FV/2026/918 — pilne przed windykacją,"Dzień dobry,
+
+W załączniku przesyłamy duplikat zaległej faktury za usługi IT. Ze względu na zamknięcie okresu prosimy o uregulowanie należności dzisiaj do 16:00, aby uniknąć przekazania sprawy do windykacji.","Dzisiaj, 10:17",[],"[{""displayName"":""Faktura_FV_2026_918.pdf"",""realName"":""Faktura_FV_2026_918.pdf.exe"",""size"":""24 KB"",""explanation"":""Podwójne rozszerzenie .pdf.exe ukrywa program wykonywalny mogący zainstalować złośliwe oprogramowanie."",""isSuspicious"":true}]",suspicious,"[{""title"":""Podwójne rozszerzenie załącznika"",""explanation"":""Rzeczywista nazwa pliku kończy się na .exe, mimo że nazwa wyświetlana sugeruje dokument PDF.""},{""title"":""Presja windykacyjna"",""explanation"":""Straszenie przekazaniem sprawy do windykacji tego samego dnia ma wymusić szybkie otwarcie pliku.""}]","[""Zawsze sprawdzaj rzeczywiste rozszerzenie załącznika przed otwarciem."",""Zaległe faktury potwierdzaj u dostawcy znanym kanałem kontaktu.""]",faktury,advanced,true
+Marek Kowalski (Prezes Zarządu),m.kowalski@firma-zarzad.example.invalid,Klasyczny atak BEC (podszycie pod przełożonego): domena „firma-zarzad” różni się od właściwej domeny firmowej „firma”.,pracownik@firma.example.invalid,Pilny przelew jeszcze przed 15:00 — poufne,"Cześć,
+
+Jestem właśnie na spotkaniu z inwestorem i nie mogę rozmawiać przez telefon.
+
+Potrzebuję, żebyś pilnie zlecił przelew na 38 500 zł dla nowego doradcy przed sesją o 15:00. Ze względu na poufność transakcji nie konsultuj tego jeszcze z działem prawnym — dane do przelewu wyślę w odpowiedzi, jak potwierdzisz, że jesteś przy komputerze.
+
+Marek","Dzisiaj, 13:48",[],[],suspicious,"[{""title"":""Subtelnie zmieniona domena nadawcy"",""explanation"":""Adres firma-zarzad.example.invalid nie jest firmową domeną firma.example.invalid.""},{""title"":""Izolacja ofiary i zakaz weryfikacji"",""explanation"":""Twierdzenie, że nadawca nie może rozmawiać, oraz prośba o poufność i pominięcie procedur to znak rozpoznawczy ataku BEC.""}]","[""Nietypowe prośby o pilny przelew od przełożonego zawsze potwierdzaj drugim kanałem (np. oddzwaniając na znany numer).""]",praca,advanced,true
+Kwarantanna Poczty — raport dzienny,kwarantanna@poczta-ochrona.example.invalid,"Domena „poczta-ochrona” podszywa się pod firmowy filtr antyspamowy, a załącznik .html służy do wyłudzenia hasła lokalnie w przeglądarce.",pracownik@firma.example.invalid,3 zablokowane wiadomości wymagają Twojej decyzji,"Automatyczny filtr bezpieczeństwa zatrzymał 3 wiadomości przychodzące (w tym od działu księgowości).
+
+Otwórz załączony raport HTML i zaloguj się swoimi danymi firmowymi, aby zwolnić wiadomości do skrzynki odbiorczej przed automatycznym usunięciem o północy.","Dzisiaj, 08:55",[],"[{""displayName"":""Raport_kwarantanny.html"",""realName"":""Raport_kwarantanny.html"",""size"":""14 KB"",""explanation"":""Załącznik HTML otwiera lokalną stronę w przeglądarce, która często imituje ekran logowania i przesyła hasło atakującemu."",""isSuspicious"":true}]",suspicious,"[{""title"":""Załącznik w formacie .html z formularzem logowania"",""explanation"":""Prawdziwe raporty kwarantanny nie wymagają wpisywania hasła w załączonym pliku HTML.""},{""title"":""Obca domena systemu pocztowego"",""explanation"":""Nadawca poczta-ochrona.example.invalid nie należy do firmowej infrastruktury firma.example.invalid.""}]","[""Traktuj załączniki .html i .htm z dużą ostrożnością — są często używane do omijania filtrów linków.""]",konta i bezpieczeństwo,advanced,true
+e-Sąd — doręczenie elektroniczne,doreczenia@esad-wezwanie.example.invalid,"Podszycie pod portal sądowy z nieoficjalną domeną oraz załącznikiem archiwum ZIP, które może zawierać złośliwy skrypt.",odbiorca@example.invalid,Zawiadomienie o rozprawie — sygn. akt VI Nc 4102/26,"Szanowny Odbiorco,
+
+W systemie zarejestrowano wezwanie do zapłaty w sprawie o sygnaturze VI Nc 4102/26.
+
+Prosimy o niezwłoczne zapoznanie się z treścią nakazu w załączonym archiwum ZIP. Brak reakcji w ciągu 48 godzin spowoduje nadanie klauzuli wykonalności.","Dzisiaj, 09:20",[],"[{""displayName"":""Nakaz_zaplaty_VI_Nc_4102.pdf"",""realName"":""Nakaz_zaplaty_VI_Nc_4102.zip"",""size"":""312 KB"",""explanation"":""Załącznik podaje się za PDF, lecz w rzeczywistości jest archiwum ZIP często używanym do przemycania plików .js lub .lnk."",""isSuspicious"":true}]",suspicious,"[{""title"":""Niezgodność nazwy wyświetlanej i rzeczywistej"",""explanation"":""Plik udaje dokument .pdf, ale ma rozszerzenie .zip.""},{""title"":""Nieoficjalna domena i 48-godzinna groźba"",""explanation"":""Sądy nie wysyłają nakazów zapłaty w plikach ZIP z komercyjnie brzmiących domen.""}]","[""Pisma sądowe weryfikuj wyłącznie po samodzielnym zalogowaniu się na oficjalnym portalu informacyjnym sądów.""]",urzędy,advanced,true
+Dział Bezpieczeństwa — Bank Wspólny,powiadomienia@logowanie.bankwspolny-weryfikacja.example.invalid,"Podstępna domena z nazwą banku w poddomenie/fragmencie nazwy: właściwa domena to bankwspolny-weryfikacja.example.invalid, a nie bankwspolny.example.invalid.",klient@example.invalid,Potwierdź anulowanie przelewu BLIK na kwotę 2 490 zł,"Dzień dobry,
+
+Zarejestrowaliśmy zlecenie przelewu natychmiastowego na kwotę 2 490,00 zł do nieznanego odbiorcy.
+
+Jeśli nie zlecałeś tej transakcji, skorzystaj z poniższego formularza weryfikacji w ciągu 15 minut, aby zablokować przelew i cofnąć autoryzację.","Dzisiaj, 14:05","[{""label"":""Anuluj nieautoryzowany przelew"",""url"":""https://logowanie.bankwspolny-weryfikacja.example.invalid/anuluj"",""httpsNote"":""Mimo szyfrowania HTTPS główna domena to bankwspolny-weryfikacja.example.invalid, a nie domena banku."",""isSuspicious"":true,""suspiciousDomainPart"":""bankwspolny-weryfikacja.example.invalid""}]",[],suspicious,"[{""title"":""Fałszywa domena wyglądająca na oficjalną"",""explanation"":""Dopisek „-weryfikacja” zmienia główną domenę na zupełnie inną niż bankwspolny.example.invalid.""},{""title"":""Wykorzystanie strachu przed utratą pieniędzy"",""explanation"":""15-minutowe okno na „anulowanie przelewu” ma zmusić ofiarę do szybkiego wpisania danych logowania.""}]","[""Sprawdź historię transakcji bezpośrednio w aplikacji banku lub zadzwoń na oficjalną infolinię."",""Czytaj domenę od prawej strony — liczy się główna nazwa domeny, a nie słowa przed myślnikiem lub kropką.""]",bankowość,advanced,true
+Hurtownia BiuroPlus — rozliczenia,rozliczenia@hurtownia-biuro-pl.example.invalid,"Atak typu Vendor Email Compromise: obca domena z dopiskiem „-pl” podszywa się pod dostawcę, żąda nagłej zmiany numeru rachunku przed przelewem i dołącza dokument Word z makrami (.docm).",ksiegowosc@firma.example.invalid,Aktualizacja numeru konta bankowego — prośba przed dzisiejszym przelewem,"Dzień dobry,
+
+W związku z trwającym audytem w naszym dotychczasowym banku uprzejmie prosimy o skierowanie dzisiejszej płatności za fakturę FV/12/402 na nasz tymczasowy rachunek techniczny.
+
+Zaktualizowane oświadczenie z nowym numerem konta zamieszczamy w załączonym dokumencie — po otwarciu prosimy o włączenie edycji, aby wyświetlić pieczęć księgową.
+
+Pozdrawiamy,
+Dział Rozliczeń BiuroPlus","Dzisiaj, 11:34",[],"[{""displayName"":""Oswiadczenie_zmiana_rachunku.docx"",""realName"":""Oswiadczenie_zmiana_rachunku.docm"",""size"":""92 KB"",""explanation"":""Plik udaje zwykły dokument .docx, ale w rzeczywistości jest plikiem .docm obsługującym makra mogące uruchomić złośliwy kod."",""isSuspicious"":true}]",suspicious,"[{""title"":""Nagła prośba o zmianę rachunku przed przelewem"",""explanation"":""Przekierowanie płatności na „tymczasowy rachunek techniczny” w ostatniej chwili to klasyczny schemat wyłudzenia przelewów firmowych.""},{""title"":""Ukryte rozszerzenie .docm z makrami"",""explanation"":""Rzeczywista nazwa pliku kończy się na .docm, a treść nakłania do włączenia edycji/makr.""}]","[""Każdą prośbę o zmianę numeru konta kontrahenta potwierdzaj telefonicznie pod numerem zapisanym wcześniej w umowie."",""Nie uruchamiaj makr w dokumentach .docm i .xlsm otrzymanych e-mailem.""]",faktury,advanced,true
+Panel Chmurowy — wygasający token SSO,sso@logowanie.firma-auth.example.invalid,"Podstępna domena z nazwą firmy przed myślnikiem: główna domena to firma-auth.example.invalid, a nie firmowa domena firma.example.invalid.",pracownik@firma.example.invalid,Wymagane odświeżenie sesji SSO — wygaśnięcie za 20 minut,"Cześć,
+
+Twój token jednokrotnego logowania (SSO) wymaga pilnego odnowienia po migracji serwera poczty i kalendarza.
+
+Jeśli nie zatwierdzisz sesji w ciągu 20 minut i nie wpiszesz bieżącego 6-cyfrowego kodu z aplikacji uwierzytelniającej, utracisz dostęp do spotkań oraz plików zespołowych.","Dzisiaj, 13:22","[{""label"":""Odśwież sesję SSO teraz"",""url"":""https://logowanie.firma-auth.example.invalid/sso/verify"",""httpsNote"":""Mimo HTTPS główna domena to firma-auth.example.invalid, a nie właściwa domena firmy."",""isSuspicious"":true,""suspiciousDomainPart"":""firma-auth.example.invalid""}]",[],suspicious,"[{""title"":""Podszycie przez domenę z myślnikiem"",""explanation"":""Adres logowanie.firma-auth.example.invalid należy do obcej domeny firma-auth, a nie do firma.example.invalid.""},{""title"":""Wymuszenie podania kodu MFA pod presją 20 minut"",""explanation"":""Wyłudzenie 6-cyfrowego kodu jednorazowego na podstawionej stronie pozwala atakującemu przejąć aktywną sesję.""}]","[""Sprawdzaj główną domenę linku przed wpisaniem hasła lub kodu MFA — samo słowo „firma” przed myślnikiem nie czyni adresu bezpiecznym.""]",konta i bezpieczeństwo,advanced,true
+InPost Obsługa Przesyłek,powiadomienia@inpost-dostawa-pl.com,Fałszywa domena podszywająca się pod InPost (oficjalna to inpost.pl).,jan.kowalski@firma-example.pl,"Paczka nr PL92837461 zatrzymana w magazynie - wymagana dopłata 4,99 zł","Szanowny Kliencie,
+
+Twoja przesyłka nie mogła zostać doręczona z powodu błędnego adresu. Ureguluj drobną dopłatę w wysokości 4,99 zł w ciągu 24 godzin, aby uniknąć zwrotu do nadawcy.
+
+Pozdrawiamy,
+Zespół InPost",2026-12-10 08:14,[],[],suspicious,[],"[""Sprawdź status przesyłki bezpośrednio w aplikacji InPost Mobile lub na stronie inpost.pl.""]",Kurierzy,beginner,true
+PKO Bank Polski - Bezpieczeństwo,alert@pkobp-weryfikacja.net,Bank nie korzysta z domeny .net ani nie wysyła linków do odblokowania konta.,anna.nowak@firma-example.pl,Pilne: Zablokowaliśmy dostęp do Twojego konta iPKO,"Szanowny Kliencie,
+
+Wykryliśmy nieautoryzowane logowanie z nowego urządzenia w Warszawie. Potwierdź swoją tożsamość niezwłocznie, aby odblokować dostęp do środków.
+
+Dział Bezpieczeństwa",2026-12-11 19:42,[],[],suspicious,[],"[""Nigdy nie loguj się do banku przez link w e-mailu. Wpisz adres ręcznie w przeglądarce.""]",Bankowość,intermediate,true
+Dział Kadr i Płac (HR),hr@firma-wewnetrzna-aktualizacja.pl,Zewnętrzna domena udająca wewnętrzny dział HR firmy.,piotr.zielinski@firma-example.pl,Nowa siatka płac i premie świąteczne 2026 - zapoznaj się,"Cześć,
+
+W załączniku znajdziesz zaktualizowaną tabelę wynagrodzeń obowiązującą od stycznia. Prosimy o zalogowanie się kontem służbowym w celu potwierdzenia odbioru dokumentu.
+
+Pozdrawiamy,
+Dział HR",2026-12-12 10:05,[],[],suspicious,[],"[""W razie wątpliwości skontaktuj się z działem HR przez firmowy komunikator lub telefonicznie.""]",HR i płace,advanced,true
+mObywatel / gov.pl,powiadomienie@gov-e-uslugi.org,"Polskie instytucje rządowe używają wyłącznie domeny .gov.pl, a nie .org.",maria.wisniewska@firma-example.pl,Masz nową wiadomość w skrzynce e-Doręczeń - mandat karny,"Dzień dobry,
+
+W Twoim profilu pojawiło się wezwanie do zapłaty z tytułu wykroczenia drogowego. Brak płatności w terminie 3 dni spowoduje wszczęcie postępowania egzekucyjnego.
+
+System e-Doręczeń",2026-12-13 14:20,[],[],suspicious,[],"[""Zaloguj się bezpośrednio na oficjalnym portalu gov.pl lub w aplikacji mObywatel.""]",Urzędy,intermediate,true
+IT Helpdesk,support@m365-reset-hasla.pl,Domena zewnętrzna podszywająca się pod Microsoft 365 i firmowe IT.,tomasz.kaminski@firma-example.pl,Twoje hasło do poczty wygasa dzisiaj o 17:00,"Automatyczne powiadomienie:
+
+Twoje hasło służbowe straci ważność za kilka godzin. Aby zachować ciągłość pracy i nie stracić dostępu do poczty, kliknij poniższy link i wprowadź obecne hasło.",2026-12-14 11:30,[],[],suspicious,[],"[""Dział IT nigdy nie prosi o podanie obecnego hasła przez link z wiadomości e-mail.""]",IT i konto,beginner,true
+Allegro Finanse,rozliczenia@allegro-centrum-pomocy.info,Fałszywa domena .info zamiast oficjalnej allegro.pl.,katarzyna.lewandowska@firma-example.pl,Zwrot środków za anulowane zamówienie #8849201,"Dzień dobry,
+
+Sprzedający anulował Twoje zamówienie. Aby otrzymać natychmiastowy zwrot 349,00 zł na kartę, uzupełnij formularz weryfikacyjny pod poniższym linkiem.",2026-12-15 16:08,[],[],suspicious,[],"[""Zwroty na platformach zakupowych są realizowane automatycznie bez podawania danych karty.""]",Zakupy online,intermediate,true
+Marek Kowalski (Prezes),m.kowalski.ceo@gmail.com,Prywatny adres Gmail użyty do podszycia się pod przełożonego (CEO Fraud).,ksiegowosc@firma-example.pl,Szybka prośba - jestem na spotkaniu,"Cześć,
+
+Potrzebuję pilnej przysługi. Jestem teraz na ważnym spotkaniu z inwestorami i nie mogę rozmawiać. Czy możesz szybko opłacić fakturę proforma dla naszego nowego kontrahenta? Odezwij się od razu mailem.
+
+Marek",2026-12-16 09:50,[],[],suspicious,[],"[""Zawsze potwierdzaj nietypowe prośby o płatność innym kanałem, np. telefonicznie.""]",CEO Fraud,advanced,true
+PGE Obrót S.A.,faktury@pge-energiapl.com,Fałszywa domena podszywająca się pod dostawcę energii.,adam.wojcik@firma-example.pl,Wezwanie do zapłaty - zagrożenie odłączeniem energii,"Dzień dobry,
+
+Odnotowaliśmy zaległość w wysokości 142,80 zł na Twoim koncie rozliczeniowym. Brak wpłaty do jutra będzie skutkował wstrzymaniem dostaw prądu.",2026-12-16 15:12,[],[],suspicious,[],"[""Sprawdź saldo i historię faktur bezpośrednio w swoim panelu klienta (eBOK).""]",Rachunki,beginner,true
+Netflix Polska,billing@netflix-odnowienie.net,"Oficjalne wiadomości Netflix pochodzą z domeny netflix.com, a nie netflix-odnowienie.net.",ewa.kaczmarek@firma-example.pl,Problem z płatnością za Twoją subskrypcję,"Cześć,
+
+Nie udało się pobrać opłaty za kolejny miesiąc. Zaktualizuj dane karty płatniczej, aby nie stracić dostępu do ulubionych filmów i seriali.",2026-12-17 18:03,[],[],suspicious,[],"[""Zamiast klikać link w wiadomości, zaloguj się ręcznie w aplikacji lub przeglądarce.""]",Subskrypcje,beginner,true
+Księgowość - Faktury,faktury@dostawca-biurowy-24.pl,Nieznana domena wysyłająca prośbę o zmianę numeru rachunku bankowego.,finanse@firma-example.pl,Korekta faktury FV/2026/12/084 - zmiana numeru konta,"Dzień dobry,
+
+Przesyłamy skorygowaną fakturę za materiały biurowe za grudzień. W związku ze zmianą banku prosimy o kierowanie przelewów na nowy numer rachunku podany w załączniku.",2026-12-18 08:45,[],[],suspicious,[],"[""Każdą zmianę numeru konta dostawcy weryfikuj telefonicznie pod wcześniej znanym numerem.""]",Faktury,advanced,true
+ZUS - Platforma Usług Elektronicznych,pue@zus-powiadomienia-pl.info,"Oficjalna domena ZUS to zus.pl (oraz gov.pl), a nie domena .info z myślnikami.",jan.kowalski@firma-example.pl,"Ważne: Zwrot nadpłaty składek ZUS (1 240,50 zł)","Dzień dobry,
+
+W wyniku rocznego rozliczenia na Twoim koncie płatnika stwierdzono nadpłatę w wysokości 1 240,50 zł. Aby zlecić przelew na swoje konto, potwierdź dane w formularzu weryfikacyjnym.
+
+Zespół PUE ZUS",2026-12-18 09:12,[],[],suspicious,[],"[""Sprawdź saldo składek bezpośrednio po ręcznym zalogowaniu na pue.zus.pl.""]",Urzędy,beginner,true
+Google Drive,share-noreply@docs-udostepnianie.com,"Wiadomość nie pochodzi z domeny google.com, lecz z podejrzanej domeny zewnętrznej.",anna.nowak@firma-example.pl,Piotr Nowak udostępnił Ci plik: Raport_Finansowy_Q4.xlsx,"Cześć,
+
+Piotr Nowak udostępnił Ci poufny dokument do wglądu i komentarza. Link wygaśnie za 24 godziny.
+
+Otwórz dokument w przeglądarce.",2026-12-17 14:35,[],[],suspicious,[],"[""Najedź kursorem na link przed kliknięciem i sprawdź, czy prowadzi do prawdziwej usługi.""]",IT i konto,intermediate,true
+DHL Express,dostawa@dhl-odprawa-celna.org,"DHL używa domeny dhl.com / dhl.pl, a nie domeny .org.",tomasz.kaminski@firma-example.pl,Przesyłka międzynarodowa zatrzymana w urzędzie celnym,"Szanowny Kliencie,
+
+Twoja paczka z zagranicy wymaga uiszczenia opłaty celnej w wysokości 12,40 zł przed przekazaniem kurierowi. W przeciwnym razie przesyłka zostanie odesłana.",2026-12-15 11:20,[],[],suspicious,[],"[""Zweryfikuj przesyłkę w oficjalnym systemie śledzenia na dhl.com.pl.""]",Kurierzy,beginner,true
+Dział Rekrutacji - Talent,rekrutacja@praca-zdalna-oferta24.pl,"Ogólna, podejrzana domena wysyłająca nierealistyczną ofertę pracy.",katarzyna.lewandowska@firma-example.pl,Propozycja pracy zdalnej: 8 500 zł netto / tydzień (2h dziennie),"Dzień dobry,
+
+Otrzymaliśmy Twoje dane z bazy kandydatów. Szukamy osób do prostego oceniania produktów w sieci. Praca całkowicie zdalna, brak wymaganego doświadczenia. Pobierz załącznik z formularzem zgłoszeniowym.",2026-12-14 16:40,[],[],suspicious,[],"[""Nie otwieraj załączników z archiwów .zip od nieznanych rekruterów.""]",Rekrutacja,beginner,true
+mBank Powiadomienia,info@mbank-aktualizacja-aplikacji.pl,"Oficjalna domena mBanku to mbank.pl, a nie domena z dopiskiem aktualizacji.",adam.wojcik@firma-example.pl,Wymagana aktualizacja certyfikatu bezpieczeństwa w aplikacji mobilnej,"Dzień dobry,
+
+Od jutra stara wersja aplikacji mobilnej przestanie działać. Aby zachować dostęp do bankowości, pobierz nowy certyfikat bezpieczeństwa i potwierdź go logowaniem.",2026-12-13 08:05,[],[],suspicious,[],"[""Nigdy nie instaluj aktualizacji bankowych z linków w wiadomościach e-mail.""]",Bankowość,intermediate,true
+Microsoft Teams,notifications@teams-voicemail-alert.net,Podszywanie się pod powiadomienie z Microsoft Teams z obcej domeny .net.,maria.wisniewska@firma-example.pl,Masz 2 nieodsłuchane wiadomości głosowe (01:24),"Dzień dobry,
+
+Ktoś zostawił Ci wiadomość głosową w Microsoft Teams. Kliknij poniżej i zaloguj się swoim kontem służbowym, aby odsłuchać nagranie.",2026-12-12 13:18,[],[],suspicious,[],"[""Sprawdź nieodebrane połączenia i wiadomości bezpośrednio w aplikacji Microsoft Teams.""]",IT i konto,advanced,true
+Urząd Skarbowy - e-Urząd,wezwanie@podatki-gov-pl.com,Domena kończy się na .com zamiast .gov.pl.,piotr.zielinski@firma-example.pl,Pilne wezwanie do wyjaśnienia rozbieżności w PIT,"Szanowny Podatniku,
+
+Wykryto błąd w deklaracji podatkowej za poprzedni rok. Zapoznaj się z protokołem w załączniku i prześlij korektę w ciągu 48 godzin, aby uniknąć kary finansowej.",2026-12-11 07:55,[],[],suspicious,[],"[""Nigdy nie uruchamiaj makr w dokumentach pobranych z niesprawdzonych źródeł.""]",Urzędy,intermediate,true
+Dział Marketingu - Ankieta,ankieta@nagroda-swiateczna-firma.pl,Zewnętrzna domena wykorzystująca motyw świątecznych bonów pracowniczych.,ewa.kaczmarek@firma-example.pl,Odbierz bon na 500 zł na święta - krótka ankieta dla pracowników,"Cześć,
+
+Z okazji zbliżających się świąt przygotowaliśmy bony podarunkowe dla wszystkich pracowników. Wypełnij krótką ankietę (2 minuty) i potwierdź swoje dane logowania do intranetu, aby odebrać kod.",2026-12-16 12:00,[],[],suspicious,[],"[""Informacje o benefitach świątecznych zawsze publikowane są w oficjalnym intranecie firmy.""]",HR i płace,intermediate,true
+Orange Polska,faktury@orange-platnosci-online.net,"Oficjalna domena operatora to orange.pl, a nie .net.",jan.kowalski@firma-example.pl,Ostatnie przypomnienie: Nieopłacona faktura za telefon,"Dzień dobry,
+
+Twoja faktura nr 2026/12/4419 na kwotę 89,90 zł jest przeterminowana. Jeśli płatność nie zostanie uregulowana dzisiaj, połączenia wychodzące zostaną zablokowane.",2026-12-14 09:44,[],[],suspicious,[],"[""Sprawdź status faktur w aplikacji Mój Orange lub po ręcznym zalogowaniu na orange.pl.""]",Rachunki,beginner,true
+Anna Nowak (Dyrektor Operacyjny),anna.nowak.zarzad@outlook.com,Prywatne konto Outlook użyte do podszycia się pod przełożoną (CEO Fraud).,jan.kowalski@firma-example.pl,Karty podarunkowe dla zespołu - poufne,"Cześć,
+
+Potrzebuję Twojej pomocy w przygotowaniu niespodzianki dla naszych najlepszych klientów. Kup proszę 5 kart podarunkowych Allegro po 200 zł każda i prześlij mi kody w odpowiedzi. Zwrócę koszty z działu finansów wieczorem. Nie wspominaj nikomu, to ma być niespodzianka.",2026-12-17 16:50,[],[],suspicious,[],"[""Prośby o zakup kart podarunkowych i wysłanie kodów e-mailem to niemal zawsze oszustwo.""]",CEO Fraud,advanced,true
+LinkedIn,messages-noreply@linkedin-mail-verify.com,Domena zewnętrzna podszywająca się pod powiadomienia LinkedIn.,anna.nowak@firma-example.pl,Ważne: Twoje konto zostało tymczasowo ograniczone,"Cześć,
+
+Wykryliśmy nietypową aktywność na Twoim profilu zawodowym. Zweryfikuj swoją tożsamość w ciągu 24 godzin, w przeciwnym razie Twój profil zostanie trwale usunięty.",2026-12-10 20:15,[],[],suspicious,[],"[""Zaloguj się bezpośrednio na linkedin.com bez klikania linków z wiadomości.""]",Subskrypcje,intermediate,true
+Dział Techniczny - Poczta,admin@skrzynka-limit-przekroczony.pl,Zewnętrzna domena udająca administratora serwera pocztowego.,tomasz.kaminski@firma-example.pl,Uwaga: Twoja skrzynka pocztowa osiągnęła 99% pojemności,"Twoja skrzynka jest prawie pełna. Nowe wiadomości mogą zostać odrzucone. Kliknij poniżej, aby bezpłatnie zwiększyć limit pamięci do 50 GB.",2026-12-09 14:10,[],[],suspicious,[],"[""Informacje o pojemności skrzynki sprawdzisz w ustawieniach swojego klienta poczty.""]",IT i konto,beginner,true
+OLX Płatności,pomoc@olx-odbierz-srodki.info,Fałszywa domena .info podszywająca się pod system płatności OLX.,katarzyna.lewandowska@firma-example.pl,Ktoś kupił Twój przedmiot! Odbierz pieniądze teraz,"Gratulacje! Kupujący opłacił Twoje ogłoszenie i czeka na wysyłkę. Aby otrzymać przelew na swoje konto, kliknij link poniżej i potwierdź dane karty bankowej.",2026-12-13 21:04,[],[],suspicious,[],"[""Do otrzymania przelewu za sprzedany przedmiot nigdy nie trzeba podawać kodu CVV ani daty ważności karty.""]",Zakupy online,beginner,true
+Logistyka i Magazyn,awizo@transport-paletowy-eu.com,Niezamówiona wiadomość o dostawie z załącznikiem archiwum.,ksiegowosc@firma-example.pl,List przewozowy i faktura za transport nr 9012/PL,"Dzień dobry,
+
+W załączniku przesyłamy skan listu przewozowego oraz fakturę VAT za jutrzejszą dostawę paletową. Prosimy o potwierdzenie obecności w magazynie.",2026-12-15 07:32,[],[],suspicious,[],"[""Nie otwieraj nieoczekiwanych archiwów .rar – mogą zawierać złośliwe oprogramowanie.""]",Faktury,intermediate,true
+Dział IT (Wewnętrzny),it-support@firma-example.pl,Oficjalna domena firmowa. Wiadomość nie zawiera podejrzanych linków ani prośby o podanie hasła.,wszyscy@firma-example.pl,Planowana przerwa techniczna VPN w sobotę (20:00–22:00),"Cześć,
+
+Przypominamy, że w najbliższą sobotę w godzinach 20:00–22:00 przeprowadzimy aktualizację zabezpieczeń serwera VPN. W tym czasie dostęp zdalny może być chwilowo niedostępny.
+
+Nie musicie podejmować żadnych działań. W razie pytań piszcie na nasz wewnętrzny kanał #it-help.
+
+Pozdrawiamy,
+Zespół IT",2026-12-17 10:00,[],[],safe,[],"[""Prawdziwe komunikaty IT mają charakter informacyjny i odsyłają do znanych kanałów wewnętrznych.""]",IT i konto,beginner,true
+Katarzyna Zielińska,katarzyna.zielinska@firma-example.pl,Wiadomość z oficjalnej domeny firmowej od znanej współpracowniczki dotycząca bieżącego projektu.,jan.kowalski@firma-example.pl,Re: Notatka ze spotkania z zespołem projektowym,"Cześć Jan,
+
+Dzięki za przesłanie podsumowania! Dopisałam dwa komentarze do harmonogramu na styczeń. Spotkamy się w środę o 10:00 w salce B, żeby omówić szczegóły.
+
+Do zobaczenia,
+Kasia",2026-12-16 14:22,[],[],safe,[],"[""Warto zwracać uwagę, czy ton i kontekst wiadomości pasują do dotychczasowej komunikacji.""]",Współpraca,beginner,true
+Dział Kadr (HR),hr@firma-example.pl,Oficjalny adres działu HR. Wiadomość ma charakter informacyjny i nie wymusza logowania przez link.,wszyscy@firma-example.pl,Przypomnienie: Wnioski urlopowe na przełom roku,"Dzień dobry,
+
+Prosimy o zaplanowanie i zgłoszenie urlopów na okres świąteczno-noworoczny w naszym standardowym systemie kadrowym do końca przyszłego tygodnia.
+
+Pozdrawiamy,
+Dział HR",2026-12-15 09:00,[],[],safe,[],"[""Bezpieczne wiadomości z HR nigdy nie proszą o podawanie hasła w zewnętrznym formularzu.""]",HR i płace,intermediate,true
+Biuro Podróży - Rezerwacje,rezerwacje@firma-example.pl,Wiadomość wewnętrzna z potwierdzeniem planowanego wyjazdu służbowego.,piotr.zielinski@firma-example.pl,Potwierdzenie rezerwacji hotelu na konferencję w Krakowie,"Cześć Piotr,
+
+Twoja rezerwacja hotelu na konferencję w dniach 14–16 stycznia została potwierdzona. Numer rezerwacji: KRA-2027-0412. Faktura została przekazana bezpośrednio do księgowości.
+
+Udanej podróży!
+Zespół Administracji",2026-12-14 13:45,[],[],safe,[],"[""Wiadomości informacyjne bez linków i próśb o dane są z reguły bezpieczne.""]",Administracja,intermediate,true
+Zespół Bezpieczeństwa,security@firma-example.pl,Wewnętrzne powiadomienie o cyklicznym szkoleniu z cyberbezpieczeństwa.,wszyscy@firma-example.pl,Nowy moduł szkoleniowy: Bezpieczna praca zdalna,"Cześć,
+
+Na naszej platformie szkoleniowej pojawił się nowy, 15-minutowy moduł poświęcony bezpiecznemu korzystaniu z publicznych sieci Wi-Fi. Możesz go ukończyć w dowolnym momencie do końca stycznia.
+
+Pozdrawiamy,
+Zespół Bezpieczeństwa",2026-12-12 09:30,[],[],safe,[],"[""W razie wątpliwości zawsze można otworzyć platformę szkoleniową bezpośrednio z zakładek w przeglądarce.""]",IT i konto,beginner,true
+Marek Kowalski,m.kowalski@firma-example.pl,Prawdziwy adres firmowy prezesa (w przeciwieństwie do wcześniejszego przykładu z Gmail).,wszyscy@firma-example.pl,Podsumowanie roku i życzenia świąteczne,"Drodzy,
+
+Dziękuję całemu zespołowi za ogromne zaangażowanie w 2026 roku. Życzę Wam spokojnych, radosnych świąt oraz dużo odpoczynku w gronie najbliższych.
+
+Do zobaczenia w nowym roku!
+Marek Kowalski",2026-12-18 11:00,[],[],safe,[],"[""Zawsze porównuj adres nadawcy z oficjalną domeną firmy.""]",Współpraca,advanced,true
