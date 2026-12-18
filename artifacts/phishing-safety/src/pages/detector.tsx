@@ -1,6 +1,6 @@
 import { useAnalyzeMessage } from '@workspace/api-client-react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, ArrowRight, LoaderCircle, ScanSearch, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, LoaderCircle, ScanSearch, ShieldAlert } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'wouter';
 import { z } from 'zod';
@@ -86,7 +86,7 @@ export default function Detector() {
       <header className="topbar">
         <nav className="container nav-wrap detector-nav" aria-label="Nawigacja główna">
           <Link className="brand" href="/" aria-label="PhishGuard — strona główna" data-testid="link-detector-home">
-            <span className="brand-mark"><ScanSearch size={18} strokeWidth={2.2} /></span>
+            <span className="brand-mark"><Eye size={21} strokeWidth={2.2} /></span>
             <span>PhishGuard</span>
           </Link>
           <Link className="detector-home-link" href="/" data-testid="link-back-home"><ArrowLeft size={15} /> Wróć do szkolenia</Link>
@@ -222,7 +222,7 @@ export default function Detector() {
       </main>
       <footer className="footer detector-footer">
         <div className="container footer-row">
-          <Link className="brand" href="/" data-testid="link-detector-footer-home"><span className="brand-mark"><ScanSearch size={17} /></span><span>PhishGuard</span></Link>
+          <Link className="brand" href="/" data-testid="link-detector-footer-home"><span className="brand-mark"><Eye size={20} strokeWidth={2.2} /></span><span>PhishGuard</span></Link>
           <span>Klasyfikator tekstu do nauki i testów.</span>
         </div>
       </footer>
