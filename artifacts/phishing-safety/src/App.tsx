@@ -171,17 +171,6 @@ function AppLayout({ children }: { children: ReactNode }) {
               Polityka prywatności
             </Button>
           </div>
-          <div className="footer-links">
-            <Link href="/szkolenie" data-testid="link-footer-training">
-              Szkolenie
-            </Link>
-            <Link href="/symulacja" data-testid="link-footer-simulation">
-              Symulacja
-            </Link>
-            <Link href="/sprawdz-maila" data-testid="link-footer-check-email">
-              Sprawdź maila
-            </Link>
-          </div>
         </div>
       </footer>
 
