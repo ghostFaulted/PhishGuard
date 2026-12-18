@@ -35,10 +35,15 @@ import type {
   AdminScenarioUpdate,
   AdminSessionStatus,
   AnalysisError,
+  GetSimulationSessionParams,
   HealthStatus,
   ListSimulationScenariosParams,
   MessageAnalysisInput,
-  MessageAnalysisResult
+  MessageAnalysisResult,
+  SimulationError,
+  SimulationEvaluationInput,
+  SimulationEvaluationResult,
+  SimulationSessionResponse
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -990,5 +995,185 @@ export const useImportSimulationScenarios = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getImportSimulationScenariosMutationOptions(options), queryClient);
+    }
+
+export const getGetSimulationSessionUrl = (params?: GetSimulationSessionParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/simulation/session?${stringifiedParams}` : `/api/simulation/session`
+}
+
+/**
+ * @summary Fetch a randomized set of active simulation scenarios without answers
+ */
+export const getSimulationSession = async (params?: GetSimulationSessionParams, options?: Parameters<typeof customFetch>[1]): Promise<SimulationSessionResponse> => {
+
+  return customFetch<SimulationSessionResponse>(getGetSimulationSessionUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSimulationSessionQueryKey = (params?: GetSimulationSessionParams,) => {
+    return [
+    `/api/simulation/session`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetSimulationSessionQueryOptions = <TData = Awaited<ReturnType<typeof getSimulationSession>>, TError = ErrorType<SimulationError>>(params?: GetSimulationSessionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSimulationSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSimulationSessionQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSimulationSession>>> = ({ signal }) => getSimulationSession(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSimulationSession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSimulationSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getSimulationSession>>>
+export type GetSimulationSessionQueryError = ErrorType<SimulationError>
+
+
+/** @summary Fetch a randomized set of active simulation scenarios without answers */
+export function useGetSimulationSession<TData = Awaited<ReturnType<typeof getSimulationSession>>, TError = ErrorType<SimulationError>>(
+ params: undefined |  GetSimulationSessionParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSimulationSession>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSimulationSession>>,
+          TError,
+          Awaited<ReturnType<typeof getSimulationSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Fetch a randomized set of active simulation scenarios without answers */
+export function useGetSimulationSession<TData = Awaited<ReturnType<typeof getSimulationSession>>, TError = ErrorType<SimulationError>>(
+ params?: GetSimulationSessionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSimulationSession>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSimulationSession>>,
+          TError,
+          Awaited<ReturnType<typeof getSimulationSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Fetch a randomized set of active simulation scenarios without answers */
+export function useGetSimulationSession<TData = Awaited<ReturnType<typeof getSimulationSession>>, TError = ErrorType<SimulationError>>(
+ params?: GetSimulationSessionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSimulationSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Fetch a randomized set of active simulation scenarios without answers */
+export function useGetSimulationSession<TData = Awaited<ReturnType<typeof getSimulationSession>>, TError = ErrorType<SimulationError>>(
+ params?: GetSimulationSessionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSimulationSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSimulationSessionQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getEvaluateSimulationSessionUrl = () => {
+
+
+
+
+  return `/api/simulation/evaluate`
+}
+
+/**
+ * @summary Evaluate player decisions against the scenario library
+ */
+export const evaluateSimulationSession = async (simulationEvaluationInput: SimulationEvaluationInput, options?: Parameters<typeof customFetch>[1]): Promise<SimulationEvaluationResult> => {
+
+  return customFetch<SimulationEvaluationResult>(getEvaluateSimulationSessionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(simulationEvaluationInput)
+  }
+);}
+
+
+
+
+
+export const getEvaluateSimulationSessionMutationKey = () => ['evaluateSimulationSession'] as const;
+
+export const getEvaluateSimulationSessionMutationOptions = <TError = ErrorType<SimulationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof evaluateSimulationSession>>, TError,EvaluateSimulationSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof evaluateSimulationSession>>, TError,EvaluateSimulationSessionMutationVariables, TContext> => {
+
+const mutationKey = getEvaluateSimulationSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof evaluateSimulationSession>>, EvaluateSimulationSessionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  evaluateSimulationSession(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EvaluateSimulationSessionMutationResult = NonNullable<Awaited<ReturnType<typeof evaluateSimulationSession>>>
+    export type EvaluateSimulationSessionMutationBody = BodyType<SimulationEvaluationInput>
+    export type EvaluateSimulationSessionMutationError = ErrorType<SimulationError>
+    export type EvaluateSimulationSessionMutationVariables = {data: BodyType<SimulationEvaluationInput>}
+
+    /** @summary Evaluate player decisions against the scenario library */
+export const useEvaluateSimulationSession = <TError = ErrorType<SimulationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof evaluateSimulationSession>>, TError,EvaluateSimulationSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof evaluateSimulationSession>>,
+        TError,
+        EvaluateSimulationSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEvaluateSimulationSessionMutationOptions(options), queryClient);
     }
 

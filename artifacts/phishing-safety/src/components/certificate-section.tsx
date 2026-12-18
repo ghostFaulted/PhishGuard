@@ -37,7 +37,18 @@ function createCertificateCode(fullName: string): string {
   return `PG-${new Date().getFullYear()}-${String(hash).padStart(5, '0')}`;
 }
 
-function downloadCertificatePng(recipientName: string, issueDate: string, certCode: string) {
+export interface CertificateSectionProps {
+  courseTitle?: string;
+  description?: string;
+  confirmationLead?: string;
+}
+
+function downloadCertificatePng(
+  recipientName: string,
+  issueDate: string,
+  certCode: string,
+  courseTitle: string,
+) {
   const width = 1600;
   const height = 1000;
   const canvas = document.createElement('canvas');
@@ -122,7 +133,7 @@ function downloadCertificatePng(recipientName: string, issueDate: string, certCo
   ctx.fillText('pomyślnie ukończył(a) szkolenie:', 110, 574);
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 30px "Manrope", "DM Sans", sans-serif';
-  ctx.fillText(COURSE_TITLE, 110, 622);
+  ctx.fillText(courseTitle, 110, 622);
   ctx.fillStyle = '#9bb6c9';
   ctx.font = '400 22px "DM Sans", sans-serif';
   ctx.fillText('Potwierdzenie umiejętności rozpoznawania podejrzanych wiadomości, linków i prób phishingu.', 110, 670);
@@ -197,7 +208,11 @@ function downloadCertificatePng(recipientName: string, issueDate: string, certCo
   link.click();
 }
 
-export function CertificateSection() {
+export function CertificateSection({
+  courseTitle = COURSE_TITLE,
+  description,
+  confirmationLead = 'pomyślnie ukończył(a)',
+}: CertificateSectionProps = {}) {
   const [nameInput, setNameInput] = useState('');
   const [issuedName, setIssuedName] = useState('Anna Kowalska');
   const [isPersonalized, setIsPersonalized] = useState(false);
@@ -228,7 +243,10 @@ export function CertificateSection() {
           </span>
           <div>
             <h3>Personalizuj swój certyfikat</h3>
-            <p>Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia kursu {COMPANY_NAME} — gotowe do pobrania i dodania do CV.</p>
+            <p>
+              {description ??
+                `Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia kursu ${COMPANY_NAME} — gotowe do pobrania i dodania do CV.`}
+            </p>
           </div>
         </div>
 
@@ -258,7 +276,7 @@ export function CertificateSection() {
             <Button
               type="button"
               variant="secondary"
-              onClick={() => downloadCertificatePng(activeName, issueDate, certCode)}
+              onClick={() => downloadCertificatePng(activeName, issueDate, certCode, courseTitle)}
               data-testid="button-download-certificate"
             >
               <Download size={18} />
@@ -330,7 +348,7 @@ export function CertificateSection() {
             </div>
 
             <p className="cert-confirmation-text">
-              pomyślnie ukończył(a) <strong>{COURSE_TITLE}</strong> organizowany przez firmę{' '}
+              {confirmationLead} <strong>{courseTitle}</strong> organizowany przez firmę{' '}
               <strong>{COMPANY_NAME}</strong>, potwierdzając umiejętność rozpoznawania podejrzanych
               nadawców, fałszywych linków oraz prób wyłudzenia danych.
             </p>

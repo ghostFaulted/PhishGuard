@@ -414,8 +414,44 @@
   margin: 0;
 }
 
+.gmail-links-list {
+  display: grid;
+  gap: 8px;
+}
+
 .gmail-link-paragraph {
   margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gmail-link-inspect-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+
+.gmail-link-inspect-btn:hover,
+.gmail-link-inspect-btn.is-active {
+  border-color: var(--teal-deep);
+  background: var(--surface-blue);
+  color: var(--ink);
+}
+
+.gmail-attachment-group {
+  display: grid;
+  gap: 8px;
 }
 
 .gmail-inline-link {
