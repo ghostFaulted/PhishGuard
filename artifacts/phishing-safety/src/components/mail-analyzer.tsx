@@ -368,19 +368,17 @@ function PlainTextPreview({
 export function Report({
   report,
   model,
-  analyzedMail,
+  activeSignalId,
+  onSelectSignal,
   onRetryModel,
 }: {
   report: MailAnalysis;
   model: ModelState;
-  analyzedMail: MailFormState;
+  activeSignalId: string | null;
+  onSelectSignal: (signal: MailSignal) => void;
   onRetryModel?: () => void;
 }) {
-  const [activeSignalId, setActiveSignalId] = useState<string | null>(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
-
   const verdict = VERDICT_COPY[report.risk.level];
-  const nextSteps = NEXT_STEPS_BY_RISK[report.risk.level];
 
   const riskPercent =
     report.risk.level === "high"
@@ -397,28 +395,12 @@ export function Report({
 
   const warningCount = report.signals.length + (showAiOnlyWarning ? 1 : 0);
 
-  const hasPreviewContent = Boolean(
-    analyzedMail.displayName.trim() ||
-      analyzedMail.emailAddress.trim() ||
-      analyzedMail.subject.trim() ||
-      analyzedMail.body.trim(),
-  );
-  const hasDetails = hasPreviewContent || report.domains.length > 0;
-
   const VerdictIcon =
     report.risk.level === "high"
       ? ShieldAlert
       : report.risk.level === "medium"
         ? AlertTriangle
         : ShieldCheck;
-
-  function handleSelectSignal(signal: MailSignal) {
-    const nextSelected = activeSignalId === signal.id ? null : signal.id;
-    setActiveSignalId(nextSelected);
-    if (nextSelected && signal.highlights.length > 0 && !detailsOpen) {
-      setDetailsOpen(true);
-    }
-  }
 
   return (
     <div className="mail-report" data-testid="mail-report">
@@ -554,7 +536,7 @@ export function Report({
                     type="button"
                     className={`mail-signal-item is-${signal.severity}${isSelected ? " is-selected" : ""}`}
                     aria-pressed={isSelected}
-                    onClick={() => handleSelectSignal(signal)}
+                    onClick={() => onSelectSignal(signal)}
                     data-testid={`signal-item-${signal.id}`}
                   >
                     <div className="mail-signal-top">
@@ -586,89 +568,118 @@ export function Report({
         )}
       </section>
 
-      {/* 3. Opcjonalne szczegóły: podgląd wiadomości i domeny */}
-      {hasDetails && (
-        <section className="mail-details-section" data-testid="mail-details-section">
-          <button
-            type="button"
-            className="mail-details-toggle"
-            aria-expanded={detailsOpen}
-            onClick={() => setDetailsOpen((prev) => !prev)}
-            data-testid="button-toggle-details"
-          >
-            <span>
-              Podgląd wiadomości{report.domains.length > 0 ? ` i wykryte domeny (${report.domains.length})` : ""}
-            </span>
-            <ChevronDown
-              size={16}
-              className={`mail-details-chevron${detailsOpen ? " is-open" : ""}`}
-              aria-hidden="true"
-            />
-          </button>
-
-          {detailsOpen && (
-            <div className="mail-details-body" data-testid="mail-details-body">
-              <PlainTextPreview
-                mail={analyzedMail}
-                signals={report.signals}
-                activeSignalId={activeSignalId}
-              />
-
-              {report.domains.length > 0 && (
-                <div className="mail-domains-block">
-                  <h4>
-                    <Globe size={15} aria-hidden="true" /> Wykryte domeny ({report.domains.length})
-                  </h4>
-                  {report.domains.map(({ details: d, field, brandMatch: b }) => (
-                    <div key={`${field}-${d.host}`} className="mail-row">
-                      <div className="mail-row-head">
-                        <strong>{d.host}</strong>
-                        <span className="mail-row-field">{FIELD_LABELS[field]}</span>
-                      </div>
-                      <p>
-                        Domena główna: {d.registrableDomain ?? "nieustalona"}
-                        {b &&
-                          ` · ${b.brand}: ${
-                            b.kind === "official"
-                              ? "oficjalna domena"
-                              : b.kind === "lookalike"
-                                ? "podobna pisownia (ryzyko podszywania się)"
-                                : "nazwa marki w innej domenie"
-                          }`}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* 4. Co zrobić teraz (dopasowane do poziomu ryzyka) */}
-      <section
-        className="mail-actions-guide"
-        aria-labelledby="what-to-do-heading"
-        data-testid="what-to-do-section"
-      >
-        <h3 id="what-to-do-heading">
-          <CheckCircle2 size={18} aria-hidden="true" /> Co zrobić teraz
-        </h3>
-        <ul className="mail-checklist">
-          {nextSteps.map((step) => (
-            <li key={step.title}>
-              <strong>{step.title}:</strong> {step.detail}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* 5. Krótkie zastrzeżenie */}
+      {/* 3. Krótkie zastrzeżenie */}
       <p className="mail-note" role="note" data-testid="safety-disclaimer">
         <ShieldCheck size={15} aria-hidden="true" />
         <span>Wynik jest wskazówką, nie gwarancją bezpieczeństwa.</span>
       </p>
     </div>
+  );
+}
+
+function AnalysisSupplement({
+  report,
+  analyzedMail,
+  activeSignalId,
+  detailsOpen,
+  onToggleDetails,
+}: {
+  report: MailAnalysis;
+  analyzedMail: MailFormState;
+  activeSignalId: string | null;
+  detailsOpen: boolean;
+  onToggleDetails: () => void;
+}) {
+  const nextSteps = NEXT_STEPS_BY_RISK[report.risk.level];
+  const hasPreviewContent = Boolean(
+    analyzedMail.displayName.trim() ||
+      analyzedMail.emailAddress.trim() ||
+      analyzedMail.subject.trim() ||
+      analyzedMail.body.trim(),
+  );
+  const hasDetails = hasPreviewContent || report.domains.length > 0;
+
+  return (
+    <Card className="mail-left-results">
+      <div className="mail-left-results-stack">
+        {/* Podgląd wiadomości i wykryte domeny */}
+        {hasDetails && (
+          <section className="mail-details-section" data-testid="mail-details-section">
+            <button
+              type="button"
+              className="mail-details-toggle"
+              aria-expanded={detailsOpen}
+              onClick={onToggleDetails}
+              data-testid="button-toggle-details"
+            >
+              <span>
+                Podgląd wiadomości{report.domains.length > 0 ? ` i wykryte domeny (${report.domains.length})` : ""}
+              </span>
+              <ChevronDown
+                size={16}
+                className={`mail-details-chevron${detailsOpen ? " is-open" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {detailsOpen && (
+              <div className="mail-details-body" data-testid="mail-details-body">
+                <PlainTextPreview
+                  mail={analyzedMail}
+                  signals={report.signals}
+                  activeSignalId={activeSignalId}
+                />
+
+                {report.domains.length > 0 && (
+                  <div className="mail-domains-block">
+                    <h4>
+                      <Globe size={15} aria-hidden="true" /> Wykryte domeny ({report.domains.length})
+                    </h4>
+                    {report.domains.map(({ details: d, field, brandMatch: b }) => (
+                      <div key={`${field}-${d.host}`} className="mail-row">
+                        <div className="mail-row-head">
+                          <strong>{d.host}</strong>
+                          <span className="mail-row-field">{FIELD_LABELS[field]}</span>
+                        </div>
+                        <p>
+                          Domena główna: {d.registrableDomain ?? "nieustalona"}
+                          {b &&
+                            ` · ${b.brand}: ${
+                              b.kind === "official"
+                                ? "oficjalna domena"
+                                : b.kind === "lookalike"
+                                  ? "podobna pisownia (ryzyko podszywania się)"
+                                  : "nazwa marki w innej domenie"
+                            }`}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Co zrobić teraz (dopasowane do poziomu ryzyka) */}
+        <section
+          className="mail-actions-guide"
+          aria-labelledby="what-to-do-heading"
+          data-testid="what-to-do-section"
+        >
+          <h3 id="what-to-do-heading">
+            <CheckCircle2 size={18} aria-hidden="true" /> Co zrobić teraz
+          </h3>
+          <ul className="mail-checklist">
+            {nextSteps.map((step) => (
+              <li key={step.title}>
+                <strong>{step.title}:</strong> {step.detail}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </Card>
   );
 }
 
@@ -680,6 +691,8 @@ export function MailAnalyzer() {
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
   const [analyzedMail, setAnalyzedMail] = useState<MailFormState | null>(null);
   const [model, setModel] = useState<ModelState | null>(null);
+  const [activeSignalId, setActiveSignalId] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(true);
   const [ocr, setOcr] = useState<OcrUiState>({
     status: "idle",
     progress: 0,
@@ -707,6 +720,16 @@ export function MailAnalyzer() {
     apiAbortRef.current = null;
     setModel(null);
     setAnalyzedMail(null);
+    setActiveSignalId(null);
+    setDetailsOpen(true);
+  }
+
+  function handleSelectSignal(signal: MailSignal) {
+    const nextSelected = activeSignalId === signal.id ? null : signal.id;
+    setActiveSignalId(nextSelected);
+    if (nextSelected && signal.highlights.length > 0 && !detailsOpen) {
+      setDetailsOpen(true);
+    }
   }
 
   function cancelOcr() {
@@ -959,15 +982,16 @@ export function MailAnalyzer() {
 
   return (
     <div className="mail-grid">
-      <Card>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!hasAnyInput || !privacyAccepted || ocr.status === "running") return;
-            runAnalysis();
-          }}
-          noValidate
-        >
+      <div className="mail-left-column">
+        <Card>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!hasAnyInput || !privacyAccepted || ocr.status === "running") return;
+              runAnalysis();
+            }}
+            noValidate
+          >
           {/* Odczyt ze zrzutu ekranu (OCR) */}
           <div className="mail-ocr-box" data-testid="ocr-upload-box">
             <div className="mail-ocr-head">
@@ -1209,7 +1233,18 @@ export function MailAnalyzer() {
             </Button>
           </div>
         </form>
-      </Card>
+        </Card>
+
+        {report && model && analyzedMail && (
+          <AnalysisSupplement
+            report={report}
+            analyzedMail={analyzedMail}
+            activeSignalId={activeSignalId}
+            detailsOpen={detailsOpen}
+            onToggleDetails={() => setDetailsOpen((prev) => !prev)}
+          />
+        )}
+      </div>
 
       <div ref={outputRef}>
         <Card>
@@ -1217,7 +1252,8 @@ export function MailAnalyzer() {
             <Report
               report={report}
               model={model}
-              analyzedMail={analyzedMail}
+              activeSignalId={activeSignalId}
+              onSelectSignal={handleSelectSignal}
               onRetryModel={
                 mode === "combined" && analyzedMail.body.trim()
                   ? () => {
