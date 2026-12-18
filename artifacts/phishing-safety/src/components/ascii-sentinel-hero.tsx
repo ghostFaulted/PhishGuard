@@ -181,7 +181,7 @@ export function AsciiSentinelHero() {
       ctx.clearRect(0, 0, width, height);
 
       ctx.fillStyle = isLightMode
-        ? 'rgba(10, 11, 13, 0.085)'
+        ? 'rgba(0, 0, 0, 0.24)'
         : 'rgba(255, 255, 255, 0.045)';
       for (let r = 0; r < ROWS; r += 2) {
         for (let c = 0; c < COLS; c += 2) {
@@ -202,9 +202,9 @@ export function AsciiSentinelHero() {
       const scanY = scanRow * cellH;
       const beamGrad = ctx.createLinearGradient(0, scanY - 22, 0, scanY + 22);
       if (isLightMode) {
-        beamGrad.addColorStop(0, 'rgba(11, 128, 67, 0)');
-        beamGrad.addColorStop(0.5, 'rgba(11, 128, 67, 0.14)');
-        beamGrad.addColorStop(1, 'rgba(11, 128, 67, 0)');
+        beamGrad.addColorStop(0, 'rgba(124, 45, 255, 0)');
+        beamGrad.addColorStop(0.5, 'rgba(124, 45, 255, 0.22)');
+        beamGrad.addColorStop(1, 'rgba(124, 45, 255, 0)');
       } else {
         beamGrad.addColorStop(0, 'rgba(45, 255, 114, 0)');
         beamGrad.addColorStop(0.5, 'rgba(45, 255, 114, 0.14)');
@@ -234,8 +234,8 @@ export function AsciiSentinelHero() {
             const scanBoost = distToScan < 3 ? (1 - distToScan / 3) * 0.45 : 0;
             if (isLightMode) {
               ctx.fillStyle = isCorner
-                ? '#0b8043'
-                : `rgba(10, 11, 13, ${0.42 + scanBoost})`;
+                ? '#7c2dff'
+                : `rgba(0, 0, 0, ${clamp(0.75 + scanBoost, 0.75, 1)})`;
             } else {
               ctx.fillStyle = isCorner
                 ? '#2dff72'
@@ -274,9 +274,9 @@ export function AsciiSentinelHero() {
             drawX += eyeOffsetX * cellW * 0.45;
             drawY += eyeOffsetY * cellH * 0.45;
             if (isLightMode) {
-              ctx.fillStyle = scanHit > 0.35 ? '#0b8043' : '#000000';
-              ctx.shadowColor = 'rgba(11, 128, 67, 0.38)';
-              ctx.shadowBlur = 7;
+              ctx.fillStyle = scanHit > 0.35 ? '#7c2dff' : '#000000';
+              ctx.shadowColor = 'rgba(124, 45, 255, 0.55)';
+              ctx.shadowBlur = 9;
             } else {
               ctx.fillStyle = scanHit > 0.35 ? '#2dff72' : '#ffffff';
               ctx.shadowColor = 'rgba(45, 255, 114, 0.75)';
@@ -290,13 +290,13 @@ export function AsciiSentinelHero() {
           const alpha = clamp(cell.density * 0.85 + shimmer + scanHit * 0.38, 0.08, 0.98);
           if (isLightMode) {
             if (scanHit > 0.35) {
-              ctx.fillStyle = `rgba(11, 128, 67, ${clamp(alpha + 0.18, 0.4, 1)})`;
+              ctx.fillStyle = `rgba(124, 45, 255, ${clamp(alpha + 0.25, 0.65, 1)})`;
             } else if (cell.region === 'nose' || cell.region === 'mouth') {
-              ctx.fillStyle = `rgba(10, 11, 13, ${clamp(alpha, 0.45, 0.95)})`;
+              ctx.fillStyle = `rgba(0, 0, 0, ${clamp(alpha + 0.25, 0.78, 1)})`;
             } else if (cell.region === 'face') {
-              ctx.fillStyle = `rgba(20, 24, 28, ${clamp(alpha * 0.72, 0.18, 0.56)})`;
+              ctx.fillStyle = `rgba(0, 0, 0, ${clamp(alpha * 0.9 + 0.2, 0.42, 0.82)})`;
             } else {
-              ctx.fillStyle = `rgba(10, 11, 13, ${clamp(alpha * 0.86, 0.16, 0.92)})`;
+              ctx.fillStyle = `rgba(0, 0, 0, ${clamp(alpha + 0.28, 0.55, 1)})`;
             }
           } else if (scanHit > 0.35) {
             ctx.fillStyle = `rgba(45, 255, 114, ${clamp(alpha + 0.2, 0.35, 1)})`;
@@ -316,13 +316,13 @@ export function AsciiSentinelHero() {
       }
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = isLightMode ? '#0a0b0d' : '#e8f5ee';
+      ctx.fillStyle = isLightMode ? '#000000' : '#e8f5ee';
       ctx.font = `700 ${Math.max(10, fontSize * 0.95)}px 'JetBrains Mono', ui-monospace, monospace`;
       ctx.fillText('TRACE.ID', (boxLeft + 1.2) * cellW, (boxTop + 0.5) * cellH);
 
       const scanCode = prefersReducedMotion ? '2026' : String(200 + (Math.floor(frameTick / 8) % 99)).padStart(3, '0');
       ctx.textAlign = 'right';
-      ctx.fillStyle = isLightMode ? '#0b8043' : '#2dff72';
+      ctx.fillStyle = isLightMode ? '#7c2dff' : '#2dff72';
       ctx.fillText(scanCode, (boxRight - 1.1) * cellW, (boxTop + 0.5) * cellH);
     };
 

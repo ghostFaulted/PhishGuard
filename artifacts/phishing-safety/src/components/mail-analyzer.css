@@ -976,8 +976,8 @@ html.light .mail-report .mail-note {
 html.light .mail-mode-option.is-active,
 html.light .mail-signal-item:hover,
 html.light .mail-signal-item.is-selected {
-  background: #e7f5ed;
-  border-color: #0b8043;
+  background: #f3ebff;
+  border-color: #7c2dff;
 }
 html.light .mail-privacy-accept-btn {
   background: #ffffff;
@@ -985,16 +985,16 @@ html.light .mail-privacy-accept-btn {
   color: #0a0b0d;
 }
 html.light .mail-privacy-accept-btn.is-accepted {
-  background: #e7f5ed;
-  border-color: #0b8043;
-  color: #0b8043;
+  background: #f3ebff;
+  border-color: #7c2dff;
+  color: #6b1ef5;
 }
 html.light .mail-privacy-check {
   background: #ffffff;
   border-color: #6b7280;
 }
 html.light .mail-privacy-accept-btn.is-accepted .mail-privacy-check {
-  background: #0b8043;
-  border-color: #0b8043;
+  background: #7c2dff;
+  border-color: #7c2dff;
   color: #ffffff;
 }
