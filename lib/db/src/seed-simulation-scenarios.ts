@@ -1,0 +1,162 @@
+import { db, getScenarioContentHash, simulationScenariosTable } from "./index";
+import type { ScenarioContent } from "./schema/simulation-scenarios";
+
+const starterScenarios: ScenarioContent[] = [
+  {
+    senderName: "Miejska Biblioteka — informacja",
+    senderEmail: "powiadomienia@biblioteka.example.invalid",
+    senderExplanation: "Adres i treść są zgodne z oczekiwaną informacją o rezerwacji.",
+    recipient: "czytelnik@example.invalid",
+    subject: "Książka czeka na odbiór",
+    body: "Dzień dobry,\n\nZarezerwowana książka jest gotowa do odbioru do piątku. Prosimy sprawdzić godziny otwarcia placówki przed wizytą.\n\nMiejska Biblioteka",
+    receivedAt: "Dzisiaj, 09:10",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [{ title: "Brak presji", explanation: "Wiadomość nie grozi blokadą ani utratą konta." }],
+    tips: ["Jeśli masz wątpliwości, sprawdź rezerwację w oficjalnym katalogu biblioteki."],
+    category: "usługi publiczne",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "Dział kadr",
+    senderEmail: "kadry@firma.example.invalid",
+    senderExplanation: "To przykładowy, znany wewnętrzny adres w fikcyjnym ćwiczeniu.",
+    recipient: "pracownik@example.invalid",
+    subject: "Plan urlopów na przyszły miesiąc",
+    body: "Cześć,\n\nProsimy o uzupełnienie planu urlopów do końca tygodnia. Formularz jest dostępny w znanym firmowym intranecie.\n\nDziękujemy,\nDział kadr",
+    receivedAt: "Wczoraj, 14:32",
+    links: [{ label: "Otwórz intranet", url: "https://intranet.example.invalid/urlopy", httpsNote: "Przykładowa domena .invalid — nie otwieraj.", isSuspicious: false }],
+    attachments: [],
+    verdict: "safe",
+    clues: [{ title: "Spójny kontekst", explanation: "Prośba pasuje do procesu i nie wymaga podania hasła przez link." }],
+    tips: ["Znajomy kontekst nie zastępuje sprawdzenia domeny."],
+    category: "praca",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "Paczkomat — dopłata",
+    senderEmail: "dostawa@oplata-paczki.example.invalid",
+    senderExplanation: "Domena nie wskazuje na znanego przewoźnika i używa niepasującego nadawcy.",
+    recipient: "odbiorca@example.invalid",
+    subject: "Paczka wstrzymana — dopłać 1,49 zł",
+    body: "Twoja przesyłka została wstrzymana. Dopłać niewielką kwotę w ciągu 30 minut, aby uniknąć zwrotu. Nie odpowiadaj na tę wiadomość.",
+    receivedAt: "Dzisiaj, 07:42",
+    links: [{ label: "Ureguluj dopłatę", url: "http://oplata-paczki.example.invalid/1", httpsNote: "Link używa HTTP i fikcyjnej, niepowiązanej domeny.", isSuspicious: true, suspiciousDomainPart: "oplata-paczki.example.invalid" }],
+    attachments: [],
+    verdict: "suspicious",
+    clues: [{ title: "Presja czasu", explanation: "Krótki termin ma skłonić do szybkiej płatności." }, { title: "Niepasująca domena", explanation: "Adres linku nie potwierdza związku z przewoźnikiem." }],
+    tips: ["Sprawdź status przesyłki w aplikacji lub na stronie wpisanej samodzielnie."],
+    category: "dostawa",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "Bank — bezpieczeństwo",
+    senderEmail: "alert@bezpieczenstwo-bank.example.invalid",
+    senderExplanation: "Nadawca używa podobnie brzmiącej, ale nieznanej domeny.",
+    recipient: "klient@example.invalid",
+    subject: "Dostęp do bankowości zostanie zawieszony",
+    body: "Wykryliśmy nietypową aktywność. Potwierdź dane logowania natychmiast, aby uniknąć blokady. Nasz konsultant nie może pomóc po upływie terminu.",
+    receivedAt: "Dzisiaj, 08:03",
+    links: [{ label: "Potwierdź dostęp", url: "https://bezpieczenstwo-bank.example.invalid/logowanie", httpsNote: "HTTPS nie potwierdza, że domena należy do banku.", isSuspicious: true, suspiciousDomainPart: "bezpieczenstwo-bank.example.invalid" }],
+    attachments: [],
+    verdict: "suspicious",
+    clues: [{ title: "Żądanie danych", explanation: "Wiadomość chce wymusić podanie danych logowania." }, { title: "Groźba blokady", explanation: "Straszenie utratą dostępu ma wywołać pośpiech." }],
+    tips: ["Nie loguj się przez link z wiadomości. Zadzwoń na numer z karty lub oficjalnej strony."],
+    category: "bankowość",
+    difficulty: "intermediate",
+    active: true,
+  },
+  {
+    senderName: "Sklep internetowy — potwierdzenie",
+    senderEmail: "zamowienia@sklep.example.invalid",
+    senderExplanation: "Nadawca informuje o zamówieniu bez prośby o dodatkowe dane.",
+    recipient: "klient@example.invalid",
+    subject: "Potwierdzenie zamówienia nr 4821",
+    body: "Dziękujemy za zamówienie. Szczegóły produktu i adres dostawy znajdziesz po zalogowaniu się na konto sklepu, otwierając jego adres samodzielnie.",
+    receivedAt: "Poniedziałek, 11:26",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [{ title: "Brak nieoczekiwanej płatności", explanation: "Wiadomość nie prosi o dopłatę ani o ponowne podanie danych." }],
+    tips: ["Nieoczekiwane potwierdzenie zakupu warto sprawdzić bezpośrednio na koncie sklepu."],
+    category: "zakupy",
+    difficulty: "intermediate",
+    active: true,
+  },
+  {
+    senderName: "Księgowość — faktura",
+    senderEmail: "faktura@rozliczenia.example.invalid",
+    senderExplanation: "Adres nadawcy nie pasuje do znanego dostawcy, a załącznik ma wykonywalne rozszerzenie.",
+    recipient: "biuro@example.invalid",
+    subject: "Zaległa faktura — pilne",
+    body: "W załączniku przesyłamy fakturę. Prosimy o natychmiastową zapłatę, w przeciwnym razie sprawa zostanie skierowana do windykacji.",
+    receivedAt: "Dzisiaj, 10:17",
+    links: [],
+    attachments: [{ displayName: "Faktura.pdf", realName: "faktura.pdf.exe", size: "18 KB", explanation: "Podwójne rozszerzenie może ukrywać program wykonywalny.", isSuspicious: true }],
+    verdict: "suspicious",
+    clues: [{ title: "Nietypowy załącznik", explanation: "Rzeczywista nazwa kończy się na .exe, a nie .pdf." }, { title: "Nacisk na płatność", explanation: "Groźba windykacji ma wymusić niezweryfikowaną wpłatę." }],
+    tips: ["Nie otwieraj załącznika. Potwierdź fakturę u dostawcy przez znany kanał."],
+    category: "faktury",
+    difficulty: "advanced",
+    active: true,
+  },
+  {
+    senderName: "Przychodnia — przypomnienie",
+    senderEmail: "rejestracja@przychodnia.example.invalid",
+    senderExplanation: "Wiadomość zawiera przypomnienie, ale nie ujawnia danych medycznych.",
+    recipient: "pacjent@example.invalid",
+    subject: "Przypomnienie o wizycie",
+    body: "Przypominamy o wizycie w czwartek o 15:00. W razie potrzeby zmiany terminu zadzwoń do rejestracji pod znany Ci numer.",
+    receivedAt: "Wczoraj, 16:00",
+    links: [],
+    attachments: [],
+    verdict: "safe",
+    clues: [{ title: "Znany kanał weryfikacji", explanation: "Zmianę terminu można uzgodnić przez numer używany wcześniej." }],
+    tips: ["Nie przekazuj danych medycznych w odpowiedzi na nieoczekiwaną wiadomość."],
+    category: "zdrowie",
+    difficulty: "beginner",
+    active: true,
+  },
+  {
+    senderName: "Urząd skarbowy — zwrot",
+    senderEmail: "zwrot@podatki-refund.example.invalid",
+    senderExplanation: "Adres podszywa się pod urząd i obiecuje zwrot w zamian za dane karty.",
+    recipient: "podatnik@example.invalid",
+    subject: "Masz nieodebrany zwrot podatku",
+    body: "Przysługuje Ci zwrot. Wypełnij formularz w ciągu 2 godzin, podając numer karty i kod SMS. Po terminie środki przepadną.",
+    receivedAt: "Dzisiaj, 06:51",
+    links: [{ label: "Odbierz zwrot", url: "https://podatki-refund.example.invalid/form", httpsNote: "Domena .invalid jest wyłącznie przykładowym tekstem.", isSuspicious: true }],
+    attachments: [],
+    verdict: "suspicious",
+    clues: [{ title: "Prośba o dane karty", explanation: "Urząd nie powinien wymagać kodu SMS do wypłaty zwrotu." }, { title: "Nierealny termin", explanation: "Dwugodzinne ultimatum jest formą presji." }],
+    tips: ["Sprawdź status rozliczenia po samodzielnym wejściu do oficjalnego serwisu."],
+    category: "urzędy",
+    difficulty: "advanced",
+    active: true,
+  },
+];
+
+async function seed(): Promise<void> {
+  try {
+    await db
+      .insert(simulationScenariosTable)
+      .values(
+        starterScenarios.map((scenario) => ({
+          ...scenario,
+          contentHash: getScenarioContentHash(scenario),
+        })),
+      )
+      .onConflictDoNothing({ target: simulationScenariosTable.contentHash });
+  } catch {
+    process.stderr.write("Scenario seed failed; check the database connection and schema.\n");
+    process.exitCode = 1;
+  } finally {
+    await db.$client.end();
+  }
+}
+
+void seed();

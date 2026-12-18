@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: analysis
     description: On-device-independent message text analysis
+  - name: simulation-admin
+    description: Authenticated management for fictional simulation scenarios
 paths:
   /healthz:
     get:
@@ -79,7 +81,194 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AnalysisError"
+  /admin/login:
+    post:
+      operationId: loginSimulationAdmin
+      tags: [simulation-admin]
+      summary: Authenticate the scenario-library maintainer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Authenticated and session cookie issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSessionStatus"
+        "400": { description: Invalid login request }
+        "429": { description: Login attempts are cooling down }
+        "503": { description: Admin authentication is not configured }
+  /admin/session:
+    get:
+      operationId: getSimulationAdminSession
+      tags: [simulation-admin]
+      summary: Check whether the current browser has an admin session
+      responses:
+        "200":
+          description: Authentication state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSessionStatus"
+  /admin/logout:
+    post:
+      operationId: logoutSimulationAdmin
+      tags: [simulation-admin]
+      summary: Revoke the current admin session
+      security:
+        - AdminSession: []
+      responses:
+        "204": { description: Session revoked }
+        "401": { description: Not authenticated }
+  /admin/scenarios:
+    get:
+      operationId: listSimulationScenarios
+      tags: [simulation-admin]
+      summary: Search and list scenarios
+      security:
+        - AdminSession: []
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 200 }
+        - name: active
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Matching scenarios
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminScenarioList"
+        "401": { description: Not authenticated }
+    post:
+      operationId: createSimulationScenario
+      tags: [simulation-admin]
+      summary: Create a scenario
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminScenarioInput"
+      responses:
+        "201":
+          description: Scenario created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminScenario"
+        "400": { description: Invalid scenario }
+        "401": { description: Not authenticated }
+        "409": { description: Duplicate scenario }
+        "429": { description: Admin write limit reached }
+  /admin/scenarios/{id}:
+    patch:
+      operationId: updateSimulationScenario
+      tags: [simulation-admin]
+      summary: Update a scenario
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminScenarioUpdate"
+      responses:
+        "200":
+          description: Scenario updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminScenario"
+        "400": { description: Invalid scenario }
+        "401": { description: Not authenticated }
+        "404": { description: Scenario not found }
+        "409": { description: Duplicate scenario }
+        "429": { description: Admin write limit reached }
+    delete:
+      operationId: deleteSimulationScenario
+      tags: [simulation-admin]
+      summary: Delete a scenario
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Scenario deleted }
+        "401": { description: Not authenticated }
+        "404": { description: Scenario not found }
+        "429": { description: Admin write limit reached }
+  /admin/import/preview:
+    post:
+      operationId: previewSimulationScenarioImport
+      tags: [simulation-admin]
+      summary: Validate a scenario batch without saving it
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminScenarioImportInput"
+      responses:
+        "200":
+          description: Row-level validation and duplicate results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminScenarioImportPreview"
+        "400": { description: Invalid batch }
+        "401": { description: Not authenticated }
+        "413": { description: Batch exceeds the allowed size }
+        "429": { description: Import limit reached }
+  /admin/import:
+    post:
+      operationId: importSimulationScenarios
+      tags: [simulation-admin]
+      summary: Import a validated scenario batch
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminScenarioImportInput"
+      responses:
+        "201":
+          description: Batch imported atomically
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminScenarioImportResult"
+        "400": { description: Invalid or duplicate batch }
+        "401": { description: Not authenticated }
+        "413": { description: Batch exceeds the allowed size }
+        "429": { description: Import limit reached }
 components:
+  securitySchemes:
+    AdminSession:
+      type: apiKey
+      in: cookie
+      name: phishguard_admin
   schemas:
     HealthStatus:
       type: object
@@ -159,3 +348,167 @@ components:
             - overloaded
             - analysis_timeout
       required: [error]
+    AdminLoginInput:
+      type: object
+      additionalProperties: false
+      properties:
+        password: { type: string, minLength: 1, maxLength: 1024 }
+      required: [password]
+    AdminSessionStatus:
+      type: object
+      properties:
+        authenticated: { type: boolean }
+      required: [authenticated]
+    ScenarioLink:
+      type: object
+      additionalProperties: false
+      properties:
+        label: { type: string, maxLength: 300 }
+        url: { type: string, maxLength: 2000 }
+        httpsNote: { type: string, maxLength: 500 }
+        isSuspicious: { type: boolean }
+        suspiciousDomainPart: { type: string, maxLength: 300 }
+      required: [label, url, httpsNote, isSuspicious]
+    ScenarioAttachment:
+      type: object
+      additionalProperties: false
+      properties:
+        displayName: { type: string, maxLength: 300 }
+        realName: { type: string, maxLength: 300 }
+        size: { type: string, maxLength: 100 }
+        explanation: { type: string, maxLength: 2000 }
+        isSuspicious: { type: boolean }
+      required: [displayName, realName, size, explanation, isSuspicious]
+    ScenarioClue:
+      type: object
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 300 }
+        explanation: { type: string, minLength: 1, maxLength: 2000 }
+      required: [title, explanation]
+    AdminScenarioInput:
+      type: object
+      additionalProperties: false
+      properties:
+        senderName: { type: string, minLength: 1, maxLength: 300 }
+        senderEmail: { type: string, minLength: 3, maxLength: 320 }
+        senderExplanation: { type: string, maxLength: 2000 }
+        recipient: { type: string, maxLength: 320 }
+        subject: { type: string, minLength: 1, maxLength: 2000 }
+        body: { type: string, minLength: 1, maxLength: 20000 }
+        receivedAt: { type: string, maxLength: 100 }
+        links:
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/ScenarioLink" }
+        attachments:
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/ScenarioAttachment" }
+        verdict: { type: string, enum: [safe, suspicious] }
+        clues:
+          type: array
+          maxItems: 30
+          items: { $ref: "#/components/schemas/ScenarioClue" }
+        tips:
+          type: array
+          maxItems: 30
+          items: { type: string, minLength: 1, maxLength: 2000 }
+        category: { type: string, minLength: 1, maxLength: 100 }
+        difficulty: { type: string, enum: [beginner, intermediate, advanced] }
+        active: { type: boolean }
+      required:
+        - senderName
+        - senderEmail
+        - senderExplanation
+        - recipient
+        - subject
+        - body
+        - receivedAt
+        - links
+        - attachments
+        - verdict
+        - clues
+        - tips
+        - category
+        - difficulty
+        - active
+    AdminScenarioUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        senderName: { type: string, minLength: 1, maxLength: 300 }
+        senderEmail: { type: string, minLength: 3, maxLength: 320 }
+        senderExplanation: { type: string, maxLength: 2000 }
+        recipient: { type: string, maxLength: 320 }
+        subject: { type: string, minLength: 1, maxLength: 2000 }
+        body: { type: string, minLength: 1, maxLength: 20000 }
+        receivedAt: { type: string, maxLength: 100 }
+        links:
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/ScenarioLink" }
+        attachments:
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/ScenarioAttachment" }
+        verdict: { type: string, enum: [safe, suspicious] }
+        clues:
+          type: array
+          maxItems: 30
+          items: { $ref: "#/components/schemas/ScenarioClue" }
+        tips:
+          type: array
+          maxItems: 30
+          items: { type: string, minLength: 1, maxLength: 2000 }
+        category: { type: string, minLength: 1, maxLength: 100 }
+        difficulty: { type: string, enum: [beginner, intermediate, advanced] }
+        active: { type: boolean }
+    AdminScenario:
+      allOf:
+        - $ref: "#/components/schemas/AdminScenarioInput"
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+          required: [id, createdAt, updatedAt]
+    AdminScenarioList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminScenario" }
+        total: { type: integer, minimum: 0 }
+      required: [items, total]
+    AdminScenarioImportInput:
+      type: object
+      additionalProperties: false
+      properties:
+        scenarios:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items: { $ref: "#/components/schemas/AdminScenarioInput" }
+      required: [scenarios]
+    AdminScenarioImportError:
+      type: object
+      properties:
+        row: { type: integer, minimum: 1 }
+        field: { type: string }
+        message: { type: string }
+      required: [row, field, message]
+    AdminScenarioImportPreview:
+      type: object
+      properties:
+        validCount: { type: integer, minimum: 0 }
+        duplicateCount: { type: integer, minimum: 0 }
+        errors:
+          type: array
+          items: { $ref: "#/components/schemas/AdminScenarioImportError" }
+      required: [validCount, duplicateCount, errors]
+    AdminScenarioImportResult:
+      type: object
+      properties:
+        insertedCount: { type: integer, minimum: 0 }
+      required: [insertedCount]

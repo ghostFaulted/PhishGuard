@@ -63,3 +63,753 @@ export const AnalyzeMessageResponse = zod.object({
 })
 
 
+/**
+ * @summary Authenticate the scenario-library maintainer
+ */
+export const loginSimulationAdminBodyPasswordMin = 1;
+export const loginSimulationAdminBodyPasswordMax = 1024;
+
+
+
+export const LoginSimulationAdminBody = zod.object({
+  "password": zod.string().min(loginSimulationAdminBodyPasswordMin).max(loginSimulationAdminBodyPasswordMax)
+})
+
+export const LoginSimulationAdminResponse = zod.object({
+  "authenticated": zod.boolean()
+})
+
+
+/**
+ * @summary Check whether the current browser has an admin session
+ */
+export const GetSimulationAdminSessionResponse = zod.object({
+  "authenticated": zod.boolean()
+})
+
+
+/**
+ * @summary Revoke the current admin session
+ */
+export const LogoutSimulationAdminResponse = zod.void()
+
+
+/**
+ * @summary Search and list scenarios
+ */
+export const listSimulationScenariosQueryQMax = 200;
+
+
+
+export const ListSimulationScenariosQueryParams = zod.object({
+  "q": zod.coerce.string().max(listSimulationScenariosQueryQMax).optional(),
+  "active": zod.coerce.boolean().optional()
+})
+
+export const listSimulationScenariosResponseItemsItemOneSenderNameMin = 1;
+export const listSimulationScenariosResponseItemsItemOneSenderNameMax = 300;
+
+export const listSimulationScenariosResponseItemsItemOneSenderEmailMin = 3;
+export const listSimulationScenariosResponseItemsItemOneSenderEmailMax = 320;
+
+export const listSimulationScenariosResponseItemsItemOneSenderExplanationMax = 2000;
+
+export const listSimulationScenariosResponseItemsItemOneRecipientMax = 320;
+
+export const listSimulationScenariosResponseItemsItemOneSubjectMin = 1;
+export const listSimulationScenariosResponseItemsItemOneSubjectMax = 2000;
+
+export const listSimulationScenariosResponseItemsItemOneBodyMin = 1;
+export const listSimulationScenariosResponseItemsItemOneBodyMax = 20000;
+
+export const listSimulationScenariosResponseItemsItemOneReceivedAtMax = 100;
+
+export const listSimulationScenariosResponseItemsItemOneLinksItemLabelMax = 300;
+
+export const listSimulationScenariosResponseItemsItemOneLinksItemUrlMax = 2000;
+
+export const listSimulationScenariosResponseItemsItemOneLinksItemHttpsNoteMax = 500;
+
+export const listSimulationScenariosResponseItemsItemOneLinksItemSuspiciousDomainPartMax = 300;
+
+export const listSimulationScenariosResponseItemsItemOneLinksMax = 20;
+
+export const listSimulationScenariosResponseItemsItemOneAttachmentsItemDisplayNameMax = 300;
+
+export const listSimulationScenariosResponseItemsItemOneAttachmentsItemRealNameMax = 300;
+
+export const listSimulationScenariosResponseItemsItemOneAttachmentsItemSizeMax = 100;
+
+export const listSimulationScenariosResponseItemsItemOneAttachmentsItemExplanationMax = 2000;
+
+export const listSimulationScenariosResponseItemsItemOneAttachmentsMax = 20;
+
+export const listSimulationScenariosResponseItemsItemOneCluesItemTitleMin = 1;
+export const listSimulationScenariosResponseItemsItemOneCluesItemTitleMax = 300;
+
+export const listSimulationScenariosResponseItemsItemOneCluesItemExplanationMin = 1;
+export const listSimulationScenariosResponseItemsItemOneCluesItemExplanationMax = 2000;
+
+export const listSimulationScenariosResponseItemsItemOneCluesMax = 30;
+
+export const listSimulationScenariosResponseItemsItemOneTipsItemMin = 1;
+export const listSimulationScenariosResponseItemsItemOneTipsItemMax = 2000;
+
+export const listSimulationScenariosResponseItemsItemOneTipsMax = 30;
+
+export const listSimulationScenariosResponseItemsItemOneCategoryMin = 1;
+export const listSimulationScenariosResponseItemsItemOneCategoryMax = 100;
+
+export const listSimulationScenariosResponseTotalMin = 0;
+
+
+
+export const ListSimulationScenariosResponse = zod.object({
+  "items": zod.array(zod.object({
+  "senderName": zod.string().min(listSimulationScenariosResponseItemsItemOneSenderNameMin).max(listSimulationScenariosResponseItemsItemOneSenderNameMax),
+  "senderEmail": zod.string().min(listSimulationScenariosResponseItemsItemOneSenderEmailMin).max(listSimulationScenariosResponseItemsItemOneSenderEmailMax),
+  "senderExplanation": zod.string().max(listSimulationScenariosResponseItemsItemOneSenderExplanationMax),
+  "recipient": zod.string().max(listSimulationScenariosResponseItemsItemOneRecipientMax),
+  "subject": zod.string().min(listSimulationScenariosResponseItemsItemOneSubjectMin).max(listSimulationScenariosResponseItemsItemOneSubjectMax),
+  "body": zod.string().min(listSimulationScenariosResponseItemsItemOneBodyMin).max(listSimulationScenariosResponseItemsItemOneBodyMax),
+  "receivedAt": zod.string().max(listSimulationScenariosResponseItemsItemOneReceivedAtMax),
+  "links": zod.array(zod.object({
+  "label": zod.string().max(listSimulationScenariosResponseItemsItemOneLinksItemLabelMax),
+  "url": zod.string().max(listSimulationScenariosResponseItemsItemOneLinksItemUrlMax),
+  "httpsNote": zod.string().max(listSimulationScenariosResponseItemsItemOneLinksItemHttpsNoteMax),
+  "isSuspicious": zod.boolean(),
+  "suspiciousDomainPart": zod.string().max(listSimulationScenariosResponseItemsItemOneLinksItemSuspiciousDomainPartMax).optional()
+})).max(listSimulationScenariosResponseItemsItemOneLinksMax),
+  "attachments": zod.array(zod.object({
+  "displayName": zod.string().max(listSimulationScenariosResponseItemsItemOneAttachmentsItemDisplayNameMax),
+  "realName": zod.string().max(listSimulationScenariosResponseItemsItemOneAttachmentsItemRealNameMax),
+  "size": zod.string().max(listSimulationScenariosResponseItemsItemOneAttachmentsItemSizeMax),
+  "explanation": zod.string().max(listSimulationScenariosResponseItemsItemOneAttachmentsItemExplanationMax),
+  "isSuspicious": zod.boolean()
+})).max(listSimulationScenariosResponseItemsItemOneAttachmentsMax),
+  "verdict": zod.enum(['safe', 'suspicious']),
+  "clues": zod.array(zod.object({
+  "title": zod.string().min(listSimulationScenariosResponseItemsItemOneCluesItemTitleMin).max(listSimulationScenariosResponseItemsItemOneCluesItemTitleMax),
+  "explanation": zod.string().min(listSimulationScenariosResponseItemsItemOneCluesItemExplanationMin).max(listSimulationScenariosResponseItemsItemOneCluesItemExplanationMax)
+})).max(listSimulationScenariosResponseItemsItemOneCluesMax),
+  "tips": zod.array(zod.string().min(listSimulationScenariosResponseItemsItemOneTipsItemMin).max(listSimulationScenariosResponseItemsItemOneTipsItemMax)).max(listSimulationScenariosResponseItemsItemOneTipsMax),
+  "category": zod.string().min(listSimulationScenariosResponseItemsItemOneCategoryMin).max(listSimulationScenariosResponseItemsItemOneCategoryMax),
+  "difficulty": zod.enum(['beginner', 'intermediate', 'advanced']),
+  "active": zod.boolean()
+}).and(zod.object({
+  "id": zod.uuid(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "total": zod.int().min(listSimulationScenariosResponseTotalMin)
+})
+
+
+/**
+ * @summary Create a scenario
+ */
+export const createSimulationScenarioBodySenderNameMin = 1;
+export const createSimulationScenarioBodySenderNameMax = 300;
+
+export const createSimulationScenarioBodySenderEmailMin = 3;
+export const createSimulationScenarioBodySenderEmailMax = 320;
+
+export const createSimulationScenarioBodySenderExplanationMax = 2000;
+
+export const createSimulationScenarioBodyRecipientMax = 320;
+
+export const createSimulationScenarioBodySubjectMin = 1;
+export const createSimulationScenarioBodySubjectMax = 2000;
+
+export const createSimulationScenarioBodyBodyMin = 1;
+export const createSimulationScenarioBodyBodyMax = 20000;
+
+export const createSimulationScenarioBodyReceivedAtMax = 100;
+
+export const createSimulationScenarioBodyLinksItemLabelMax = 300;
+
+export const createSimulationScenarioBodyLinksItemUrlMax = 2000;
+
+export const createSimulationScenarioBodyLinksItemHttpsNoteMax = 500;
+
+export const createSimulationScenarioBodyLinksItemSuspiciousDomainPartMax = 300;
+
+export const createSimulationScenarioBodyLinksMax = 20;
+
+export const createSimulationScenarioBodyAttachmentsItemDisplayNameMax = 300;
+
+export const createSimulationScenarioBodyAttachmentsItemRealNameMax = 300;
+
+export const createSimulationScenarioBodyAttachmentsItemSizeMax = 100;
+
+export const createSimulationScenarioBodyAttachmentsItemExplanationMax = 2000;
+
+export const createSimulationScenarioBodyAttachmentsMax = 20;
+
+export const createSimulationScenarioBodyCluesItemTitleMin = 1;
+export const createSimulationScenarioBodyCluesItemTitleMax = 300;
+
+export const createSimulationScenarioBodyCluesItemExplanationMin = 1;
+export const createSimulationScenarioBodyCluesItemExplanationMax = 2000;
+
+export const createSimulationScenarioBodyCluesMax = 30;
+
+export const createSimulationScenarioBodyTipsItemMin = 1;
+export const createSimulationScenarioBodyTipsItemMax = 2000;
+
+export const createSimulationScenarioBodyTipsMax = 30;
+
+export const createSimulationScenarioBodyCategoryMin = 1;
+export const createSimulationScenarioBodyCategoryMax = 100;
+
+
+
+export const CreateSimulationScenarioBody = zod.object({
+  "senderName": zod.string().min(createSimulationScenarioBodySenderNameMin).max(createSimulationScenarioBodySenderNameMax),
+  "senderEmail": zod.string().min(createSimulationScenarioBodySenderEmailMin).max(createSimulationScenarioBodySenderEmailMax),
+  "senderExplanation": zod.string().max(createSimulationScenarioBodySenderExplanationMax),
+  "recipient": zod.string().max(createSimulationScenarioBodyRecipientMax),
+  "subject": zod.string().min(createSimulationScenarioBodySubjectMin).max(createSimulationScenarioBodySubjectMax),
+  "body": zod.string().min(createSimulationScenarioBodyBodyMin).max(createSimulationScenarioBodyBodyMax),
+  "receivedAt": zod.string().max(createSimulationScenarioBodyReceivedAtMax),
+  "links": zod.array(zod.object({
+  "label": zod.string().max(createSimulationScenarioBodyLinksItemLabelMax),
+  "url": zod.string().max(createSimulationScenarioBodyLinksItemUrlMax),
+  "httpsNote": zod.string().max(createSimulationScenarioBodyLinksItemHttpsNoteMax),
+  "isSuspicious": zod.boolean(),
+  "suspiciousDomainPart": zod.string().max(createSimulationScenarioBodyLinksItemSuspiciousDomainPartMax).optional()
+})).max(createSimulationScenarioBodyLinksMax),
+  "attachments": zod.array(zod.object({
+  "displayName": zod.string().max(createSimulationScenarioBodyAttachmentsItemDisplayNameMax),
+  "realName": zod.string().max(createSimulationScenarioBodyAttachmentsItemRealNameMax),
+  "size": zod.string().max(createSimulationScenarioBodyAttachmentsItemSizeMax),
+  "explanation": zod.string().max(createSimulationScenarioBodyAttachmentsItemExplanationMax),
+  "isSuspicious": zod.boolean()
+})).max(createSimulationScenarioBodyAttachmentsMax),
+  "verdict": zod.enum(['safe', 'suspicious']),
+  "clues": zod.array(zod.object({
+  "title": zod.string().min(createSimulationScenarioBodyCluesItemTitleMin).max(createSimulationScenarioBodyCluesItemTitleMax),
+  "explanation": zod.string().min(createSimulationScenarioBodyCluesItemExplanationMin).max(createSimulationScenarioBodyCluesItemExplanationMax)
+})).max(createSimulationScenarioBodyCluesMax),
+  "tips": zod.array(zod.string().min(createSimulationScenarioBodyTipsItemMin).max(createSimulationScenarioBodyTipsItemMax)).max(createSimulationScenarioBodyTipsMax),
+  "category": zod.string().min(createSimulationScenarioBodyCategoryMin).max(createSimulationScenarioBodyCategoryMax),
+  "difficulty": zod.enum(['beginner', 'intermediate', 'advanced']),
+  "active": zod.boolean()
+})
+
+export const createSimulationScenarioResponseOneSenderNameMin = 1;
+export const createSimulationScenarioResponseOneSenderNameMax = 300;
+
+export const createSimulationScenarioResponseOneSenderEmailMin = 3;
+export const createSimulationScenarioResponseOneSenderEmailMax = 320;
+
+export const createSimulationScenarioResponseOneSenderExplanationMax = 2000;
+
+export const createSimulationScenarioResponseOneRecipientMax = 320;
+
+export const createSimulationScenarioResponseOneSubjectMin = 1;
+export const createSimulationScenarioResponseOneSubjectMax = 2000;
+
+export const createSimulationScenarioResponseOneBodyMin = 1;
+export const createSimulationScenarioResponseOneBodyMax = 20000;
+
+export const createSimulationScenarioResponseOneReceivedAtMax = 100;
+
+export const createSimulationScenarioResponseOneLinksItemLabelMax = 300;
+
+export const createSimulationScenarioResponseOneLinksItemUrlMax = 2000;
+
+export const createSimulationScenarioResponseOneLinksItemHttpsNoteMax = 500;
+
+export const createSimulationScenarioResponseOneLinksItemSuspiciousDomainPartMax = 300;
+
+export const createSimulationScenarioResponseOneLinksMax = 20;
+
+export const createSimulationScenarioResponseOneAttachmentsItemDisplayNameMax = 300;
+
+export const createSimulationScenarioResponseOneAttachmentsItemRealNameMax = 300;
+
+export const createSimulationScenarioResponseOneAttachmentsItemSizeMax = 100;
+
+export const createSimulationScenarioResponseOneAttachmentsItemExplanationMax = 2000;
+
+export const createSimulationScenarioResponseOneAttachmentsMax = 20;
+
+export const createSimulationScenarioResponseOneCluesItemTitleMin = 1;
+export const createSimulationScenarioResponseOneCluesItemTitleMax = 300;
+
+export const createSimulationScenarioResponseOneCluesItemExplanationMin = 1;
+export const createSimulationScenarioResponseOneCluesItemExplanationMax = 2000;
+
+export const createSimulationScenarioResponseOneCluesMax = 30;
+
+export const createSimulationScenarioResponseOneTipsItemMin = 1;
+export const createSimulationScenarioResponseOneTipsItemMax = 2000;
+
+export const createSimulationScenarioResponseOneTipsMax = 30;
+
+export const createSimulationScenarioResponseOneCategoryMin = 1;
+export const createSimulationScenarioResponseOneCategoryMax = 100;
+
+
+
+export const CreateSimulationScenarioResponse = zod.object({
+  "senderName": zod.string().min(createSimulationScenarioResponseOneSenderNameMin).max(createSimulationScenarioResponseOneSenderNameMax),
+  "senderEmail": zod.string().min(createSimulationScenarioResponseOneSenderEmailMin).max(createSimulationScenarioResponseOneSenderEmailMax),
+  "senderExplanation": zod.string().max(createSimulationScenarioResponseOneSenderExplanationMax),
+  "recipient": zod.string().max(createSimulationScenarioResponseOneRecipientMax),
+  "subject": zod.string().min(createSimulationScenarioResponseOneSubjectMin).max(createSimulationScenarioResponseOneSubjectMax),
+  "body": zod.string().min(createSimulationScenarioResponseOneBodyMin).max(createSimulationScenarioResponseOneBodyMax),
+  "receivedAt": zod.string().max(createSimulationScenarioResponseOneReceivedAtMax),
+  "links": zod.array(zod.object({
+  "label": zod.string().max(createSimulationScenarioResponseOneLinksItemLabelMax),
+  "url": zod.string().max(createSimulationScenarioResponseOneLinksItemUrlMax),
+  "httpsNote": zod.string().max(createSimulationScenarioResponseOneLinksItemHttpsNoteMax),
+  "isSuspicious": zod.boolean(),
+  "suspiciousDomainPart": zod.string().max(createSimulationScenarioResponseOneLinksItemSuspiciousDomainPartMax).optional()
+})).max(createSimulationScenarioResponseOneLinksMax),
+  "attachments": zod.array(zod.object({
+  "displayName": zod.string().max(createSimulationScenarioResponseOneAttachmentsItemDisplayNameMax),
+  "realName": zod.string().max(createSimulationScenarioResponseOneAttachmentsItemRealNameMax),
+  "size": zod.string().max(createSimulationScenarioResponseOneAttachmentsItemSizeMax),
+  "explanation": zod.string().max(createSimulationScenarioResponseOneAttachmentsItemExplanationMax),
+  "isSuspicious": zod.boolean()
+})).max(createSimulationScenarioResponseOneAttachmentsMax),
+  "verdict": zod.enum(['safe', 'suspicious']),
+  "clues": zod.array(zod.object({
+  "title": zod.string().min(createSimulationScenarioResponseOneCluesItemTitleMin).max(createSimulationScenarioResponseOneCluesItemTitleMax),
+  "explanation": zod.string().min(createSimulationScenarioResponseOneCluesItemExplanationMin).max(createSimulationScenarioResponseOneCluesItemExplanationMax)
+})).max(createSimulationScenarioResponseOneCluesMax),
+  "tips": zod.array(zod.string().min(createSimulationScenarioResponseOneTipsItemMin).max(createSimulationScenarioResponseOneTipsItemMax)).max(createSimulationScenarioResponseOneTipsMax),
+  "category": zod.string().min(createSimulationScenarioResponseOneCategoryMin).max(createSimulationScenarioResponseOneCategoryMax),
+  "difficulty": zod.enum(['beginner', 'intermediate', 'advanced']),
+  "active": zod.boolean()
+}).and(zod.object({
+  "id": zod.uuid(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+
+
+/**
+ * @summary Update a scenario
+ */
+export const UpdateSimulationScenarioParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateSimulationScenarioBodySenderNameMin = 1;
+export const updateSimulationScenarioBodySenderNameMax = 300;
+
+export const updateSimulationScenarioBodySenderEmailMin = 3;
+export const updateSimulationScenarioBodySenderEmailMax = 320;
+
+export const updateSimulationScenarioBodySenderExplanationMax = 2000;
+
+export const updateSimulationScenarioBodyRecipientMax = 320;
+
+export const updateSimulationScenarioBodySubjectMin = 1;
+export const updateSimulationScenarioBodySubjectMax = 2000;
+
+export const updateSimulationScenarioBodyBodyMin = 1;
+export const updateSimulationScenarioBodyBodyMax = 20000;
+
+export const updateSimulationScenarioBodyReceivedAtMax = 100;
+
+export const updateSimulationScenarioBodyLinksItemLabelMax = 300;
+
+export const updateSimulationScenarioBodyLinksItemUrlMax = 2000;
+
+export const updateSimulationScenarioBodyLinksItemHttpsNoteMax = 500;
+
+export const updateSimulationScenarioBodyLinksItemSuspiciousDomainPartMax = 300;
+
+export const updateSimulationScenarioBodyLinksMax = 20;
+
+export const updateSimulationScenarioBodyAttachmentsItemDisplayNameMax = 300;
+
+export const updateSimulationScenarioBodyAttachmentsItemRealNameMax = 300;
+
+export const updateSimulationScenarioBodyAttachmentsItemSizeMax = 100;
+
+export const updateSimulationScenarioBodyAttachmentsItemExplanationMax = 2000;
+
+export const updateSimulationScenarioBodyAttachmentsMax = 20;
+
+export const updateSimulationScenarioBodyCluesItemTitleMin = 1;
+export const updateSimulationScenarioBodyCluesItemTitleMax = 300;
+
+export const updateSimulationScenarioBodyCluesItemExplanationMin = 1;
+export const updateSimulationScenarioBodyCluesItemExplanationMax = 2000;
+
+export const updateSimulationScenarioBodyCluesMax = 30;
+
+export const updateSimulationScenarioBodyTipsItemMin = 1;
+export const updateSimulationScenarioBodyTipsItemMax = 2000;
+
+export const updateSimulationScenarioBodyTipsMax = 30;
+
+export const updateSimulationScenarioBodyCategoryMin = 1;
+export const updateSimulationScenarioBodyCategoryMax = 100;
+
+
+
+export const UpdateSimulationScenarioBody = zod.object({
+  "senderName": zod.string().min(updateSimulationScenarioBodySenderNameMin).max(updateSimulationScenarioBodySenderNameMax).optional(),
+  "senderEmail": zod.string().min(updateSimulationScenarioBodySenderEmailMin).max(updateSimulationScenarioBodySenderEmailMax).optional(),
+  "senderExplanation": zod.string().max(updateSimulationScenarioBodySenderExplanationMax).optional(),
+  "recipient": zod.string().max(updateSimulationScenarioBodyRecipientMax).optional(),
+  "subject": zod.string().min(updateSimulationScenarioBodySubjectMin).max(updateSimulationScenarioBodySubjectMax).optional(),
+  "body": zod.string().min(updateSimulationScenarioBodyBodyMin).max(updateSimulationScenarioBodyBodyMax).optional(),
+  "receivedAt": zod.string().max(updateSimulationScenarioBodyReceivedAtMax).optional(),
+  "links": zod.array(zod.object({
+  "label": zod.string().max(updateSimulationScenarioBodyLinksItemLabelMax),
+  "url": zod.string().max(updateSimulationScenarioBodyLinksItemUrlMax),
+  "httpsNote": zod.string().max(updateSimulationScenarioBodyLinksItemHttpsNoteMax),
+  "isSuspicious": zod.boolean(),
+  "suspiciousDomainPart": zod.string().max(updateSimulationScenarioBodyLinksItemSuspiciousDomainPartMax).optional()
+})).max(updateSimulationScenarioBodyLinksMax).optional(),
+  "attachments": zod.array(zod.object({
+  "displayName": zod.string().max(updateSimulationScenarioBodyAttachmentsItemDisplayNameMax),
+  "realName": zod.string().max(updateSimulationScenarioBodyAttachmentsItemRealNameMax),
+  "size": zod.string().max(updateSimulationScenarioBodyAttachmentsItemSizeMax),
+  "explanation": zod.string().max(updateSimulationScenarioBodyAttachmentsItemExplanationMax),
+  "isSuspicious": zod.boolean()
+})).max(updateSimulationScenarioBodyAttachmentsMax).optional(),
+  "verdict": zod.enum(['safe', 'suspicious']).optional(),
+  "clues": zod.array(zod.object({
+  "title": zod.string().min(updateSimulationScenarioBodyCluesItemTitleMin).max(updateSimulationScenarioBodyCluesItemTitleMax),
+  "explanation": zod.string().min(updateSimulationScenarioBodyCluesItemExplanationMin).max(updateSimulationScenarioBodyCluesItemExplanationMax)
+})).max(updateSimulationScenarioBodyCluesMax).optional(),
+  "tips": zod.array(zod.string().min(updateSimulationScenarioBodyTipsItemMin).max(updateSimulationScenarioBodyTipsItemMax)).max(updateSimulationScenarioBodyTipsMax).optional(),
+  "category": zod.string().min(updateSimulationScenarioBodyCategoryMin).max(updateSimulationScenarioBodyCategoryMax).optional(),
+  "difficulty": zod.enum(['beginner', 'intermediate', 'advanced']).optional(),
+  "active": zod.boolean().optional()
+})
+
+export const updateSimulationScenarioResponseOneSenderNameMin = 1;
+export const updateSimulationScenarioResponseOneSenderNameMax = 300;
+
+export const updateSimulationScenarioResponseOneSenderEmailMin = 3;
+export const updateSimulationScenarioResponseOneSenderEmailMax = 320;
+
+export const updateSimulationScenarioResponseOneSenderExplanationMax = 2000;
+
+export const updateSimulationScenarioResponseOneRecipientMax = 320;
+
+export const updateSimulationScenarioResponseOneSubjectMin = 1;
+export const updateSimulationScenarioResponseOneSubjectMax = 2000;
+
+export const updateSimulationScenarioResponseOneBodyMin = 1;
+export const updateSimulationScenarioResponseOneBodyMax = 20000;
+
+export const updateSimulationScenarioResponseOneReceivedAtMax = 100;
+
+export const updateSimulationScenarioResponseOneLinksItemLabelMax = 300;
+
+export const updateSimulationScenarioResponseOneLinksItemUrlMax = 2000;
+
+export const updateSimulationScenarioResponseOneLinksItemHttpsNoteMax = 500;
+
+export const updateSimulationScenarioResponseOneLinksItemSuspiciousDomainPartMax = 300;
+
+export const updateSimulationScenarioResponseOneLinksMax = 20;
+
+export const updateSimulationScenarioResponseOneAttachmentsItemDisplayNameMax = 300;
+
+export const updateSimulationScenarioResponseOneAttachmentsItemRealNameMax = 300;
+
+export const updateSimulationScenarioResponseOneAttachmentsItemSizeMax = 100;
+
+export const updateSimulationScenarioResponseOneAttachmentsItemExplanationMax = 2000;
+
+export const updateSimulationScenarioResponseOneAttachmentsMax = 20;
+
+export const updateSimulationScenarioResponseOneCluesItemTitleMin = 1;
+export const updateSimulationScenarioResponseOneCluesItemTitleMax = 300;
+
+export const updateSimulationScenarioResponseOneCluesItemExplanationMin = 1;
+export const updateSimulationScenarioResponseOneCluesItemExplanationMax = 2000;
+
+export const updateSimulationScenarioResponseOneCluesMax = 30;
+
+export const updateSimulationScenarioResponseOneTipsItemMin = 1;
+export const updateSimulationScenarioResponseOneTipsItemMax = 2000;
+
+export const updateSimulationScenarioResponseOneTipsMax = 30;
+
+export const updateSimulationScenarioResponseOneCategoryMin = 1;
+export const updateSimulationScenarioResponseOneCategoryMax = 100;
+
+
+
+export const UpdateSimulationScenarioResponse = zod.object({
+  "senderName": zod.string().min(updateSimulationScenarioResponseOneSenderNameMin).max(updateSimulationScenarioResponseOneSenderNameMax),
+  "senderEmail": zod.string().min(updateSimulationScenarioResponseOneSenderEmailMin).max(updateSimulationScenarioResponseOneSenderEmailMax),
+  "senderExplanation": zod.string().max(updateSimulationScenarioResponseOneSenderExplanationMax),
+  "recipient": zod.string().max(updateSimulationScenarioResponseOneRecipientMax),
+  "subject": zod.string().min(updateSimulationScenarioResponseOneSubjectMin).max(updateSimulationScenarioResponseOneSubjectMax),
+  "body": zod.string().min(updateSimulationScenarioResponseOneBodyMin).max(updateSimulationScenarioResponseOneBodyMax),
+  "receivedAt": zod.string().max(updateSimulationScenarioResponseOneReceivedAtMax),
+  "links": zod.array(zod.object({
+  "label": zod.string().max(updateSimulationScenarioResponseOneLinksItemLabelMax),
+  "url": zod.string().max(updateSimulationScenarioResponseOneLinksItemUrlMax),
+  "httpsNote": zod.string().max(updateSimulationScenarioResponseOneLinksItemHttpsNoteMax),
+  "isSuspicious": zod.boolean(),
+  "suspiciousDomainPart": zod.string().max(updateSimulationScenarioResponseOneLinksItemSuspiciousDomainPartMax).optional()
+})).max(updateSimulationScenarioResponseOneLinksMax),
+  "attachments": zod.array(zod.object({
+  "displayName": zod.string().max(updateSimulationScenarioResponseOneAttachmentsItemDisplayNameMax),
+  "realName": zod.string().max(updateSimulationScenarioResponseOneAttachmentsItemRealNameMax),
+  "size": zod.string().max(updateSimulationScenarioResponseOneAttachmentsItemSizeMax),
+  "explanation": zod.string().max(updateSimulationScenarioResponseOneAttachmentsItemExplanationMax),
+  "isSuspicious": zod.boolean()
+})).max(updateSimulationScenarioResponseOneAttachmentsMax),
+  "verdict": zod.enum(['safe', 'suspicious']),
+  "clues": zod.array(zod.object({
+  "title": zod.string().min(updateSimulationScenarioResponseOneCluesItemTitleMin).max(updateSimulationScenarioResponseOneCluesItemTitleMax),
+  "explanation": zod.string().min(updateSimulationScenarioResponseOneCluesItemExplanationMin).max(updateSimulationScenarioResponseOneCluesItemExplanationMax)
+})).max(updateSimulationScenarioResponseOneCluesMax),
+  "tips": zod.array(zod.string().min(updateSimulationScenarioResponseOneTipsItemMin).max(updateSimulationScenarioResponseOneTipsItemMax)).max(updateSimulationScenarioResponseOneTipsMax),
+  "category": zod.string().min(updateSimulationScenarioResponseOneCategoryMin).max(updateSimulationScenarioResponseOneCategoryMax),
+  "difficulty": zod.enum(['beginner', 'intermediate', 'advanced']),
+  "active": zod.boolean()
+}).and(zod.object({
+  "id": zod.uuid(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+
+
+/**
+ * @summary Delete a scenario
+ */
+export const DeleteSimulationScenarioParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeleteSimulationScenarioResponse = zod.void()
+
+
+/**
+ * @summary Validate a scenario batch without saving it
+ */
+export const previewSimulationScenarioImportBodyScenariosItemSenderNameMin = 1;
+export const previewSimulationScenarioImportBodyScenariosItemSenderNameMax = 300;
+
+export const previewSimulationScenarioImportBodyScenariosItemSenderEmailMin = 3;
+export const previewSimulationScenarioImportBodyScenariosItemSenderEmailMax = 320;
+
+export const previewSimulationScenarioImportBodyScenariosItemSenderExplanationMax = 2000;
+
+export const previewSimulationScenarioImportBodyScenariosItemRecipientMax = 320;
+
+export const previewSimulationScenarioImportBodyScenariosItemSubjectMin = 1;
+export const previewSimulationScenarioImportBodyScenariosItemSubjectMax = 2000;
+
+export const previewSimulationScenarioImportBodyScenariosItemBodyMin = 1;
+export const previewSimulationScenarioImportBodyScenariosItemBodyMax = 20000;
+
+export const previewSimulationScenarioImportBodyScenariosItemReceivedAtMax = 100;
+
+export const previewSimulationScenarioImportBodyScenariosItemLinksItemLabelMax = 300;
+
+export const previewSimulationScenarioImportBodyScenariosItemLinksItemUrlMax = 2000;
+
+export const previewSimulationScenarioImportBodyScenariosItemLinksItemHttpsNoteMax = 500;
+
+export const previewSimulationScenarioImportBodyScenariosItemLinksItemSuspiciousDomainPartMax = 300;
+
+export const previewSimulationScenarioImportBodyScenariosItemLinksMax = 20;
+
+export const previewSimulationScenarioImportBodyScenariosItemAttachmentsItemDisplayNameMax = 300;
+
+export const previewSimulationScenarioImportBodyScenariosItemAttachmentsItemRealNameMax = 300;
+
+export const previewSimulationScenarioImportBodyScenariosItemAttachmentsItemSizeMax = 100;
+
+export const previewSimulationScenarioImportBodyScenariosItemAttachmentsItemExplanationMax = 2000;
+
+export const previewSimulationScenarioImportBodyScenariosItemAttachmentsMax = 20;
+
+export const previewSimulationScenarioImportBodyScenariosItemCluesItemTitleMin = 1;
+export const previewSimulationScenarioImportBodyScenariosItemCluesItemTitleMax = 300;
+
+export const previewSimulationScenarioImportBodyScenariosItemCluesItemExplanationMin = 1;
+export const previewSimulationScenarioImportBodyScenariosItemCluesItemExplanationMax = 2000;
+
+export const previewSimulationScenarioImportBodyScenariosItemCluesMax = 30;
+
+export const previewSimulationScenarioImportBodyScenariosItemTipsItemMin = 1;
+export const previewSimulationScenarioImportBodyScenariosItemTipsItemMax = 2000;
+
+export const previewSimulationScenarioImportBodyScenariosItemTipsMax = 30;
+
+export const previewSimulationScenarioImportBodyScenariosItemCategoryMin = 1;
+export const previewSimulationScenarioImportBodyScenariosItemCategoryMax = 100;
+
+export const previewSimulationScenarioImportBodyScenariosMin = 1;
+export const previewSimulationScenarioImportBodyScenariosMax = 500;
+
+
+
+export const PreviewSimulationScenarioImportBody = zod.object({
+  "scenarios": zod.array(zod.object({
+  "senderName": zod.string().min(previewSimulationScenarioImportBodyScenariosItemSenderNameMin).max(previewSimulationScenarioImportBodyScenariosItemSenderNameMax),
+  "senderEmail": zod.string().min(previewSimulationScenarioImportBodyScenariosItemSenderEmailMin).max(previewSimulationScenarioImportBodyScenariosItemSenderEmailMax),
+  "senderExplanation": zod.string().max(previewSimulationScenarioImportBodyScenariosItemSenderExplanationMax),
+  "recipient": zod.string().max(previewSimulationScenarioImportBodyScenariosItemRecipientMax),
+  "subject": zod.string().min(previewSimulationScenarioImportBodyScenariosItemSubjectMin).max(previewSimulationScenarioImportBodyScenariosItemSubjectMax),
+  "body": zod.string().min(previewSimulationScenarioImportBodyScenariosItemBodyMin).max(previewSimulationScenarioImportBodyScenariosItemBodyMax),
+  "receivedAt": zod.string().max(previewSimulationScenarioImportBodyScenariosItemReceivedAtMax),
+  "links": zod.array(zod.object({
+  "label": zod.string().max(previewSimulationScenarioImportBodyScenariosItemLinksItemLabelMax),
+  "url": zod.string().max(previewSimulationScenarioImportBodyScenariosItemLinksItemUrlMax),
+  "httpsNote": zod.string().max(previewSimulationScenarioImportBodyScenariosItemLinksItemHttpsNoteMax),
+  "isSuspicious": zod.boolean(),
+  "suspiciousDomainPart": zod.string().max(previewSimulationScenarioImportBodyScenariosItemLinksItemSuspiciousDomainPartMax).optional()
+})).max(previewSimulationScenarioImportBodyScenariosItemLinksMax),
+  "attachments": zod.array(zod.object({
+  "displayName": zod.string().max(previewSimulationScenarioImportBodyScenariosItemAttachmentsItemDisplayNameMax),
+  "realName": zod.string().max(previewSimulationScenarioImportBodyScenariosItemAttachmentsItemRealNameMax),
+  "size": zod.string().max(previewSimulationScenarioImportBodyScenariosItemAttachmentsItemSizeMax),
+  "explanation": zod.string().max(previewSimulationScenarioImportBodyScenariosItemAttachmentsItemExplanationMax),
+  "isSuspicious": zod.boolean()
+})).max(previewSimulationScenarioImportBodyScenariosItemAttachmentsMax),
+  "verdict": zod.enum(['safe', 'suspicious']),
+  "clues": zod.array(zod.object({
+  "title": zod.string().min(previewSimulationScenarioImportBodyScenariosItemCluesItemTitleMin).max(previewSimulationScenarioImportBodyScenariosItemCluesItemTitleMax),
+  "explanation": zod.string().min(previewSimulationScenarioImportBodyScenariosItemCluesItemExplanationMin).max(previewSimulationScenarioImportBodyScenariosItemCluesItemExplanationMax)
+})).max(previewSimulationScenarioImportBodyScenariosItemCluesMax),
+  "tips": zod.array(zod.string().min(previewSimulationScenarioImportBodyScenariosItemTipsItemMin).max(previewSimulationScenarioImportBodyScenariosItemTipsItemMax)).max(previewSimulationScenarioImportBodyScenariosItemTipsMax),
+  "category": zod.string().min(previewSimulationScenarioImportBodyScenariosItemCategoryMin).max(previewSimulationScenarioImportBodyScenariosItemCategoryMax),
+  "difficulty": zod.enum(['beginner', 'intermediate', 'advanced']),
+  "active": zod.boolean()
+})).min(previewSimulationScenarioImportBodyScenariosMin).max(previewSimulationScenarioImportBodyScenariosMax)
+})
+
+export const previewSimulationScenarioImportResponseValidCountMin = 0;
+
+export const previewSimulationScenarioImportResponseDuplicateCountMin = 0;
+
+export const previewSimulationScenarioImportResponseErrorsItemRowMin = 1;
+
+
+
+export const PreviewSimulationScenarioImportResponse = zod.object({
+  "validCount": zod.int().min(previewSimulationScenarioImportResponseValidCountMin),
+  "duplicateCount": zod.int().min(previewSimulationScenarioImportResponseDuplicateCountMin),
+  "errors": zod.array(zod.object({
+  "row": zod.int().min(previewSimulationScenarioImportResponseErrorsItemRowMin),
+  "field": zod.string(),
+  "message": zod.string()
+}))
+})
+
+
+/**
+ * @summary Import a validated scenario batch
+ */
+export const importSimulationScenariosBodyScenariosItemSenderNameMin = 1;
+export const importSimulationScenariosBodyScenariosItemSenderNameMax = 300;
+
+export const importSimulationScenariosBodyScenariosItemSenderEmailMin = 3;
+export const importSimulationScenariosBodyScenariosItemSenderEmailMax = 320;
+
+export const importSimulationScenariosBodyScenariosItemSenderExplanationMax = 2000;
+
+export const importSimulationScenariosBodyScenariosItemRecipientMax = 320;
+
+export const importSimulationScenariosBodyScenariosItemSubjectMin = 1;
+export const importSimulationScenariosBodyScenariosItemSubjectMax = 2000;
+
+export const importSimulationScenariosBodyScenariosItemBodyMin = 1;
+export const importSimulationScenariosBodyScenariosItemBodyMax = 20000;
+
+export const importSimulationScenariosBodyScenariosItemReceivedAtMax = 100;
+
+export const importSimulationScenariosBodyScenariosItemLinksItemLabelMax = 300;
+
+export const importSimulationScenariosBodyScenariosItemLinksItemUrlMax = 2000;
+
+export const importSimulationScenariosBodyScenariosItemLinksItemHttpsNoteMax = 500;
+
+export const importSimulationScenariosBodyScenariosItemLinksItemSuspiciousDomainPartMax = 300;
+
+export const importSimulationScenariosBodyScenariosItemLinksMax = 20;
+
+export const importSimulationScenariosBodyScenariosItemAttachmentsItemDisplayNameMax = 300;
+
+export const importSimulationScenariosBodyScenariosItemAttachmentsItemRealNameMax = 300;
+
+export const importSimulationScenariosBodyScenariosItemAttachmentsItemSizeMax = 100;
+
+export const importSimulationScenariosBodyScenariosItemAttachmentsItemExplanationMax = 2000;
+
+export const importSimulationScenariosBodyScenariosItemAttachmentsMax = 20;
+
+export const importSimulationScenariosBodyScenariosItemCluesItemTitleMin = 1;
+export const importSimulationScenariosBodyScenariosItemCluesItemTitleMax = 300;
+
+export const importSimulationScenariosBodyScenariosItemCluesItemExplanationMin = 1;
+export const importSimulationScenariosBodyScenariosItemCluesItemExplanationMax = 2000;
+
+export const importSimulationScenariosBodyScenariosItemCluesMax = 30;
+
+export const importSimulationScenariosBodyScenariosItemTipsItemMin = 1;
+export const importSimulationScenariosBodyScenariosItemTipsItemMax = 2000;
+
+export const importSimulationScenariosBodyScenariosItemTipsMax = 30;
+
+export const importSimulationScenariosBodyScenariosItemCategoryMin = 1;
+export const importSimulationScenariosBodyScenariosItemCategoryMax = 100;
+
+export const importSimulationScenariosBodyScenariosMin = 1;
+export const importSimulationScenariosBodyScenariosMax = 500;
+
+
+
+export const ImportSimulationScenariosBody = zod.object({
+  "scenarios": zod.array(zod.object({
+  "senderName": zod.string().min(importSimulationScenariosBodyScenariosItemSenderNameMin).max(importSimulationScenariosBodyScenariosItemSenderNameMax),
+  "senderEmail": zod.string().min(importSimulationScenariosBodyScenariosItemSenderEmailMin).max(importSimulationScenariosBodyScenariosItemSenderEmailMax),
+  "senderExplanation": zod.string().max(importSimulationScenariosBodyScenariosItemSenderExplanationMax),
+  "recipient": zod.string().max(importSimulationScenariosBodyScenariosItemRecipientMax),
+  "subject": zod.string().min(importSimulationScenariosBodyScenariosItemSubjectMin).max(importSimulationScenariosBodyScenariosItemSubjectMax),
+  "body": zod.string().min(importSimulationScenariosBodyScenariosItemBodyMin).max(importSimulationScenariosBodyScenariosItemBodyMax),
+  "receivedAt": zod.string().max(importSimulationScenariosBodyScenariosItemReceivedAtMax),
+  "links": zod.array(zod.object({
+  "label": zod.string().max(importSimulationScenariosBodyScenariosItemLinksItemLabelMax),
+  "url": zod.string().max(importSimulationScenariosBodyScenariosItemLinksItemUrlMax),
+  "httpsNote": zod.string().max(importSimulationScenariosBodyScenariosItemLinksItemHttpsNoteMax),
+  "isSuspicious": zod.boolean(),
+  "suspiciousDomainPart": zod.string().max(importSimulationScenariosBodyScenariosItemLinksItemSuspiciousDomainPartMax).optional()
+})).max(importSimulationScenariosBodyScenariosItemLinksMax),
+  "attachments": zod.array(zod.object({
+  "displayName": zod.string().max(importSimulationScenariosBodyScenariosItemAttachmentsItemDisplayNameMax),
+  "realName": zod.string().max(importSimulationScenariosBodyScenariosItemAttachmentsItemRealNameMax),
+  "size": zod.string().max(importSimulationScenariosBodyScenariosItemAttachmentsItemSizeMax),
+  "explanation": zod.string().max(importSimulationScenariosBodyScenariosItemAttachmentsItemExplanationMax),
+  "isSuspicious": zod.boolean()
+})).max(importSimulationScenariosBodyScenariosItemAttachmentsMax),
+  "verdict": zod.enum(['safe', 'suspicious']),
+  "clues": zod.array(zod.object({
+  "title": zod.string().min(importSimulationScenariosBodyScenariosItemCluesItemTitleMin).max(importSimulationScenariosBodyScenariosItemCluesItemTitleMax),
+  "explanation": zod.string().min(importSimulationScenariosBodyScenariosItemCluesItemExplanationMin).max(importSimulationScenariosBodyScenariosItemCluesItemExplanationMax)
+})).max(importSimulationScenariosBodyScenariosItemCluesMax),
+  "tips": zod.array(zod.string().min(importSimulationScenariosBodyScenariosItemTipsItemMin).max(importSimulationScenariosBodyScenariosItemTipsItemMax)).max(importSimulationScenariosBodyScenariosItemTipsMax),
+  "category": zod.string().min(importSimulationScenariosBodyScenariosItemCategoryMin).max(importSimulationScenariosBodyScenariosItemCategoryMax),
+  "difficulty": zod.enum(['beginner', 'intermediate', 'advanced']),
+  "active": zod.boolean()
+})).min(importSimulationScenariosBodyScenariosMin).max(importSimulationScenariosBodyScenariosMax)
+})
+
+export const importSimulationScenariosResponseInsertedCountMin = 0;
+
+
+
+export const ImportSimulationScenariosResponse = zod.object({
+  "insertedCount": zod.int().min(importSimulationScenariosResponseInsertedCountMin)
+})
+
+

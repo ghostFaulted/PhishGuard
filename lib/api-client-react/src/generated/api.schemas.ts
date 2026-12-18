@@ -81,3 +81,230 @@ export interface AnalysisError {
   error: AnalysisErrorError;
 }
 
+export interface AdminLoginInput {
+  /**
+     * @minLength 1
+     * @maxLength 1024
+     */
+  password: string;
+}
+
+export interface AdminSessionStatus {
+  authenticated: boolean;
+}
+
+export interface ScenarioLink {
+  /** @maxLength 300 */
+  label: string;
+  /** @maxLength 2000 */
+  url: string;
+  /** @maxLength 500 */
+  httpsNote: string;
+  isSuspicious: boolean;
+  /** @maxLength 300 */
+  suspiciousDomainPart?: string;
+}
+
+export interface ScenarioAttachment {
+  /** @maxLength 300 */
+  displayName: string;
+  /** @maxLength 300 */
+  realName: string;
+  /** @maxLength 100 */
+  size: string;
+  /** @maxLength 2000 */
+  explanation: string;
+  isSuspicious: boolean;
+}
+
+export interface ScenarioClue {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  explanation: string;
+}
+
+export type AdminScenarioInputVerdict = typeof AdminScenarioInputVerdict[keyof typeof AdminScenarioInputVerdict];
+
+
+export const AdminScenarioInputVerdict = {
+  safe: 'safe',
+  suspicious: 'suspicious',
+} as const;
+
+export type AdminScenarioInputDifficulty = typeof AdminScenarioInputDifficulty[keyof typeof AdminScenarioInputDifficulty];
+
+
+export const AdminScenarioInputDifficulty = {
+  beginner: 'beginner',
+  intermediate: 'intermediate',
+  advanced: 'advanced',
+} as const;
+
+export interface AdminScenarioInput {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  senderName: string;
+  /**
+     * @minLength 3
+     * @maxLength 320
+     */
+  senderEmail: string;
+  /** @maxLength 2000 */
+  senderExplanation: string;
+  /** @maxLength 320 */
+  recipient: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  subject: string;
+  /**
+     * @minLength 1
+     * @maxLength 20000
+     */
+  body: string;
+  /** @maxLength 100 */
+  receivedAt: string;
+  /** @maxItems 20 */
+  links: ScenarioLink[];
+  /** @maxItems 20 */
+  attachments: ScenarioAttachment[];
+  verdict: AdminScenarioInputVerdict;
+  /** @maxItems 30 */
+  clues: ScenarioClue[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 2000
+     */
+  tips: string[];
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  category: string;
+  difficulty: AdminScenarioInputDifficulty;
+  active: boolean;
+}
+
+export type AdminScenarioUpdateVerdict = typeof AdminScenarioUpdateVerdict[keyof typeof AdminScenarioUpdateVerdict];
+
+
+export const AdminScenarioUpdateVerdict = {
+  safe: 'safe',
+  suspicious: 'suspicious',
+} as const;
+
+export type AdminScenarioUpdateDifficulty = typeof AdminScenarioUpdateDifficulty[keyof typeof AdminScenarioUpdateDifficulty];
+
+
+export const AdminScenarioUpdateDifficulty = {
+  beginner: 'beginner',
+  intermediate: 'intermediate',
+  advanced: 'advanced',
+} as const;
+
+export interface AdminScenarioUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  senderName?: string;
+  /**
+     * @minLength 3
+     * @maxLength 320
+     */
+  senderEmail?: string;
+  /** @maxLength 2000 */
+  senderExplanation?: string;
+  /** @maxLength 320 */
+  recipient?: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  subject?: string;
+  /**
+     * @minLength 1
+     * @maxLength 20000
+     */
+  body?: string;
+  /** @maxLength 100 */
+  receivedAt?: string;
+  /** @maxItems 20 */
+  links?: ScenarioLink[];
+  /** @maxItems 20 */
+  attachments?: ScenarioAttachment[];
+  verdict?: AdminScenarioUpdateVerdict;
+  /** @maxItems 30 */
+  clues?: ScenarioClue[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 2000
+     */
+  tips?: string[];
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  category?: string;
+  difficulty?: AdminScenarioUpdateDifficulty;
+  active?: boolean;
+}
+
+export type AdminScenario = AdminScenarioInput & {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export interface AdminScenarioList {
+  items: AdminScenario[];
+  /** @minimum 0 */
+  total: number;
+}
+
+export interface AdminScenarioImportInput {
+  /**
+     * @minItems 1
+     * @maxItems 500
+     */
+  scenarios: AdminScenarioInput[];
+}
+
+export interface AdminScenarioImportError {
+  /** @minimum 1 */
+  row: number;
+  field: string;
+  message: string;
+}
+
+export interface AdminScenarioImportPreview {
+  /** @minimum 0 */
+  validCount: number;
+  /** @minimum 0 */
+  duplicateCount: number;
+  errors: AdminScenarioImportError[];
+}
+
+export interface AdminScenarioImportResult {
+  /** @minimum 0 */
+  insertedCount: number;
+}
+
+export type ListSimulationScenariosParams = {
+  /** @maxLength 200 */
+  q?: string;
+  active?: boolean;
+};
+

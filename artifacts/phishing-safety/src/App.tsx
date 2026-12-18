@@ -20,6 +20,8 @@ import './components/certificate-section.css';
 import { Button, Card, Modal } from '@/components/phishguard-ui';
 import { TrainingModule } from '@/components/TrainingModule';
 
+import SimulationAdmin from '@/pages/simulation-admin';
+
 const queryClient = new QueryClient();
 
 function AppLayout({ children }: { children: ReactNode }) {
@@ -247,6 +249,7 @@ function Router() {
         <Route path="/szkolenie" component={TrainingPage} />
         <Route path="/symulacja" component={SimulationPage} />
         <Route path="/sprawdz-maila" component={CheckEmailPage} />
+        <Route path="/admin" component={SimulationAdmin} />
         <Route path="/detector" component={Detector} />
         <Route component={NotFound} />
       </Switch>

@@ -25,8 +25,18 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminLoginInput,
+  AdminScenario,
+  AdminScenarioImportInput,
+  AdminScenarioImportPreview,
+  AdminScenarioImportResult,
+  AdminScenarioInput,
+  AdminScenarioList,
+  AdminScenarioUpdate,
+  AdminSessionStatus,
   AnalysisError,
   HealthStatus,
+  ListSimulationScenariosParams,
   MessageAnalysisInput,
   MessageAnalysisResult
 } from './api.schemas';
@@ -266,5 +276,719 @@ export const useAnalyzeMessage = <TError = ErrorType<AnalysisError>,
         TContext
       > => {
       return useMutation(getAnalyzeMessageMutationOptions(options), queryClient);
+    }
+
+export const getLoginSimulationAdminUrl = () => {
+
+
+
+
+  return `/api/admin/login`
+}
+
+/**
+ * @summary Authenticate the scenario-library maintainer
+ */
+export const loginSimulationAdmin = async (adminLoginInput: AdminLoginInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminSessionStatus> => {
+
+  return customFetch<AdminSessionStatus>(getLoginSimulationAdminUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(adminLoginInput)
+  }
+);}
+
+
+
+
+
+export const getLoginSimulationAdminMutationKey = () => ['loginSimulationAdmin'] as const;
+
+export const getLoginSimulationAdminMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginSimulationAdmin>>, TError,LoginSimulationAdminMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof loginSimulationAdmin>>, TError,LoginSimulationAdminMutationVariables, TContext> => {
+
+const mutationKey = getLoginSimulationAdminMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginSimulationAdmin>>, LoginSimulationAdminMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  loginSimulationAdmin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LoginSimulationAdminMutationResult = NonNullable<Awaited<ReturnType<typeof loginSimulationAdmin>>>
+    export type LoginSimulationAdminMutationBody = BodyType<AdminLoginInput>
+    export type LoginSimulationAdminMutationError = ErrorType<void>
+    export type LoginSimulationAdminMutationVariables = {data: BodyType<AdminLoginInput>}
+
+    /** @summary Authenticate the scenario-library maintainer */
+export const useLoginSimulationAdmin = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginSimulationAdmin>>, TError,LoginSimulationAdminMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof loginSimulationAdmin>>,
+        TError,
+        LoginSimulationAdminMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLoginSimulationAdminMutationOptions(options), queryClient);
+    }
+
+export const getGetSimulationAdminSessionUrl = () => {
+
+
+
+
+  return `/api/admin/session`
+}
+
+/**
+ * @summary Check whether the current browser has an admin session
+ */
+export const getSimulationAdminSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminSessionStatus> => {
+
+  return customFetch<AdminSessionStatus>(getGetSimulationAdminSessionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSimulationAdminSessionQueryKey = () => {
+    return [
+    `/api/admin/session`
+    ] as const;
+    }
+
+
+export const getGetSimulationAdminSessionQueryOptions = <TData = Awaited<ReturnType<typeof getSimulationAdminSession>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSimulationAdminSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSimulationAdminSessionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSimulationAdminSession>>> = ({ signal }) => getSimulationAdminSession({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSimulationAdminSession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSimulationAdminSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getSimulationAdminSession>>>
+export type GetSimulationAdminSessionQueryError = ErrorType<unknown>
+
+
+/** @summary Check whether the current browser has an admin session */
+export function useGetSimulationAdminSession<TData = Awaited<ReturnType<typeof getSimulationAdminSession>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSimulationAdminSession>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSimulationAdminSession>>,
+          TError,
+          Awaited<ReturnType<typeof getSimulationAdminSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Check whether the current browser has an admin session */
+export function useGetSimulationAdminSession<TData = Awaited<ReturnType<typeof getSimulationAdminSession>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSimulationAdminSession>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSimulationAdminSession>>,
+          TError,
+          Awaited<ReturnType<typeof getSimulationAdminSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Check whether the current browser has an admin session */
+export function useGetSimulationAdminSession<TData = Awaited<ReturnType<typeof getSimulationAdminSession>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSimulationAdminSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Check whether the current browser has an admin session */
+export function useGetSimulationAdminSession<TData = Awaited<ReturnType<typeof getSimulationAdminSession>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSimulationAdminSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSimulationAdminSessionQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getLogoutSimulationAdminUrl = () => {
+
+
+
+
+  return `/api/admin/logout`
+}
+
+/**
+ * @summary Revoke the current admin session
+ */
+export const logoutSimulationAdmin = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getLogoutSimulationAdminUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getLogoutSimulationAdminMutationKey = () => ['logoutSimulationAdmin'] as const;
+
+export const getLogoutSimulationAdminMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutSimulationAdmin>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof logoutSimulationAdmin>>, TError,void, TContext> => {
+
+const mutationKey = getLogoutSimulationAdminMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof logoutSimulationAdmin>>, void> = () => {
+
+
+          return  logoutSimulationAdmin(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LogoutSimulationAdminMutationResult = NonNullable<Awaited<ReturnType<typeof logoutSimulationAdmin>>>
+
+    export type LogoutSimulationAdminMutationError = ErrorType<void>
+
+
+    /** @summary Revoke the current admin session */
+export const useLogoutSimulationAdmin = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutSimulationAdmin>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof logoutSimulationAdmin>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getLogoutSimulationAdminMutationOptions(options), queryClient);
+    }
+
+export const getListSimulationScenariosUrl = (params?: ListSimulationScenariosParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/scenarios?${stringifiedParams}` : `/api/admin/scenarios`
+}
+
+/**
+ * @summary Search and list scenarios
+ */
+export const listSimulationScenarios = async (params?: ListSimulationScenariosParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminScenarioList> => {
+
+  return customFetch<AdminScenarioList>(getListSimulationScenariosUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSimulationScenariosQueryKey = (params?: ListSimulationScenariosParams,) => {
+    return [
+    `/api/admin/scenarios`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListSimulationScenariosQueryOptions = <TData = Awaited<ReturnType<typeof listSimulationScenarios>>, TError = ErrorType<void>>(params?: ListSimulationScenariosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSimulationScenarios>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSimulationScenariosQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSimulationScenarios>>> = ({ signal }) => listSimulationScenarios(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSimulationScenarios>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListSimulationScenariosQueryResult = NonNullable<Awaited<ReturnType<typeof listSimulationScenarios>>>
+export type ListSimulationScenariosQueryError = ErrorType<void>
+
+
+/** @summary Search and list scenarios */
+export function useListSimulationScenarios<TData = Awaited<ReturnType<typeof listSimulationScenarios>>, TError = ErrorType<void>>(
+ params: undefined |  ListSimulationScenariosParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSimulationScenarios>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSimulationScenarios>>,
+          TError,
+          Awaited<ReturnType<typeof listSimulationScenarios>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Search and list scenarios */
+export function useListSimulationScenarios<TData = Awaited<ReturnType<typeof listSimulationScenarios>>, TError = ErrorType<void>>(
+ params?: ListSimulationScenariosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSimulationScenarios>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSimulationScenarios>>,
+          TError,
+          Awaited<ReturnType<typeof listSimulationScenarios>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Search and list scenarios */
+export function useListSimulationScenarios<TData = Awaited<ReturnType<typeof listSimulationScenarios>>, TError = ErrorType<void>>(
+ params?: ListSimulationScenariosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSimulationScenarios>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Search and list scenarios */
+export function useListSimulationScenarios<TData = Awaited<ReturnType<typeof listSimulationScenarios>>, TError = ErrorType<void>>(
+ params?: ListSimulationScenariosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSimulationScenarios>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListSimulationScenariosQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateSimulationScenarioUrl = () => {
+
+
+
+
+  return `/api/admin/scenarios`
+}
+
+/**
+ * @summary Create a scenario
+ */
+export const createSimulationScenario = async (adminScenarioInput: AdminScenarioInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminScenario> => {
+
+  return customFetch<AdminScenario>(getCreateSimulationScenarioUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(adminScenarioInput)
+  }
+);}
+
+
+
+
+
+export const getCreateSimulationScenarioMutationKey = () => ['createSimulationScenario'] as const;
+
+export const getCreateSimulationScenarioMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSimulationScenario>>, TError,CreateSimulationScenarioMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createSimulationScenario>>, TError,CreateSimulationScenarioMutationVariables, TContext> => {
+
+const mutationKey = getCreateSimulationScenarioMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSimulationScenario>>, CreateSimulationScenarioMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createSimulationScenario(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateSimulationScenarioMutationResult = NonNullable<Awaited<ReturnType<typeof createSimulationScenario>>>
+    export type CreateSimulationScenarioMutationBody = BodyType<AdminScenarioInput>
+    export type CreateSimulationScenarioMutationError = ErrorType<void>
+    export type CreateSimulationScenarioMutationVariables = {data: BodyType<AdminScenarioInput>}
+
+    /** @summary Create a scenario */
+export const useCreateSimulationScenario = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSimulationScenario>>, TError,CreateSimulationScenarioMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createSimulationScenario>>,
+        TError,
+        CreateSimulationScenarioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateSimulationScenarioMutationOptions(options), queryClient);
+    }
+
+export const getUpdateSimulationScenarioUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/scenarios/${id}`
+}
+
+/**
+ * @summary Update a scenario
+ */
+export const updateSimulationScenario = async (id: string,
+    adminScenarioUpdate: AdminScenarioUpdate, options?: Parameters<typeof customFetch>[1]): Promise<AdminScenario> => {
+
+  return customFetch<AdminScenario>(getUpdateSimulationScenarioUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(adminScenarioUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateSimulationScenarioMutationKey = () => ['updateSimulationScenario'] as const;
+
+export const getUpdateSimulationScenarioMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSimulationScenario>>, TError,UpdateSimulationScenarioMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateSimulationScenario>>, TError,UpdateSimulationScenarioMutationVariables, TContext> => {
+
+const mutationKey = getUpdateSimulationScenarioMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSimulationScenario>>, UpdateSimulationScenarioMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateSimulationScenario(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSimulationScenarioMutationResult = NonNullable<Awaited<ReturnType<typeof updateSimulationScenario>>>
+    export type UpdateSimulationScenarioMutationBody = BodyType<AdminScenarioUpdate>
+    export type UpdateSimulationScenarioMutationError = ErrorType<void>
+    export type UpdateSimulationScenarioMutationVariables = {id: string;data: BodyType<AdminScenarioUpdate>}
+
+    /** @summary Update a scenario */
+export const useUpdateSimulationScenario = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSimulationScenario>>, TError,UpdateSimulationScenarioMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateSimulationScenario>>,
+        TError,
+        UpdateSimulationScenarioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateSimulationScenarioMutationOptions(options), queryClient);
+    }
+
+export const getDeleteSimulationScenarioUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/scenarios/${id}`
+}
+
+/**
+ * @summary Delete a scenario
+ */
+export const deleteSimulationScenario = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteSimulationScenarioUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteSimulationScenarioMutationKey = () => ['deleteSimulationScenario'] as const;
+
+export const getDeleteSimulationScenarioMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSimulationScenario>>, TError,DeleteSimulationScenarioMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteSimulationScenario>>, TError,DeleteSimulationScenarioMutationVariables, TContext> => {
+
+const mutationKey = getDeleteSimulationScenarioMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteSimulationScenario>>, DeleteSimulationScenarioMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteSimulationScenario(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteSimulationScenarioMutationResult = NonNullable<Awaited<ReturnType<typeof deleteSimulationScenario>>>
+
+    export type DeleteSimulationScenarioMutationError = ErrorType<void>
+    export type DeleteSimulationScenarioMutationVariables = {id: string}
+
+    /** @summary Delete a scenario */
+export const useDeleteSimulationScenario = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteSimulationScenario>>, TError,DeleteSimulationScenarioMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteSimulationScenario>>,
+        TError,
+        DeleteSimulationScenarioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteSimulationScenarioMutationOptions(options), queryClient);
+    }
+
+export const getPreviewSimulationScenarioImportUrl = () => {
+
+
+
+
+  return `/api/admin/import/preview`
+}
+
+/**
+ * @summary Validate a scenario batch without saving it
+ */
+export const previewSimulationScenarioImport = async (adminScenarioImportInput: AdminScenarioImportInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminScenarioImportPreview> => {
+
+  return customFetch<AdminScenarioImportPreview>(getPreviewSimulationScenarioImportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(adminScenarioImportInput)
+  }
+);}
+
+
+
+
+
+export const getPreviewSimulationScenarioImportMutationKey = () => ['previewSimulationScenarioImport'] as const;
+
+export const getPreviewSimulationScenarioImportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewSimulationScenarioImport>>, TError,PreviewSimulationScenarioImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewSimulationScenarioImport>>, TError,PreviewSimulationScenarioImportMutationVariables, TContext> => {
+
+const mutationKey = getPreviewSimulationScenarioImportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewSimulationScenarioImport>>, PreviewSimulationScenarioImportMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewSimulationScenarioImport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewSimulationScenarioImportMutationResult = NonNullable<Awaited<ReturnType<typeof previewSimulationScenarioImport>>>
+    export type PreviewSimulationScenarioImportMutationBody = BodyType<AdminScenarioImportInput>
+    export type PreviewSimulationScenarioImportMutationError = ErrorType<void>
+    export type PreviewSimulationScenarioImportMutationVariables = {data: BodyType<AdminScenarioImportInput>}
+
+    /** @summary Validate a scenario batch without saving it */
+export const usePreviewSimulationScenarioImport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewSimulationScenarioImport>>, TError,PreviewSimulationScenarioImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof previewSimulationScenarioImport>>,
+        TError,
+        PreviewSimulationScenarioImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewSimulationScenarioImportMutationOptions(options), queryClient);
+    }
+
+export const getImportSimulationScenariosUrl = () => {
+
+
+
+
+  return `/api/admin/import`
+}
+
+/**
+ * @summary Import a validated scenario batch
+ */
+export const importSimulationScenarios = async (adminScenarioImportInput: AdminScenarioImportInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminScenarioImportResult> => {
+
+  return customFetch<AdminScenarioImportResult>(getImportSimulationScenariosUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(adminScenarioImportInput)
+  }
+);}
+
+
+
+
+
+export const getImportSimulationScenariosMutationKey = () => ['importSimulationScenarios'] as const;
+
+export const getImportSimulationScenariosMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importSimulationScenarios>>, TError,ImportSimulationScenariosMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importSimulationScenarios>>, TError,ImportSimulationScenariosMutationVariables, TContext> => {
+
+const mutationKey = getImportSimulationScenariosMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importSimulationScenarios>>, ImportSimulationScenariosMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importSimulationScenarios(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportSimulationScenariosMutationResult = NonNullable<Awaited<ReturnType<typeof importSimulationScenarios>>>
+    export type ImportSimulationScenariosMutationBody = BodyType<AdminScenarioImportInput>
+    export type ImportSimulationScenariosMutationError = ErrorType<void>
+    export type ImportSimulationScenariosMutationVariables = {data: BodyType<AdminScenarioImportInput>}
+
+    /** @summary Import a validated scenario batch */
+export const useImportSimulationScenarios = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importSimulationScenarios>>, TError,ImportSimulationScenariosMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof importSimulationScenarios>>,
+        TError,
+        ImportSimulationScenariosMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportSimulationScenariosMutationOptions(options), queryClient);
     }
 
