@@ -131,6 +131,7 @@ export function SimulationModule() {
   const [clickNotice, setClickNotice] = useState<string | null>(null);
 
   const [evaluationResult, setEvaluationResult] = useState<SimulationEvaluationResult | null>(null);
+  const [completionRunKey, setCompletionRunKey] = useState<string | null>(null);
   const [evaluationError, setEvaluationError] = useState<string | null>(null);
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
   const [reviewSelectedId, setReviewSelectedId] = useState<string | null>(null);
@@ -328,6 +329,11 @@ export function SimulationModule() {
     setEvaluationError(null);
     try {
       const result = await evaluateMutation.mutateAsync({ data: { answers } });
+      const nextRunKey =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `sim-run-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      setCompletionRunKey(nextRunKey);
       setEvaluationResult(result);
       setReviewFilter('all');
       setReviewSelectedId(result.items[0]?.scenarioId ?? null);
@@ -349,6 +355,7 @@ export function SimulationModule() {
     setReadIds({});
     setActionHistory({});
     setEvaluationResult(null);
+    setCompletionRunKey(null);
     setEvaluationError(null);
     setReviewFilter('all');
     setReviewSelectedId(null);
@@ -992,12 +999,15 @@ export function SimulationModule() {
                     Warunek spełniony: oceniono wszystkie {evaluationResult.total} wiadomości z
                     wynikiem {evaluationResult.correctCount}/{evaluationResult.total} (
                     {evaluationResult.scorePercent}%, próg: min. {CERTIFICATE_PASS_PERCENT}%).
-                    Wpisz imię i nazwisko, aby pobrać certyfikat lub dodać go do LinkedIn.
+                    Wpisz imię i nazwisko i wystaw certyfikat, aby pobrać go jako PNG, zapisać jako
+                    PDF lub dodać do LinkedIn.
                   </p>
                 </div>
                 <CertificateSection
+                  key={completionRunKey ?? 'simulation-run'}
+                  runKey={completionRunKey ?? undefined}
                   courseTitle="Praktyczny test skrzynki e-mail PhishGuard"
-                  description="Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia testu PhishGuard — gotowe do pobrania jako PNG, zapisania jako PDF lub dodania do CV i LinkedIn."
+                  description="Wpisz imię i nazwisko i kliknij „Wystaw certyfikat”, aby odblokować pobieranie PNG, zapis do PDF oraz dodanie do LinkedIn."
                   confirmationLead="pomyślnie ukończył(a)"
                 />
               </>
