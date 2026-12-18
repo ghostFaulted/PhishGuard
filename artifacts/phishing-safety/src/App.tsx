@@ -186,12 +186,11 @@ function WelcomePage() {
         <div className="container welcome-inner">
           <h1 id="welcome-title">Zanim klikniesz — sprawdź.</h1>
           <p className="welcome-description">
-            Na tej stronie najpierw przechodzisz krótkie szkolenie z rozpoznawania podejrzanych
-            wiadomości, a potem sprawdzasz swoją wiedzę w symulacji skrzynki jako praktycznym
-            teście. Po jego ukończeniu otrzymujesz imienny certyfikat ukończenia, który możesz
-            dodać do swojego CV, a na koniec możesz dodatkowo zainstalować nasz plugin do
-            przeglądarki, który pomoże chronić Twoją pocztę na co dzień. Całe narzędzie jest
-            całkowicie bezpłatne.
+            PhishGuard to kompleksowe, całkowicie bezpłatne narzędzie, które przygotuje Cię do
+            rozpoznawania phishingu w codziennej poczcie. Przejdź praktyczne szkolenie, sprawdź się
+            w realistycznym teście w symulacji skrzynki i zdobądź imienny certyfikat ukończenia
+            gotowy do dodania do CV — a na co dzień chroń swoją skrzynkę lekkim pluginem do
+            przeglądarki.
           </p>
           <div className="welcome-actions">
             <Button href="/szkolenie" data-testid="link-start-training">
