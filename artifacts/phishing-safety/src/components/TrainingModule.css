@@ -519,3 +519,47 @@
     width: 100%;
   }
 }
+
+/* Console treatment */
+.training-topbar, .training-stage {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--teal) 18%, var(--line));
+  box-shadow: var(--shadow-card);
+}
+.training-step-count, .training-stage-head h3, .training-example-card h4,
+.training-decision-title, .training-rule-item strong, .glossary-item-head strong {
+  color: var(--ink);
+}
+.training-reassurance, .training-zones-status, .training-decision-bar,
+.training-feedback, .training-rule-item, .glossary-item {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+.training-example-card { background: var(--surface-soft); border-color: var(--line); }
+.training-example-label, .glossary-tag { color: var(--focus); }
+.training-zone-chip, .training-decision-btn {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.training-zone-chip.is-done {
+  background: color-mix(in srgb, var(--green) 12%, var(--surface));
+  color: var(--green);
+}
+.training-decision-btn:hover, .training-decision-btn.is-selected {
+  border-color: var(--teal);
+  background: var(--surface-blue);
+}
+.training-feedback.is-recommended {
+  background: color-mix(in srgb, var(--green) 11%, var(--surface));
+}
+.training-feedback.is-cautious {
+  background: color-mix(in srgb, var(--teal) 10%, var(--surface));
+}
+.training-summary-card {
+  background: color-mix(in srgb, var(--green) 10%, var(--surface));
+}
+.training-flags-heading { color: var(--red); }
+.training-example-label, .training-example-card p, .training-zone-chip,
+.training-rule-item p, .training-nav-hint, .glossary-item p, .glossary-example,
+.glossary-tag { font-size: max(16px, 1em); }

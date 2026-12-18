@@ -789,3 +789,60 @@
     width: 100%;
   }
 }
+
+/* Dark analyzer console — controls, OCR and analysis share one surface system. */
+.mail-grid label, .mail-grid summary, .mail-mode-fieldset legend { color: var(--ink); }
+.mail-grid :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select) {
+  background: var(--canvas);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.mail-ocr-box, .mail-mode-option, .mail-privacy-box, .mail-preview-box,
+.mail-empty-signals, .mail-risk-card, .mail-actions-guide, .mail-signal-item {
+  background: var(--surface-soft);
+  border-color: color-mix(in srgb, var(--teal) 17%, var(--line));
+  color: var(--ink);
+}
+.mail-mode-option.is-active, .mail-signal-item:hover, .mail-signal-item.is-selected {
+  background: var(--surface-blue);
+  border-color: var(--teal);
+}
+.mail-mode-option strong, .mail-signal-top strong, .mail-risk-head h4,
+.mail-preview-header strong, .mail-preview-text, .mail-row { color: var(--ink); }
+.mail-mode-badge {
+  background: color-mix(in srgb, var(--green) 14%, var(--surface));
+  color: var(--green);
+}
+.mail-link-button, .mail-fragment-chip, .mail-preview-text.is-body,
+.mail-score-card, .mail-report .mail-note {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.mail-status-banner.is-success {
+  background: color-mix(in srgb, var(--green) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--green) 40%, var(--line));
+}
+.mail-status-banner.is-warning {
+  background: color-mix(in srgb, #c99a45 13%, var(--surface));
+  border-color: color-mix(in srgb, #c99a45 42%, var(--line));
+}
+.mail-status-banner.is-error {
+  background: color-mix(in srgb, var(--red) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--red) 48%, var(--line));
+}
+.mail-risk-pill.is-low { color: var(--green); background: color-mix(in srgb, var(--green) 14%, var(--surface)); }
+.mail-risk-pill.is-medium { color: #ffdc9e; background: #40351f; }
+.mail-risk-pill.is-high { color: #ffb8c0; background: #43262b; }
+.mail-risk-fill.is-low { background: var(--green); }
+.mail-score-card strong, .mail-report h3, .mail-checklist li strong { color: var(--ink); }
+.mail-mark, .mail-fragment-chip mark { background: #735b18; color: #fff0b7; }
+.mail-mark-active { background: #b17a16; color: #fff; outline-color: #f3c85b; }
+.mail-ocr-sub, .mail-ocr-progress-row, .mail-mode-option strong,
+.mail-mode-option small, .mail-privacy-box p, .mail-status-banner,
+.mail-risk-card .mail-rationale p, .mail-signals-hint, .mail-signal-item p,
+.mail-preview-text, .mail-row, .mail-checklist, .mail-note { font-size: max(16px, 1em); }
+.mail-field-opt, .mail-ocr-limit, .mail-model-meta, .mail-raw-score,
+.mail-score-key, .mail-severity-tag, .mail-preview-label, .mail-preview-header span {
+  font-size: 16px;
+}
