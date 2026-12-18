@@ -231,6 +231,39 @@ html.light .matrix-loader-skip:hover {
   font-size: 16px;
 }
 
+.cert-reminder-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(45, 255, 114, 0.28);
+  background: rgba(45, 255, 114, 0.06);
+  color: #dcebe2;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.cert-reminder-banner svg {
+  color: var(--teal);
+  flex: none;
+  margin-top: 2px;
+}
+
+.cert-reminder-banner strong {
+  color: #ffffff;
+}
+
+.cert-reminder-banner.is-correction {
+  border-color: rgba(255, 190, 59, 0.42);
+  background: rgba(255, 190, 59, 0.09);
+  color: #f6e7c4;
+}
+
+.cert-reminder-banner.is-correction svg {
+  color: var(--amber);
+}
+
 .cert-form {
   display: grid;
   gap: 16px;
@@ -239,13 +272,40 @@ html.light .matrix-loader-skip:hover {
 .cert-field {
   display: grid;
   gap: 8px;
-  max-width: 520px;
+  max-width: 560px;
+}
+
+.cert-field-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .cert-field label {
   font-weight: 700;
   color: #ffffff;
   font-size: 16px;
+}
+
+.cert-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 255, 114, 0.36);
+  background: rgba(45, 255, 114, 0.1);
+  color: var(--teal);
+  font: 600 12px/1 var(--font-mono);
+  letter-spacing: 0.03em;
+}
+
+.cert-lock-badge.is-final {
+  border-color: rgba(255, 190, 59, 0.42);
+  background: rgba(255, 190, 59, 0.12);
+  color: var(--amber);
 }
 
 .cert-field input {
@@ -256,7 +316,7 @@ html.light .matrix-loader-skip:hover {
   background: #000000;
   color: #ffffff;
   font: 600 17px/1.4 var(--font-body);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
 }
 
 .cert-field input:focus {
@@ -265,15 +325,75 @@ html.light .matrix-loader-skip:hover {
   box-shadow: 0 0 0 3px rgba(45, 255, 114, 0.2);
 }
 
+.cert-field input.is-locked,
+.cert-field input:disabled {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line);
+  color: #d6e2db;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.cert-field input[aria-invalid='true'] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 20%, transparent);
+}
+
+.cert-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--red) 55%, transparent);
+  background: color-mix(in srgb, var(--red) 12%, #000000);
+  color: #ffd9df;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.cert-error-banner svg {
+  color: var(--red);
+  flex: none;
+  margin-top: 2px;
+}
+
 .cert-form-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
 
+.cert-form-actions .button:disabled,
+.cert-form-actions .button-linkedin:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+  filter: saturate(0.45);
+}
+
+.cert-form-actions .button:disabled:hover,
+.cert-form-actions .button-linkedin:disabled:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.cert-correction-btn {
+  border-color: rgba(255, 190, 59, 0.48) !important;
+  color: var(--amber) !important;
+  background: rgba(255, 190, 59, 0.08) !important;
+}
+
+.cert-correction-btn:hover:not(:disabled) {
+  border-color: var(--amber) !important;
+  background: rgba(255, 190, 59, 0.16) !important;
+  color: #ffe39d !important;
+}
+
 .cert-status-note {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   padding: 13px 16px;
   border: 1px solid var(--line);
@@ -281,11 +401,64 @@ html.light .matrix-loader-skip:hover {
   background: #000000;
   color: var(--muted);
   font-size: 16px;
+  line-height: 1.5;
+}
+
+.cert-status-note strong {
+  color: #ffffff;
 }
 
 .cert-status-note svg {
   color: var(--teal);
   flex: none;
+  margin-top: 3px;
+}
+
+.cert-status-note.is-locked-final {
+  border-color: rgba(255, 190, 59, 0.36);
+}
+
+.cert-status-note.is-locked-final svg {
+  color: var(--amber);
+}
+
+.cert-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.cert-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 700 12px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cert-preview-bar.is-draft .cert-preview-pill {
+  background: rgba(255, 190, 59, 0.14);
+  border: 1px solid rgba(255, 190, 59, 0.42);
+  color: var(--amber);
+}
+
+.cert-preview-bar.is-issued .cert-preview-pill {
+  background: rgba(45, 255, 114, 0.12);
+  border: 1px solid rgba(45, 255, 114, 0.42);
+  color: var(--teal);
+}
+
+.cert-preview-caption {
+  color: var(--muted);
+  line-height: 1.45;
 }
 
 html.light .cert-controls-card {
@@ -309,6 +482,34 @@ html.light .cert-controls-head p {
   color: var(--muted);
 }
 
+html.light .cert-reminder-banner {
+  border-color: rgba(124, 45, 255, 0.28);
+  background: rgba(124, 45, 255, 0.06);
+  color: #1f1633;
+}
+
+html.light .cert-reminder-banner strong {
+  color: #0a0b0d;
+}
+
+html.light .cert-reminder-banner.is-correction {
+  border-color: rgba(180, 105, 14, 0.36);
+  background: rgba(180, 105, 14, 0.08);
+  color: #4a2b05;
+}
+
+html.light .cert-lock-badge {
+  border-color: rgba(124, 45, 255, 0.32);
+  background: rgba(124, 45, 255, 0.08);
+  color: #4c1d95;
+}
+
+html.light .cert-lock-badge.is-final {
+  border-color: rgba(180, 105, 14, 0.38);
+  background: rgba(180, 105, 14, 0.1);
+  color: #92400e;
+}
+
 html.light .cert-field input {
   background: #ffffff;
   color: var(--ink);
@@ -324,14 +525,68 @@ html.light .cert-field input:focus {
   box-shadow: 0 0 0 3px rgba(124, 45, 255, 0.16);
 }
 
+html.light .cert-field input.is-locked,
+html.light .cert-field input:disabled {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  color: #374151;
+}
+
+html.light .cert-error-banner {
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+  background: color-mix(in srgb, var(--red) 8%, #ffffff);
+  color: #7f1d1d;
+}
+
+html.light .cert-correction-btn {
+  border-color: rgba(180, 105, 14, 0.5) !important;
+  background: rgba(180, 105, 14, 0.08) !important;
+  color: #92400e !important;
+}
+
+html.light .cert-correction-btn:hover:not(:disabled) {
+  border-color: #b4690e !important;
+  background: rgba(180, 105, 14, 0.15) !important;
+  color: #78350f !important;
+}
+
 html.light .cert-status-note {
   background: #ffffff;
   border-color: var(--line-strong);
   color: var(--ink);
 }
 
+html.light .cert-status-note strong {
+  color: #0a0b0d;
+}
+
 html.light .cert-status-note svg {
   color: var(--teal);
+}
+
+html.light .cert-status-note.is-locked-final {
+  border-color: rgba(180, 105, 14, 0.42);
+}
+
+html.light .cert-status-note.is-locked-final svg {
+  color: var(--amber);
+}
+
+html.light .cert-preview-bar {
+  background: #ffffff;
+  border-color: var(--line-strong);
+}
+
+html.light .cert-preview-bar.is-draft .cert-preview-pill {
+  background: rgba(180, 105, 14, 0.1);
+  border-color: rgba(180, 105, 14, 0.38);
+  color: #92400e;
+}
+
+html.light .cert-preview-bar.is-issued .cert-preview-pill {
+  background: rgba(124, 45, 255, 0.1);
+  border-color: rgba(124, 45, 255, 0.34);
+  color: #4c1d95;
 }
 
 /* Pitch-black cyber certificate card */
@@ -697,6 +952,7 @@ html.light .button-linkedin:hover {
   #simulation,
   #check-email,
   .cert-controls-card,
+  .cert-preview-bar,
   .section-header,
   .footer,
   .matrix-loader {

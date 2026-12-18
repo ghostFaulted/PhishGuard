@@ -1,14 +1,39 @@
-import { type FormEvent, useMemo, useState } from 'react';
-import { Award, CheckCircle2, Download, ExternalLink, Eye, Printer, ShieldCheck, Sparkles } from 'lucide-react';
+import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  Award,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  Eye,
+  Info,
+  Lock,
+  Pencil,
+  Printer,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import { Button } from '@/components/phishguard-ui';
+import {
+  MAX_CERTIFICATE_ISSUANCES,
+  collapseNameWhitespace,
+  loadCertificateIssuance,
+  saveCertificateIssuance,
+  validateCertificateNameCorrection,
+  type CertificateIssuanceRecord,
+} from '@/lib/certificate-issuance';
 
 const COMPANY_NAME = 'PhishGuard';
 const COURSE_TITLE = 'Kurs rozpoznawania phishingu i bezpiecznej obsługi poczty e-mail';
 
-function buildLinkedInCertUrl(certCode: string, issueDate: Date): string {
+function buildLinkedInCertUrl(
+  certCode: string,
+  issueDate: Date,
+  courseTitle: string = COURSE_TITLE,
+): string {
   const params = new URLSearchParams({
     startTask: 'CERTIFICATION_NAME',
-    name: `${COURSE_TITLE} (${COMPANY_NAME})`,
+    name: `${courseTitle} (${COMPANY_NAME})`,
     organizationName: COMPANY_NAME,
     issueYear: String(issueDate.getFullYear()),
     issueMonth: String(issueDate.getMonth() + 1),
@@ -41,6 +66,7 @@ export interface CertificateSectionProps {
   courseTitle?: string;
   description?: string;
   confirmationLead?: string;
+  runKey?: string;
 }
 
 function drawRoundedRect(
@@ -523,26 +549,148 @@ export function CertificateSection({
   courseTitle = COURSE_TITLE,
   description,
   confirmationLead = 'pomyślnie ukończył(a)',
+  runKey,
 }: CertificateSectionProps = {}) {
-  const [nameInput, setNameInput] = useState('');
-  const [issuedName, setIssuedName] = useState('Anna Kowalska');
-  const [isPersonalized, setIsPersonalized] = useState(false);
+  const storageRunKey = runKey ?? 'default';
 
-  const issuedAt = useMemo(() => new Date(), []);
-  const issueDate = useMemo(() => formatPolishDate(issuedAt), [issuedAt]);
-  const activeName = (nameInput.trim() || issuedName).trim();
-  const certCode = useMemo(() => createCertificateCode(activeName), [activeName]);
-  const linkedInUrl = useMemo(
-    () => buildLinkedInCertUrl(certCode, issuedAt),
-    [certCode, issuedAt],
+  const [record, setRecord] = useState<CertificateIssuanceRecord | null>(() =>
+    loadCertificateIssuance(storageRunKey),
   );
+  const [nameInput, setNameInput] = useState<string>(
+    () => loadCertificateIssuance(storageRunKey)?.issuedName ?? '',
+  );
+  const [isEditingCorrection, setIsEditingCorrection] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const stored = loadCertificateIssuance(storageRunKey);
+    setRecord(stored);
+    setNameInput(stored?.issuedName ?? '');
+    setIsEditingCorrection(false);
+    setValidationError(null);
+  }, [storageRunKey]);
+
+  const issuanceCount = record?.issuanceCount ?? 0;
+  const hasIssued = record !== null;
+  const isPermanentlyLocked = issuanceCount >= MAX_CERTIFICATE_ISSUANCES;
+  const remainingCorrections = hasIssued
+    ? Math.max(0, MAX_CERTIFICATE_ISSUANCES - issuanceCount)
+    : 1;
+  const isFormLocked = hasIssued && !isEditingCorrection;
+
+  const issuedName = record?.issuedName ?? null;
+  const issuedAt = useMemo(
+    () => (record ? new Date(record.issuedAtIso) : new Date()),
+    [record],
+  );
+  const issueDate = useMemo(() => formatPolishDate(issuedAt), [issuedAt]);
+  const issuedCertCode = useMemo(
+    () => (issuedName ? createCertificateCode(issuedName) : null),
+    [issuedName],
+  );
+  const linkedInUrl = useMemo(
+    () =>
+      issuedCertCode
+        ? buildLinkedInCertUrl(issuedCertCode, issuedAt, courseTitle)
+        : null,
+    [issuedCertCode, issuedAt, courseTitle],
+  );
+
+  const draftName = collapseNameWhitespace(nameInput);
+  const isPreviewDraft = !hasIssued || isEditingCorrection;
+  const previewName =
+    isFormLocked && issuedName
+      ? issuedName
+      : draftName || issuedName || 'Imię i nazwisko';
+  const previewCertCode =
+    !isPreviewDraft && issuedCertCode ? issuedCertCode : 'DO WYSTAWIENIA';
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    const trimmed = nameInput.trim();
-    if (!trimmed) return;
-    setIssuedName(trimmed);
-    setIsPersonalized(true);
+    if (isPermanentlyLocked || isFormLocked) return;
+
+    const candidate = collapseNameWhitespace(nameInput);
+    if (!candidate) {
+      setValidationError(
+        'Wpisz imię i nazwisko przed wystawieniem certyfikatu.',
+      );
+      return;
+    }
+
+    if (!record) {
+      const nextRecord: CertificateIssuanceRecord = {
+        originalName: candidate,
+        issuedName: candidate,
+        issuedAtIso: new Date().toISOString(),
+        issuanceCount: 1,
+      };
+      saveCertificateIssuance(storageRunKey, nextRecord);
+      setRecord(nextRecord);
+      setNameInput(candidate);
+      setIsEditingCorrection(false);
+      setValidationError(null);
+      return;
+    }
+
+    const check = validateCertificateNameCorrection(
+      record.originalName,
+      candidate,
+    );
+    if (!check.allowed) {
+      setValidationError(
+        check.message ??
+          'Nie można zapisać tej zmiany. Dozwolona jest wyłącznie poprawka własnych danych.',
+      );
+      return;
+    }
+
+    const nextRecord: CertificateIssuanceRecord = {
+      originalName: record.originalName,
+      issuedName: candidate,
+      issuedAtIso: new Date().toISOString(),
+      issuanceCount: MAX_CERTIFICATE_ISSUANCES,
+    };
+    saveCertificateIssuance(storageRunKey, nextRecord);
+    setRecord(nextRecord);
+    setNameInput(candidate);
+    setIsEditingCorrection(false);
+    setValidationError(null);
+  };
+
+  const handleStartCorrection = () => {
+    if (!record || isPermanentlyLocked) return;
+    setNameInput(record.issuedName);
+    setValidationError(null);
+    setIsEditingCorrection(true);
+  };
+
+  const handleCancelCorrection = () => {
+    if (!record) return;
+    setNameInput(record.issuedName);
+    setValidationError(null);
+    setIsEditingCorrection(false);
+  };
+
+  const handleDownloadPng = () => {
+    if (!issuedName || !issuedCertCode) return;
+    downloadCertificatePng(
+      issuedName,
+      issueDate,
+      issuedCertCode,
+      courseTitle,
+      confirmationLead,
+    );
+  };
+
+  const handlePrintPdf = () => {
+    if (!issuedName || !issuedCertCode) return;
+    printCertificateOnly(
+      issuedName,
+      issueDate,
+      issuedCertCode,
+      courseTitle,
+      confirmationLead,
+    );
   };
 
   return (
@@ -556,40 +704,137 @@ export function CertificateSection({
             <h3>Personalizuj swój certyfikat</h3>
             <p>
               {description ??
-                `Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia kursu ${COMPANY_NAME} — gotowe do pobrania i dodania do CV.`}
+                `Wpisz imię i nazwisko i wystaw certyfikat ukończenia kursu ${COMPANY_NAME}, aby odblokować pobieranie PNG, PDF oraz dodanie do LinkedIn.`}
             </p>
           </div>
         </div>
 
+        {!hasIssued && (
+          <div
+            className="cert-reminder-banner"
+            data-testid="certificate-spelling-reminder"
+          >
+            <Info size={18} aria-hidden="true" />
+            <span>
+              Sprawdź dokładnie pisownię imienia i nazwiska przed kliknięciem{' '}
+              <strong>Wystaw certyfikat</strong> — po wystawieniu przysługuje
+              tylko jedna korekta (np. poprawa literówki).
+            </span>
+          </div>
+        )}
+
+        {isEditingCorrection && (
+          <div
+            className="cert-reminder-banner is-correction"
+            data-testid="certificate-correction-reminder"
+          >
+            <AlertTriangle size={18} aria-hidden="true" />
+            <span>
+              Wprowadzasz jedyną dostępną korektę dla tego podejścia. Możesz
+              poprawić literówkę, polskie znaki, kolejność lub brakujący człon —
+              po zapisaniu dane zostaną trwale zablokowane.
+            </span>
+          </div>
+        )}
+
         <form className="cert-form" onSubmit={handleSubmit}>
           <div className="cert-field">
-            <label htmlFor="certificate-full-name">Imię i nazwisko na certyfikacie</label>
+            <div className="cert-field-label-row">
+              <label htmlFor="certificate-full-name">
+                Imię i nazwisko na certyfikacie
+              </label>
+              {isFormLocked && (
+                <span
+                  className={`cert-lock-badge${isPermanentlyLocked ? ' is-final' : ''}`}
+                  data-testid="certificate-lock-badge"
+                >
+                  <Lock size={13} aria-hidden="true" />
+                  {isPermanentlyLocked
+                    ? 'Zablokowane na stałe'
+                    : 'Wystawiono · pozostała 1 korekta'}
+                </span>
+              )}
+            </div>
             <input
               id="certificate-full-name"
               type="text"
               value={nameInput}
               onChange={(event) => {
                 setNameInput(event.target.value);
-                if (event.target.value.trim()) setIsPersonalized(true);
+                if (validationError) setValidationError(null);
               }}
               placeholder="Np. Jan Nowak"
               autoComplete="name"
               maxLength={80}
+              disabled={isFormLocked}
+              className={isFormLocked ? 'is-locked' : undefined}
+              aria-invalid={validationError ? 'true' : undefined}
               data-testid="input-certificate-name"
             />
           </div>
 
+          {validationError && (
+            <div
+              className="cert-error-banner"
+              role="alert"
+              data-testid="certificate-validation-error"
+            >
+              <AlertTriangle size={18} aria-hidden="true" />
+              <span>{validationError}</span>
+            </div>
+          )}
+
           <div className="cert-form-actions">
-            <Button type="submit" data-testid="button-generate-certificate">
-              <Sparkles size={18} />
-              Wystaw certyfikat
-            </Button>
+            {!hasIssued && (
+              <Button
+                type="submit"
+                disabled={!draftName}
+                data-testid="button-generate-certificate"
+              >
+                <Sparkles size={18} />
+                Wystaw certyfikat
+              </Button>
+            )}
+
+            {isEditingCorrection && (
+              <>
+                <Button
+                  type="submit"
+                  disabled={!draftName}
+                  data-testid="button-save-certificate-correction"
+                >
+                  <CheckCircle2 size={18} />
+                  Zapisz poprawkę
+                </Button>
+                <Button
+                  type="button"
+                  variant="quiet"
+                  onClick={handleCancelCorrection}
+                  data-testid="button-cancel-certificate-correction"
+                >
+                  Anuluj
+                </Button>
+              </>
+            )}
+
+            {isFormLocked && remainingCorrections > 0 && (
+              <Button
+                type="button"
+                variant="secondary"
+                className="cert-correction-btn"
+                onClick={handleStartCorrection}
+                data-testid="button-edit-certificate-name"
+              >
+                <Pencil size={17} />
+                Popraw dane (pozostała 1 zmiana)
+              </Button>
+            )}
+
             <Button
               type="button"
               variant="secondary"
-              onClick={() =>
-                downloadCertificatePng(activeName, issueDate, certCode, courseTitle, confirmationLead)
-              }
+              disabled={!hasIssued}
+              onClick={handleDownloadPng}
               data-testid="button-download-certificate"
             >
               <Download size={18} />
@@ -598,41 +843,106 @@ export function CertificateSection({
             <Button
               type="button"
               variant="secondary"
-              onClick={() =>
-                printCertificateOnly(activeName, issueDate, certCode, courseTitle, confirmationLead)
-              }
+              disabled={!hasIssued}
+              onClick={handlePrintPdf}
               data-testid="button-print-certificate"
             >
               <Printer size={18} />
               Drukuj / PDF
             </Button>
-            <a
-              href={linkedInUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="button button-secondary button-linkedin"
-              data-testid="link-add-to-linkedin"
-            >
-              <span className="linkedin-mark" aria-hidden="true">in</span>
-              Dodaj do LinkedIn
-              <ExternalLink size={15} aria-hidden="true" />
-            </a>
+            {hasIssued && linkedInUrl ? (
+              <a
+                href={linkedInUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="button button-secondary button-linkedin"
+                data-testid="link-add-to-linkedin"
+              >
+                <span className="linkedin-mark" aria-hidden="true">
+                  in
+                </span>
+                Dodaj do LinkedIn
+                <ExternalLink size={15} aria-hidden="true" />
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="button button-secondary button-linkedin"
+                data-testid="link-add-to-linkedin"
+              >
+                <span className="linkedin-mark" aria-hidden="true">
+                  in
+                </span>
+                Dodaj do LinkedIn
+                <ExternalLink size={15} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </form>
 
-        <div className="cert-status-note" role="status" aria-live="polite">
-          <CheckCircle2 size={18} aria-hidden="true" />
-          <span>
-            {isPersonalized
-              ? `Certyfikat gotowy dla: ${activeName}. Możesz go pobrać jako PNG lub zapisać jako PDF.`
-              : 'Podgląd certyfikatu aktualizuje się na żywo podczas wpisywania imienia i nazwiska.'}
-          </span>
+        <div
+          className={`cert-status-note${isPermanentlyLocked ? ' is-locked-final' : ''}`}
+          role="status"
+          aria-live="polite"
+          data-testid="certificate-status-note"
+        >
+          {!hasIssued ? (
+            <>
+              <Lock size={18} aria-hidden="true" />
+              <span>
+                Pobieranie PNG, zapis do PDF i dodanie do LinkedIn odblokują się
+                po wpisaniu imienia i nazwiska oraz kliknięciu „Wystaw
+                certyfikat”.
+              </span>
+            </>
+          ) : isPermanentlyLocked ? (
+            <>
+              <Lock size={18} aria-hidden="true" />
+              <span>
+                Certyfikat wystawiony ostatecznie dla:{' '}
+                <strong>{issuedName}</strong>. Limit korekt (1/1) został
+                wykorzystany — możesz pobierać ten certyfikat dowolną liczbę
+                razy. Aby wystawić certyfikat na inne dane, ukończ nową
+                symulację.
+              </span>
+            </>
+          ) : (
+            <>
+              <CheckCircle2 size={18} aria-hidden="true" />
+              <span>
+                Certyfikat wystawiony dla: <strong>{issuedName}</strong>. Możesz
+                pobierać go dowolną liczbę razy jako PNG, PDF lub dodać do
+                LinkedIn. W razie literówki przysługuje 1 jednorazowa korekta.
+              </span>
+            </>
+          )}
         </div>
+      </div>
+
+      <div
+        className={`cert-preview-bar${isPreviewDraft ? ' is-draft' : ' is-issued'}`}
+        data-testid="certificate-preview-status"
+      >
+        <span className="cert-preview-pill">
+          {!hasIssued
+            ? 'Podgląd roboczy'
+            : isEditingCorrection
+              ? 'Podgląd poprawki'
+              : 'Certyfikat wystawiony'}
+        </span>
+        <span className="cert-preview-caption">
+          {!hasIssued
+            ? 'Podgląd aktualizuje się na żywo — kliknij „Wystaw certyfikat”, aby zatwierdzić dane i odblokować eksport.'
+            : isEditingCorrection
+              ? `Pobierane pliki i link LinkedIn dotyczą aktualnie wystawionego certyfikatu (${issuedName}) do czasu zapisania poprawki.`
+              : `Wszystkie eksporty (PNG, PDF, LinkedIn) zostaną wygenerowane dla: ${issuedName}.`}
+        </span>
       </div>
 
       <article
         className="cert-sheet"
-        aria-label={`Certyfikat ukończenia kursu ${COMPANY_NAME} dla ${activeName}`}
+        aria-label={`Certyfikat ukończenia kursu ${COMPANY_NAME} dla ${previewName}`}
         data-testid="certificate-preview"
       >
         <div className="cert-sheet-grid" aria-hidden="true" />
@@ -658,7 +968,7 @@ export function CertificateSection({
             <div className="cert-recipient-block">
               <span className="cert-recipient-label">Niniejszym potwierdza się, że</span>
               <div className="cert-recipient-name" data-testid="certificate-recipient-name">
-                {activeName}
+                {previewName}
               </div>
             </div>
 
@@ -685,7 +995,9 @@ export function CertificateSection({
               </div>
               <div>
                 <span>Numer certyfikatu</span>
-                <strong className="cert-code">{certCode}</strong>
+                <strong className="cert-code" data-testid="certificate-code">
+                  {previewCertCode}
+                </strong>
               </div>
             </div>
           </div>
