@@ -22,6 +22,9 @@ import {
 } from 'lucide-react';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { MailAnalyzer } from './components/mail-analyzer';
+import { MatrixLoader } from './components/matrix-loader';
+import { CertificateSection } from './components/certificate-section';
+import './components/certificate-section.css';
 import { Button, Card, Modal, ProgressBar } from '@/components/phishguard-ui';
 
 const queryClient = new QueryClient();
@@ -50,6 +53,7 @@ function Home() {
 
   return (
     <div className="page-shell" id="top">
+      <MatrixLoader />
       <header className="topbar">
         <nav className="container nav-wrap" aria-label="Nawigacja główna">
           <a className="brand" href="#top" aria-label="PhishGuard — strona główna" data-testid="link-home" onClick={closeMenu}>
@@ -205,17 +209,11 @@ function Home() {
             <div className="section-header">
               <div>
                 <div className="eyebrow"><span className="eyebrow-dot" />Etap trzeci</div>
-                <h2 id="certificate-title">Certyfikat — w swoim czasie.</h2>
+                <h2 id="certificate-title">Certyfikat ukończenia kursu.</h2>
               </div>
-              <p>Ostatni etap jest zaplanowany na później. Nie wystawiamy jeszcze certyfikatów.</p>
+              <p>Wpisz swoje imię i nazwisko, aby wygenerować imienny certyfikat potwierdzający ukończenie kursu PhishGuard.</p>
             </div>
-            <Card>
-              <div className="module-meta"><Clock3 size={16} /> Etap w przygotowaniu</div>
-              <div className="eyebrow"><span className="eyebrow-dot" />Miejsce na moduł</div>
-              <h3>Tu pojawi się etap certyfikatu</h3>
-              <p>Gdy ta część powstanie, będzie spokojnym podsumowaniem całej ścieżki.</p>
-              <span className="coming-soon"><CircleHelp size={15} /> Certyfikat nie jest jeszcze dostępny</span>
-            </Card>
+            <CertificateSection />
           </div>
         </section>
       </main>
