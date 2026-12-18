@@ -1,0 +1,81 @@
+.pg-banner {
+  align-items: flex-start;
+  border: 2px solid #a51f2d;
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: #231114;
+  display: flex;
+  font: 14px/1.45 Arial, sans-serif;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 0 0 14px;
+  padding: 13px 15px;
+  position: relative;
+  z-index: 2147483000;
+}
+
+.pg-banner.pg-high {
+  background: #fff0f0;
+  border-color: #a51f2d;
+}
+
+.pg-banner.pg-medium {
+  background: #fff6df;
+  border-color: #a65b00;
+}
+
+.pg-banner-content {
+  min-width: 0;
+}
+
+.pg-banner strong {
+  display: block;
+  font-size: 15px;
+  margin: 0 0 5px;
+}
+
+.pg-banner ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.pg-banner li + li {
+  margin-top: 3px;
+}
+
+.pg-dismiss {
+  background: #fff;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  color: inherit;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: inherit;
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+.pg-dismiss:focus-visible {
+  outline: 3px solid #0e8179;
+  outline-offset: 2px;
+}
+
+a.phishguard-suspicious-link[data-phishguard-link="true"] {
+  background: #fff0f0 !important;
+  border: 2px solid #a51f2d !important;
+  border-radius: 3px;
+  outline: 2px solid #a51f2d !important;
+  outline-offset: 1px;
+}
+
+@media (max-width: 480px) {
+  .pg-banner {
+    gap: 7px;
+    padding: 10px;
+  }
+
+  .pg-dismiss {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ustawienia PhishGuard</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="settings">
+      <header>
+        <p class="eyebrow">PhishGuard · rozszerzenie poczty</p>
+        <h1>Ustawienia</h1>
+        <p class="intro">Wybierz, jak rozszerzenie ma sprawdzać widoczne wiadomości w Gmailu i Outlooku.</p>
+      </header>
+
+      <form id="settings-form">
+        <fieldset>
+          <legend>Działanie</legend>
+          <label class="toggle-row">
+            <span><strong>Włącz lokalną analizę</strong><small>Wyłączenie usuwa ostrzeżenia i zatrzymuje sprawdzanie.</small></span>
+            <input id="enabled" name="enabled" type="checkbox">
+          </label>
+          <label class="toggle-row">
+            <span><strong>Powiadomienia systemowe</strong><small>Powiadom tylko po wykryciu wysokiego ryzyka.</small></span>
+            <input id="notifications" name="notifications" type="checkbox">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Czułość</legend>
+          <label for="sensitivity">Próg ostrzeżeń</label>
+          <select id="sensitivity" name="sensitivity">
+            <option value="low">Niższa — mniej ostrzeżeń</option>
+            <option value="standard">Standardowa — domyślna</option>
+            <option value="high">Wyższa — więcej ostrzeżeń</option>
+          </select>
+          <p class="hint">Czułość zmienia próg oceny, nie reguły analizatora PhishGuard.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Zaufane domeny</legend>
+          <label for="trusted-domains">Jedna domena w wierszu</label>
+          <textarea id="trusted-domains" name="trustedDomains" rows="5" spellcheck="false" placeholder="example.com&#10;firma.pl"></textarea>
+          <p class="hint">Sygnały przypisane do tej domeny i jej subdomen nie podnoszą wyniku. Inne przesłanki nadal są sprawdzane.</p>
+        </fieldset>
+
+        <section class="privacy" aria-labelledby="privacy-title">
+          <h2 id="privacy-title">Prywatność i ograniczenia</h2>
+          <p>Analiza działa w przeglądarce. Treść wiadomości, nadawca, temat, linki i nazwy załączników nie są wysyłane ani zapisywane w ustawieniach. Rozszerzenie nie łączy się z kontem pocztowym ani nie używa API Gmaila lub Outlooka.</p>
+          <p>Sprawdzane są tylko widoczne, otwarte wiadomości i nazwy widocznych załączników. Zawartość plików i zamknięte wiadomości nie są odczytywane. Zmiany interfejsów poczty mogą czasowo uniemożliwić rozpoznanie wiadomości.</p>
+        </section>
+
+        <div class="form-actions">
+          <button class="save-button" type="submit">Zapisz ustawienia</button>
+          <p id="save-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
