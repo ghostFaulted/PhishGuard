@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Eye,
+  Home,
   Menu,
   Moon,
   Sun,
@@ -114,6 +115,16 @@ function AppLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="nav-actions">
+            <Link
+              className="icon-button"
+              href="/"
+              aria-label="Wróć na stronę główną"
+              title="Strona główna"
+              onClick={closeMenu}
+              data-testid="link-home-icon"
+            >
+              <Home size={19} aria-hidden="true" />
+            </Link>
             <button
               className="icon-button"
               type="button"
