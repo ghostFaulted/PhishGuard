@@ -156,27 +156,34 @@ function renderCertificateDataUrl(
   const leftX = 96;
   const leftMaxWidth = 880;
 
-  // 4. Top header row: PhishGuard Eye badge + CYBERBEZPIECZEŃSTWO · 2026 pill
-  drawRoundedRect(ctx, leftX, 86, 48, 48, 10);
+  // 4. Top header row: unified circular PhishGuard Eye badge + CYBERBEZPIECZEŃSTWO · 2026 pill
+  const logoCx = leftX + 24;
+  const logoCy = 110;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(logoCx, logoCy, 24, 0, Math.PI * 2);
   ctx.fillStyle = '#2dff72';
   ctx.shadowColor = 'rgba(45, 255, 114, 0.45)';
   ctx.shadowBlur = 18;
   ctx.fill();
-  ctx.shadowBlur = 0;
+  ctx.restore();
 
-  // Eye icon inside green square
+  // Exact Lucide <Eye /> geometry centered inside circular badge (24x24 viewBox -> 26px)
   ctx.save();
+  const eyeScale = 26 / 24;
+  ctx.translate(logoCx - 13, logoCy - 13);
+  ctx.scale(eyeScale, eyeScale);
   ctx.strokeStyle = '#000000';
-  ctx.lineWidth = 2.8;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const eyeOutline = new Path2D(
+    'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0',
+  );
+  ctx.stroke(eyeOutline);
   ctx.beginPath();
-  ctx.moveTo(leftX + 10, 110);
-  ctx.quadraticCurveTo(leftX + 24, 95, leftX + 38, 110);
-  ctx.quadraticCurveTo(leftX + 24, 125, leftX + 10, 110);
+  ctx.arc(12, 12, 3, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(leftX + 24, 110, 4.5, 0, Math.PI * 2);
-  ctx.fillStyle = '#000000';
-  ctx.fill();
   ctx.restore();
 
   ctx.fillStyle = '#ffffff';
