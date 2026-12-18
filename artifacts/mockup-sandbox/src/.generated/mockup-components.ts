@@ -5,7 +5,7 @@ export const modules: ModuleMap = {
   "./components/mockups/templates/MinimalistMarketingLandingPage-HrSggG/Redshift.tsx": () => import("../components/mockups/templates/MinimalistMarketingLandingPage-HrSggG/Redshift.tsx"),
   "./components/mockups/templates/MinimalistMarketingLandingPage-Y3UqIL/Redshift.tsx": () => import("../components/mockups/templates/MinimalistMarketingLandingPage-Y3UqIL/Redshift.tsx"),
   "./components/mockups/templates/MinimalistMarketingLandingPage-chRaoW/Redshift.tsx": () => import("../components/mockups/templates/MinimalistMarketingLandingPage-chRaoW/Redshift.tsx"),
+  "./components/mockups/templates/MinimalistMarketingLandingPage-lPEriW/Redshift.tsx": () => import("../components/mockups/templates/MinimalistMarketingLandingPage-lPEriW/Redshift.tsx"),
   "./components/mockups/templates/MinimalistMarketingLandingPage-mUuGej/Redshift.tsx": () => import("../components/mockups/templates/MinimalistMarketingLandingPage-mUuGej/Redshift.tsx"),
-  "./components/mockups/templates/OctopusJazzNightPoster-tnrDCl/JazzNightPoster.tsx": () => import("../components/mockups/templates/OctopusJazzNightPoster-tnrDCl/JazzNightPoster.tsx"),
-  "./components/mockups/templates/MinimalistMarketingLandingPage-lPEriW/Redshift.tsx": () => import("../components/mockups/templates/MinimalistMarketingLandingPage-lPEriW/Redshift.tsx")
+  "./components/mockups/templates/OctopusJazzNightPoster-tnrDCl/JazzNightPoster.tsx": () => import("../components/mockups/templates/OctopusJazzNightPoster-tnrDCl/JazzNightPoster.tsx")
 };
