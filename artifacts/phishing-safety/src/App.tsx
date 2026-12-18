@@ -25,6 +25,7 @@ const queryClient = new QueryClient();
 function AppLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -110,9 +111,19 @@ function AppLayout({ children }: { children: ReactNode }) {
             </span>
             <span>PhishGuard</span>
           </Link>
-          <Button size="small" variant="quiet" onClick={() => setModalOpen(true)}>
-            O projekcie
-          </Button>
+          <div className="footer-links">
+            <Button size="small" variant="quiet" onClick={() => setModalOpen(true)}>
+              O projekcie
+            </Button>
+            <Button
+              size="small"
+              variant="quiet"
+              onClick={() => setPrivacyOpen(true)}
+              data-testid="button-footer-privacy"
+            >
+              Polityka prywatności
+            </Button>
+          </div>
           <div className="footer-links">
             <Link href="/szkolenie" data-testid="link-footer-training">
               Szkolenie
@@ -131,6 +142,21 @@ function AppLayout({ children }: { children: ReactNode }) {
         <p>
           PhishGuard to bezpieczna przestrzeń do ćwiczenia rozpoznawania phishingu i sprawdzania
           podejrzanych wiadomości e-mail we własnym tempie.
+        </p>
+      </Modal>
+
+      <Modal
+        open={privacyOpen}
+        onClose={() => setPrivacyOpen(false)}
+        title="Polityka prywatności"
+      >
+        <p>
+          <strong>Nie pobieramy danych osobowych i nigdzie ich nie zapisujemy.</strong>
+        </p>
+        <p>
+          Wszystkie ćwiczenia i analizy wiadomości działają wyłącznie doraźnie na Twoje żądanie —
+          nie gromadzimy danych użytkowników, nie tworzymy profili i nie przechowujemy sprawdzanych
+          treści ani zrzutów ekranu.
         </p>
       </Modal>
     </div>

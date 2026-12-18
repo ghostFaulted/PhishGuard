@@ -217,16 +217,25 @@
 
 /* Privacy box */
 .mail-privacy-box {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-blue);
   color: var(--ink);
+  transition: border-color 0.18s ease, background 0.18s ease;
 }
-.mail-privacy-box svg {
+.mail-privacy-box.is-accepted {
+  border-color: rgba(45, 255, 114, 0.45);
+  background: rgba(45, 255, 114, 0.08);
+}
+.mail-privacy-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.mail-privacy-summary svg {
   flex: none;
   margin-top: 2px;
   color: var(--teal-deep);
@@ -235,6 +244,69 @@
   margin: 0;
   font-size: 13.5px;
   color: var(--ink);
+}
+.mail-privacy-consent-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.mail-privacy-accept-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #000000;
+  color: #ffffff;
+  font: 600 14px/1.2 var(--font-mono);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.mail-privacy-accept-btn:hover {
+  border-color: var(--teal);
+}
+.mail-privacy-accept-btn.is-accepted {
+  border-color: var(--teal);
+  background: rgba(45, 255, 114, 0.14);
+  color: var(--teal);
+  box-shadow: 0 0 18px rgba(45, 255, 114, 0.18);
+}
+.mail-privacy-check {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  border: 1.5px solid var(--line-strong);
+  background: #000000;
+  color: #000000;
+  flex: none;
+}
+.mail-privacy-accept-btn.is-accepted .mail-privacy-check {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #000000;
+}
+.mail-privacy-modal-body {
+  display: grid;
+  gap: 12px;
+}
+.mail-privacy-modal-body p {
+  margin: 0;
+  color: #ffffff;
+}
+.mail-privacy-modal-body ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
 }
 
 /* Form actions */
