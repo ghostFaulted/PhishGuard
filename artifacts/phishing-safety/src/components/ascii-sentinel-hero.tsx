@@ -11,89 +11,81 @@ function clamp(value: number, min: number, max: number): number {
 
 /**
  * Procedural density map (0..1) of a hooded cyber-sentinel portrait,
- * inspired by the ASCII TRACE.ID cybersecurity reference artwork.
+ * styled in monochrome gray tones matching the reference artwork.
  */
 function sampleSentinelDensity(nx: number, ny: number): {
   density: number;
   region: 'bg' | 'hood' | 'shoulders' | 'face' | 'eye' | 'nose' | 'mouth';
 } {
-  // Subtle organic edge noise based on coordinates
   const wave =
-    Math.sin(nx * 19.3 + ny * 11.7) * 0.028 +
-    Math.cos(nx * 31.1 - ny * 23.4) * 0.018;
+    Math.sin(nx * 19.3 + ny * 11.7) * 0.026 +
+    Math.cos(nx * 31.1 - ny * 23.4) * 0.016;
 
-  // Hood outer silhouette (rounded dome top tapering slightly around jaw)
-  const hx = (nx - 0.5) / 0.255;
-  const hy = (ny - 0.36) / 0.27;
+  // Position the portrait slightly right-of-center so it balances hero copy on the left
+  const cx = 0.56;
+  const hx = (nx - cx) / 0.21;
+  const hy = (ny - 0.34) / 0.26;
   const hoodDist = Math.sqrt(hx * hx + hy * hy) + wave;
 
-  // Draped shoulders extending to bottom-left and bottom-right
-  const shoulderTop = 0.54 + Math.abs(nx - 0.5) * 0.42 + wave * 0.7;
-  const shoulderSpread = 0.19 + Math.max(0, ny - 0.48) * 0.88 + wave;
+  const shoulderTop = 0.52 + Math.abs(nx - cx) * 0.46 + wave * 0.7;
+  const shoulderSpread = 0.16 + Math.max(0, ny - 0.46) * 0.72 + wave;
   const inShoulders =
     ny > shoulderTop &&
-    ny < 0.94 &&
-    Math.abs(nx - 0.5) < shoulderSpread;
+    ny < 0.96 &&
+    Math.abs(nx - cx) < shoulderSpread;
 
-  // Inner dark face cavity inside the hood
-  const fx = (nx - 0.5) / 0.135;
-  const fy = (ny - 0.56) / 0.185;
+  const fx = (nx - cx) / 0.11;
+  const fy = (ny - 0.54) / 0.18;
   const faceDist = Math.sqrt(fx * fx + fy * fy);
 
-  // Eyes (two bright horizontal clusters inside the tracking box)
-  const leftEyeDx = (nx - 0.448) / 0.032;
-  const leftEyeDy = (ny - 0.565) / 0.016;
-  const rightEyeDx = (nx - 0.552) / 0.032;
-  const rightEyeDy = (ny - 0.565) / 0.016;
+  const leftEyeDx = (nx - (cx - 0.042)) / 0.026;
+  const leftEyeDy = (ny - 0.545) / 0.015;
+  const rightEyeDx = (nx - (cx + 0.042)) / 0.026;
+  const rightEyeDy = (ny - 0.545) / 0.015;
   const leftEyeDist = Math.sqrt(leftEyeDx * leftEyeDx + leftEyeDy * leftEyeDy);
   const rightEyeDist = Math.sqrt(rightEyeDx * rightEyeDx + rightEyeDy * rightEyeDy);
 
   if (leftEyeDist < 1.0 || rightEyeDist < 1.0) {
     const core = 1 - Math.min(leftEyeDist, rightEyeDist);
-    return { density: clamp(0.75 + core * 0.25, 0, 1), region: 'eye' };
+    return { density: clamp(0.76 + core * 0.24, 0, 1), region: 'eye' };
   }
 
-  // Subtle nose bridge + tip
-  const noseDx = (nx - 0.5) / 0.018;
-  const noseDy = (ny - 0.625) / 0.042;
+  const noseDx = (nx - cx) / 0.014;
+  const noseDy = (ny - 0.605) / 0.04;
   if (Math.sqrt(noseDx * noseDx + noseDy * noseDy) < 1.0) {
     return { density: 0.55, region: 'nose' };
   }
 
-  // Subtle mouth / chin contour
-  const mouthDx = (nx - 0.5) / 0.045;
-  const mouthDy = (ny - 0.685) / 0.013;
+  const mouthDx = (nx - cx) / 0.036;
+  const mouthDy = (ny - 0.665) / 0.012;
   if (Math.sqrt(mouthDx * mouthDx + mouthDy * mouthDy) < 1.0) {
     return { density: 0.45, region: 'mouth' };
   }
 
-  // Inner face shadow (sparse dotted contour)
-  if (faceDist < 0.96 && ny > 0.44) {
-    const edgeRim = clamp((faceDist - 0.52) / 0.44, 0, 1);
+  if (faceDist < 0.96 && ny > 0.42) {
+    const edgeRim = clamp((faceDist - 0.5) / 0.46, 0, 1);
     return {
       density: 0.14 + edgeRim * 0.22,
       region: 'face',
     };
   }
 
-  // Hood crown & cowl folds
-  if (hoodDist < 1.08 && ny > 0.1 && ny < 0.68) {
+  if (hoodDist < 1.08 && ny > 0.08 && ny < 0.66) {
     const fold =
-      Math.sin((nx - 0.5) * 26) * 0.12 +
+      Math.sin((nx - cx) * 30) * 0.12 +
       Math.cos(ny * 22) * 0.08;
     const edgeFalloff = clamp(1 - Math.max(0, hoodDist - 0.72) / 0.36, 0, 1);
-    const density = clamp((0.52 + fold) * edgeFalloff + (ny < 0.32 ? 0.14 : 0), 0, 1);
+    const density = clamp((0.52 + fold) * edgeFalloff + (ny < 0.3 ? 0.14 : 0), 0, 1);
     if (density > 0.12) {
       return { density, region: 'hood' };
     }
   }
 
-  // Shoulders / cloak folds
   if (inShoulders) {
-    const edgeRatio = Math.abs(nx - 0.5) / Math.max(0.01, shoulderSpread);
-    const falloff = clamp(1 - Math.max(0, edgeRatio - 0.68) / 0.32, 0, 1);
-    const bottomFalloff = clamp((0.95 - ny) / 0.16, 0, 1);
-    const drape = 0.5 + 0.2 * Math.sin(nx * 28 - ny * 10);
+    const edgeRatio = Math.abs(nx - cx) / Math.max(0.01, shoulderSpread);
+    const falloff = clamp(1 - Math.max(0, edgeRatio - 0.66) / 0.34, 0, 1);
+    const bottomFalloff = clamp((0.97 - ny) / 0.16, 0, 1);
+    const drape = 0.5 + 0.2 * Math.sin(nx * 30 - ny * 10);
     const density = clamp(drape * falloff * bottomFalloff, 0, 1);
     if (density > 0.1) {
       return { density, region: 'shoulders' };
@@ -106,7 +98,7 @@ function sampleSentinelDensity(nx: number, ny: number): {
 export function AsciiSentinelHero() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
-    x: 0.5,
+    x: 0.56,
     y: 0.5,
     active: false,
   });
@@ -119,10 +111,9 @@ export function AsciiSentinelHero() {
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const COLS = 68;
-    const ROWS = 46;
+    const COLS = 92;
+    const ROWS = 50;
 
-    // Precompute cell metadata once
     const cells = Array.from({ length: ROWS }, (_, row) =>
       Array.from({ length: COLS }, (_, col) => {
         const nx = (col + 0.5) / COLS;
@@ -147,27 +138,41 @@ export function AsciiSentinelHero() {
       }),
     );
 
-    // Tracking box bounds in grid coordinates (around face)
-    const boxLeft = Math.round(COLS * 0.34);
-    const boxRight = Math.round(COLS * 0.66);
-    const boxTop = Math.round(ROWS * 0.43);
-    const boxBottom = Math.round(ROWS * 0.85);
+    // Tracking box bounds around the face (shifted to match cx = 0.56)
+    const boxLeft = Math.round(COLS * 0.43);
+    const boxRight = Math.round(COLS * 0.69);
+    const boxTop = Math.round(ROWS * 0.41);
+    const boxBottom = Math.round(ROWS * 0.84);
 
     let width = 0;
     let height = 0;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      width = Math.max(300, rect.width);
-      height = Math.max(260, rect.height);
+      width = Math.max(320, rect.width);
+      height = Math.max(320, rect.height);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
+    const handlePointerMove = (event: MouseEvent) => {
+      pointerRef.current = {
+        x: clamp(event.clientX / Math.max(1, window.innerWidth), 0, 1),
+        y: clamp(event.clientY / Math.max(1, window.innerHeight), 0, 1),
+        active: true,
+      };
+    };
+
+    const handlePointerLeave = () => {
+      pointerRef.current.active = false;
+    };
+
     resize();
     window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', handlePointerMove, { passive: true });
+    window.addEventListener('mouseleave', handlePointerLeave);
 
     let animId = 0;
     let lastRender = 0;
@@ -176,50 +181,43 @@ export function AsciiSentinelHero() {
     const renderFrame = (timeMs: number) => {
       const cellW = width / COLS;
       const cellH = height / ROWS;
-      const fontSize = Math.max(8, Math.min(cellW * 1.15, cellH * 0.92));
+      const fontSize = Math.max(8, Math.min(cellW * 1.12, cellH * 0.88));
 
-      ctx.clearRect(0, 0, width, height);
+      // Matte dark charcoal-gray base matching the reference
+      ctx.fillStyle = '#111214';
+      ctx.fillRect(0, 0, width, height);
 
-      // Subtle micro-dot matrix background
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+      // Subtle micro-dot gray grid
+      ctx.fillStyle = 'rgba(215, 220, 226, 0.055)';
       for (let r = 0; r < ROWS; r += 2) {
         for (let c = 0; c < COLS; c += 2) {
           ctx.fillRect(c * cellW + cellW * 0.45, r * cellH + cellH * 0.45, 1, 1);
         }
       }
 
-      // Vertical scanline position sweeping smoothly across the tracking box
-      const scanProgress = ((timeMs * 0.00042) % 1 + 1) % 1;
+      const scanProgress = ((timeMs * 0.00038) % 1 + 1) % 1;
       const scanRow = boxTop + scanProgress * (boxBottom - boxTop);
 
-      // Subtle pointer parallax offset for the eyes
-      const eyeOffsetX = pointerRef.current.active ? (pointerRef.current.x - 0.5) * 0.9 : 0;
+      const eyeOffsetX = pointerRef.current.active ? (pointerRef.current.x - 0.56) * 0.9 : 0;
       const eyeOffsetY = pointerRef.current.active ? (pointerRef.current.y - 0.5) * 0.6 : 0;
 
       ctx.font = `600 ${fontSize}px 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // Draw soft glow under the tracking box scan beam
+      // Soft monochrome silver-gray scan beam inside tracking frame
       const scanY = scanRow * cellH;
-      const beamGrad = ctx.createLinearGradient(0, scanY - 22, 0, scanY + 22);
-      beamGrad.addColorStop(0, 'rgba(45, 255, 114, 0)');
-      beamGrad.addColorStop(0.5, 'rgba(45, 255, 114, 0.14)');
-      beamGrad.addColorStop(1, 'rgba(45, 255, 114, 0)');
+      const beamGrad = ctx.createLinearGradient(0, scanY - 24, 0, scanY + 24);
+      beamGrad.addColorStop(0, 'rgba(220, 224, 230, 0)');
+      beamGrad.addColorStop(0.5, 'rgba(220, 224, 230, 0.085)');
+      beamGrad.addColorStop(1, 'rgba(220, 224, 230, 0)');
       ctx.fillStyle = beamGrad;
-      ctx.fillRect(
-        boxLeft * cellW,
-        scanY - 22,
-        (boxRight - boxLeft) * cellW,
-        44,
-      );
+      ctx.fillRect(boxLeft * cellW, scanY - 24, (boxRight - boxLeft) * cellW, 48);
 
-      // Draw ASCII sentinel cells
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           const cell = cells[r][c];
 
-          // Tracking box border glyphs (dotted monospace perimeter like TRACE.ID)
           const onBoxTopOrBottom =
             (r === boxTop || r === boxBottom) && c >= boxLeft && c <= boxRight;
           const onBoxSides =
@@ -229,22 +227,22 @@ export function AsciiSentinelHero() {
             const isCorner =
               (r === boxTop || r === boxBottom) && (c === boxLeft || c === boxRight);
             const inHeaderLabel =
-              r === boxTop && ((c >= boxLeft + 1 && c <= boxLeft + 9) || (c >= boxRight - 5 && c <= boxRight - 1));
+              r === boxTop &&
+              ((c >= boxLeft + 1 && c <= boxLeft + 9) || (c >= boxRight - 5 && c <= boxRight - 1));
             if (inHeaderLabel) continue;
 
             const distToScan = Math.abs(r - scanRow);
-            const scanBoost = distToScan < 3 ? (1 - distToScan / 3) * 0.45 : 0;
+            const scanBoost = distToScan < 3 ? (1 - distToScan / 3) * 0.35 : 0;
             ctx.fillStyle = isCorner
-              ? '#2dff72'
-              : `rgba(210, 232, 218, ${0.38 + scanBoost})`;
+              ? 'rgba(235, 238, 242, 0.78)'
+              : `rgba(182, 188, 196, ${0.32 + scanBoost})`;
             ctx.fillText(isCorner ? '+' : ':', (c + 0.5) * cellW, (r + 0.5) * cellH);
             continue;
           }
 
           if (cell.density <= 0) continue;
 
-          // Mutate a small fraction of glyphs each frame for living ASCII texture
-          if (!prefersReducedMotion && Math.random() < (cell.region === 'eye' ? 0.14 : 0.035)) {
+          if (!prefersReducedMotion && Math.random() < (cell.region === 'eye' ? 0.14 : 0.032)) {
             const pool =
               cell.region === 'eye'
                 ? GLYPHS_EYES
@@ -258,7 +256,7 @@ export function AsciiSentinelHero() {
 
           const shimmer = prefersReducedMotion
             ? 0
-            : Math.sin(timeMs * 0.0028 + cell.seed) * 0.12;
+            : Math.sin(timeMs * 0.0026 + cell.seed) * 0.11;
 
           const insideBox = c > boxLeft && c < boxRight && r > boxTop && r < boxBottom;
           const distToScan = Math.abs(r - scanRow);
@@ -270,42 +268,40 @@ export function AsciiSentinelHero() {
           if (cell.region === 'eye') {
             drawX += eyeOffsetX * cellW * 0.45;
             drawY += eyeOffsetY * cellH * 0.45;
-            ctx.fillStyle = scanHit > 0.35 ? '#2dff72' : '#ffffff';
-            ctx.shadowColor = 'rgba(45, 255, 114, 0.75)';
-            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#f3f5f7';
+            ctx.shadowColor = 'rgba(240, 244, 248, 0.65)';
+            ctx.shadowBlur = 9;
             ctx.fillText(cell.glyph, drawX, drawY);
             ctx.shadowBlur = 0;
             continue;
           }
 
-          const alpha = clamp(cell.density * 0.85 + shimmer + scanHit * 0.38, 0.08, 0.98);
+          const alpha = clamp(cell.density * 0.78 + shimmer + scanHit * 0.34, 0.08, 0.92);
           if (scanHit > 0.35) {
-            ctx.fillStyle = `rgba(45, 255, 114, ${clamp(alpha + 0.2, 0.35, 1)})`;
+            ctx.fillStyle = `rgba(232, 236, 240, ${clamp(alpha + 0.18, 0.3, 0.92)})`;
           } else if (cell.region === 'nose' || cell.region === 'mouth') {
-            ctx.fillStyle = `rgba(220, 240, 228, ${clamp(alpha, 0.35, 0.88)})`;
+            ctx.fillStyle = `rgba(206, 212, 218, ${clamp(alpha, 0.3, 0.78)})`;
           } else if (cell.region === 'face') {
-            ctx.fillStyle = `rgba(148, 172, 158, ${clamp(alpha * 0.7, 0.12, 0.48)})`;
+            ctx.fillStyle = `rgba(146, 152, 160, ${clamp(alpha * 0.65, 0.1, 0.42)})`;
           } else {
-            // Hood & shoulders: cool monochrome silver-gray with occasional subtle green glint
-            const greenGlint = !prefersReducedMotion && Math.sin(timeMs * 0.0016 + cell.seed * 1.7) > 0.94;
-            ctx.fillStyle = greenGlint
-              ? `rgba(45, 255, 114, ${clamp(alpha * 0.9, 0.25, 0.82)})`
-              : `rgba(182, 194, 188, ${clamp(alpha * 0.68, 0.1, 0.72)})`;
+            ctx.fillStyle = `rgba(168, 174, 182, ${clamp(alpha * 0.62, 0.09, 0.64)})`;
           }
 
           ctx.fillText(cell.glyph, drawX, drawY);
         }
       }
 
-      // Draw crisp TRACE.ID & live numeric ID on the top edge of the face tracking box
+      // Monochrome TRACE.ID & live numeric telemetry on the top edge of the face box
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#e8f5ee';
+      ctx.fillStyle = 'rgba(232, 236, 240, 0.85)';
       ctx.font = `700 ${Math.max(10, fontSize * 0.95)}px 'JetBrains Mono', ui-monospace, monospace`;
       ctx.fillText('TRACE.ID', (boxLeft + 1.2) * cellW, (boxTop + 0.5) * cellH);
 
-      const scanCode = prefersReducedMotion ? '2026' : String(200 + (Math.floor(frameTick / 8) % 99)).padStart(3, '0');
+      const scanCode = prefersReducedMotion
+        ? '2026'
+        : String(200 + (Math.floor(frameTick / 8) % 99)).padStart(3, '0');
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#2dff72';
+      ctx.fillStyle = 'rgba(196, 202, 210, 0.8)';
       ctx.fillText(scanCode, (boxRight - 1.1) * cellW, (boxTop + 0.5) * cellH);
     };
 
@@ -326,33 +322,19 @@ export function AsciiSentinelHero() {
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('mousemove', handlePointerMove);
+      window.removeEventListener('mouseleave', handlePointerLeave);
     };
   }, []);
 
   return (
     <div
-      className="ascii-sentinel-stage"
+      className="ascii-sentinel-bg"
       aria-hidden="true"
       data-testid="ascii-sentinel-hero"
-      onMouseMove={(event) => {
-        const rect = event.currentTarget.getBoundingClientRect();
-        pointerRef.current = {
-          x: clamp((event.clientX - rect.left) / rect.width, 0, 1),
-          y: clamp((event.clientY - rect.top) / rect.height, 0, 1),
-          active: true,
-        };
-      }}
-      onMouseLeave={() => {
-        pointerRef.current.active = false;
-      }}
     >
       <canvas ref={canvasRef} className="ascii-sentinel-canvas" />
-      <div className="ascii-sentinel-meta">
-        <span>CYBER SECURITY · 2026</span>
-        <span className="ascii-sentinel-live">
-          <i /> LIVE SCAN
-        </span>
-      </div>
+      <div className="ascii-sentinel-scrim" />
     </div>
   );
 }
