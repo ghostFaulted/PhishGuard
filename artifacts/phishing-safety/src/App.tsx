@@ -34,20 +34,22 @@ const queryClient = new QueryClient();
 function Home() {
   const [modalOpen, setModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
 
   useEffect(() => {
     if(window.location.hash === '#check-email') document.getElementById('check-email')?.scrollIntoView({behavior:'instant'});
     const savedTheme = window.localStorage.getItem('phishguard-theme');
-    const shouldUseDark = savedTheme === 'dark';
+    const shouldUseDark = savedTheme !== 'light';
     setDarkMode(shouldUseDark);
     document.documentElement.classList.toggle('dark', shouldUseDark);
+    document.documentElement.classList.toggle('light', !shouldUseDark);
   }, []);
 
   const toggleTheme = () => {
     const nextTheme = !darkMode;
     setDarkMode(nextTheme);
     document.documentElement.classList.toggle('dark', nextTheme);
+    document.documentElement.classList.toggle('light', !nextTheme);
     window.localStorage.setItem('phishguard-theme', nextTheme ? 'dark' : 'light');
   };
 
@@ -243,6 +245,12 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 }
 
 function App() {
+  useEffect(() => {
+    const useDark = window.localStorage.getItem('phishguard-theme') !== 'light';
+    document.documentElement.classList.toggle('dark', useDark);
+    document.documentElement.classList.toggle('light', !useDark);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

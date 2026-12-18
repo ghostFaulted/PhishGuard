@@ -1,42 +1,51 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
-:root {
-  color-scheme: light;
-  --navy: #0f2b46;
-  --teal: #1fb5a8;
-  --teal-deep: #087b74;
-  --red: #a9333d;
-  --green: #17734f;
-  --ink: #173149;
-  --muted: #53697b;
-  --surface: #ffffff;
-  --surface-soft: #f1f7f7;
-  --surface-blue: #e8f1f5;
-  --canvas: #f6f9f9;
-  --line: #d6e2e6;
-  --focus: #0e8179;
-  --font-body: 'DM Sans', system-ui, sans-serif;
-  --font-display: 'Manrope', 'DM Sans', sans-serif;
-  --font-size-base: 16px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-pill: 999px;
-  --shadow-card: 0 10px 30px rgba(15, 43, 70, .07);
-  --shadow-pop: 0 24px 70px rgba(15, 43, 70, .18);
-  --page-width: 1160px;
-}
-
+/* PhishGuard — dark cyber-console. The root is dark by design; .light is opt-in. */
+:root,
 .dark {
   color-scheme: dark;
-  --ink: #e9f1f5;
-  --muted: #b0c1cd;
-  --surface: #18364e;
-  --surface-soft: #1d4058;
-  --surface-blue: #20465d;
-  --canvas: #102a40;
-  --line: #36566b;
-  --focus: #63d5ca;
-  --shadow-card: 0 12px 34px rgba(0, 0, 0, .2);
-  --shadow-pop: 0 24px 70px rgba(0, 0, 0, .38);
+  --navy: #102329;
+  --teal: #24e0b4;
+  --teal-deep: #41d9bc;
+  --green: #73ed9f;
+  --red: #ff6577;
+  --ink: #e7f4f1;
+  --muted: #a4bbb7;
+  --surface: #101c1e;
+  --surface-soft: #142426;
+  --surface-blue: #192e30;
+  --canvas: #080f11;
+  --line: #294142;
+  --focus: #55efcb;
+  --font-body: 'Outfit', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Outfit', sans-serif;
+  --font-size-base: 16px;
+  --radius-sm: 10px;
+  --radius-md: 15px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-card: 0 12px 38px rgba(0, 0, 0, .28), 0 0 0 1px rgba(36, 224, 180, .035);
+  --shadow-pop: 0 26px 80px rgba(0, 0, 0, .56), 0 0 42px rgba(36, 224, 180, .08);
+  --page-width: 1160px;
+  --glow: 0 0 24px rgba(36, 224, 180, .12);
+}
+
+.light {
+  color-scheme: light;
+  --navy: #152e35;
+  --teal: #087d71;
+  --teal-deep: #087d71;
+  --green: #19764e;
+  --red: #ae3948;
+  --ink: #183137;
+  --muted: #51696b;
+  --surface: #f1f7f5;
+  --surface-soft: #e8f0ee;
+  --surface-blue: #e1efec;
+  --canvas: #f6faf8;
+  --line: #c5d9d4;
+  --focus: #087d71;
+  --shadow-card: 0 12px 34px rgba(15, 43, 45, .08);
+  --shadow-pop: 0 24px 70px rgba(15, 43, 45, .18);
+  --glow: 0 0 20px rgba(8, 125, 113, .08);
 }

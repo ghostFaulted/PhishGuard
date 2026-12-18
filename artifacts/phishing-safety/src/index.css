@@ -319,3 +319,214 @@ h1, h2, h3, p { margin-top: 0; }
   .detector-bottom-note a { margin-left: 17px; }
   .detector-footer .footer-row { gap: 13px; }
 }
+
+/* Cyber-resilience visual layer */
+body {
+  background-color: var(--canvas);
+  background-image:
+    linear-gradient(rgba(74, 218, 188, .025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74, 218, 188, .025) 1px, transparent 1px),
+    radial-gradient(ellipse at 80% 0%, rgba(21, 104, 89, .16), transparent 42%);
+  background-size: 48px 48px, 48px 48px, auto;
+}
+button:not(.icon-button), a, input, textarea, select, summary, label {
+  font-size: max(16px, 1em);
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: .1;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(159, 255, 224, .035) 4px);
+}
+.page-shell { position: relative; isolation: isolate; }
+.topbar {
+  border-bottom-color: color-mix(in srgb, var(--teal) 17%, var(--line));
+  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .18);
+}
+.brand { color: var(--ink); letter-spacing: -.055em; }
+.brand-mark {
+  color: #061311;
+  background: linear-gradient(145deg, var(--teal), #61ef9d);
+  border: 1px solid rgba(130, 255, 216, .48);
+  box-shadow: 0 0 22px rgba(36, 224, 180, .2);
+}
+.brand-mark svg { color: #081a16; }
+.nav-link { color: var(--muted); }
+.nav-link:hover, .nav-link[aria-current="page"] {
+  color: var(--focus);
+  background: color-mix(in srgb, var(--teal) 10%, var(--surface));
+}
+.icon-button {
+  color: var(--focus);
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: inset 0 0 14px rgba(36, 224, 180, .035);
+}
+.icon-button:hover { border-color: var(--teal); box-shadow: var(--glow); }
+.button-primary {
+  color: #071512;
+  background: linear-gradient(110deg, #35e2ae, #82ef91);
+  box-shadow: 0 8px 26px rgba(30, 218, 166, .17);
+}
+.button-primary:hover {
+  color: #061311;
+  background: linear-gradient(110deg, #68efc3, #a0f6a2);
+  box-shadow: 0 12px 30px rgba(30, 218, 166, .22);
+}
+.button-secondary { color: var(--ink); background: var(--surface); border-color: var(--line); }
+.button-secondary:hover { border-color: var(--teal); color: var(--focus); }
+.button-quiet:hover { color: var(--focus); }
+.hero { padding-top: 94px; }
+.hero::before {
+  border-color: rgba(36, 224, 180, .2);
+  box-shadow: 0 0 0 42px rgba(36, 224, 180, .035), 0 0 0 86px rgba(36, 224, 180, .02), 0 0 90px rgba(36, 224, 180, .05);
+}
+.hero::after {
+  content: '01 10 01 11 00 10 01 00 11 10 01';
+  position: absolute;
+  z-index: -1;
+  right: 3%;
+  top: 13%;
+  width: 36%;
+  color: rgba(67, 227, 180, .12);
+  font: 600 16px/2.2 ui-monospace, monospace;
+  letter-spacing: .35em;
+  word-break: break-all;
+  pointer-events: none;
+}
+.eyebrow { color: var(--focus); letter-spacing: .12em; }
+.eyebrow-dot { background: var(--teal); box-shadow: 0 0 14px rgba(36, 224, 180, .8); }
+.hero h1 { color: var(--ink); }
+.hero h1 span { color: var(--teal); text-shadow: 0 0 26px rgba(36, 224, 180, .13); }
+.hero-lede, .hero-reassurance { color: var(--muted); }
+.hero-reassurance svg { color: var(--green); }
+.visual-halo {
+  border-color: rgba(36, 224, 180, .28);
+  background: radial-gradient(circle, rgba(36,224,180,.2), rgba(36,224,180,.035) 61%, transparent 62%);
+}
+.visual-card, .journey-inner, .module-card, .modal-panel,
+.training-topbar, .training-stage, .detector-panel, .cert-controls-card {
+  background-color: var(--surface);
+  border-color: color-mix(in srgb, var(--teal) 18%, var(--line));
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255,255,255,.025);
+}
+.visual-card { box-shadow: var(--shadow-pop); }
+.visual-icon, .visual-placeholder, .journey-step > span:not(.step-number) { background: var(--surface-soft); color: var(--ink); }
+.visual-icon { color: var(--focus); border: 1px solid var(--line); }
+.visual-stamp { color: var(--ink); background: var(--surface); border-color: var(--line); }
+.visual-stamp svg, .visual-placeholder svg { color: var(--teal); }
+.journey-heading strong, .section-header h2, .module-card h3, .modal-panel h2 { color: var(--ink); }
+.journey-step.is-current { color: var(--focus); }
+.step-number { border-color: var(--line); background: var(--surface); color: var(--muted); }
+.is-current .step-number { color: #071512; background: var(--teal); border-color: var(--teal); }
+.journey-progress { background: #1b3232; }
+.journey-progress span { background: linear-gradient(90deg, var(--teal), var(--green)); box-shadow: 0 0 16px rgba(36,224,180,.35); }
+.section-soft { background: color-mix(in srgb, var(--surface-soft) 74%, transparent); }
+.section-soft .module-card, .training-example-card, .training-zones-status,
+.training-decision-bar, .training-feedback, .training-rule-item, .glossary-item {
+  background: var(--surface-soft);
+}
+.module-card { color: var(--ink); }
+.module-card p, .training-theory, .training-example-card p { color: var(--muted); }
+.module-meta svg, .coming-soon svg { color: var(--teal); }
+.coming-soon { color: var(--muted); background: var(--surface-soft); border-color: var(--line); }
+.showcase-note, .component-shelf { background: var(--surface); border-color: var(--line); }
+.showcase-note { border: 1px solid var(--line); }
+.footer { border-color: var(--line); background: rgba(6, 13, 14, .35); }
+.footer-links a:hover { color: var(--focus); }
+.modal-backdrop { background: rgba(1, 8, 9, .78); backdrop-filter: blur(8px); }
+.modal-panel h2 { color: var(--ink); }
+
+/* Dedicated detector route shares the same console palette. */
+.detector-shell { background: transparent; }
+.detector-home-link, .detector-home-link:hover { color: var(--muted); }
+.detector-intro .eyebrow { color: var(--focus); }
+.detector-intro h1 { color: var(--ink); }
+.detector-intro h1 em { color: var(--teal); }
+.detector-form-panel, .detector-result-panel { background: var(--surface); }
+.detector-icon { background: var(--surface-blue); color: var(--focus); }
+.detector-privacy, .detector-result-panel { background: var(--surface-soft); }
+.detector-form input, .detector-form textarea { background: var(--canvas); color: var(--ink); }
+.detector-submit { color: #071512; background: linear-gradient(110deg, #35e2ae, #82ef91); }
+.detector-submit:hover { background: linear-gradient(110deg, #68efc3, #a0f6a2); }
+.detector-sample { background: var(--surface); color: var(--ink); }
+.detector-submit, .detector-sample, .mail-grid .button { font-size: 16px; }
+.detector-bottom-note a { color: var(--focus); }
+
+/* Minimum legible size for functional controls and supporting copy. */
+.mail-grid label, .mail-mode-fieldset legend, .mail-ocr-sub, .mail-ocr-progress-row,
+.mail-privacy-box p, .mail-status-banner, .mail-model-meta, .mail-rationale p,
+.mail-signals-hint, .mail-signal-item p, .mail-checklist, .mail-row,
+.mail-note, .mail-preview-text, .email-viewer-bar, .email-viewer-meta,
+.email-reveal-box, .email-attachment-meta, .email-voice-info span,
+.email-transcript, .email-viewer-tools-hint, .detector-home-link,
+.detector-panel-heading .eyebrow, .detector-label-row label,
+.detector-label-row label span, .detector-form [id$="form-item-description"],
+.detector-status p, .score-explainer, .meta-item strong, .meta-item span,
+.empty-caption, .detector-bottom-note p, .detector-bottom-note a,
+.training-example-label, .training-example-card p, .training-zone-chip,
+.training-rule-item p, .training-nav-hint, .glossary-item p, .glossary-example,
+.glossary-tag, .cert-meta-row span {
+  font-size: max(16px, 1em);
+}
+.mail-grid :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select),
+.detector-form input, .detector-form textarea { font-size: 16px; }
+.mail-grid :is(input, textarea, select)::placeholder,
+.detector-form :is(input, textarea)::placeholder { color: var(--muted); opacity: .8; }
+.mail-grid :is(input, textarea, select), .detector-form input, .detector-form textarea,
+.cert-field input { border-color: var(--line); background: var(--canvas); color: var(--ink); }
+.mail-ocr-box, .mail-mode-option, .mail-privacy-box, .mail-preview-box,
+.mail-signal-item, .mail-actions-guide, .mail-risk-card, .email-viewer,
+.training-example-card, .training-rule-item, .glossary-item {
+  border-color: color-mix(in srgb, var(--teal) 16%, var(--line));
+}
+.mail-ocr-box, .mail-mode-option, .mail-preview-box, .mail-signal-item,
+.mail-actions-guide, .mail-risk-card, .email-viewer, .email-voice-box {
+  background-color: var(--surface-soft);
+}
+.mail-mode-option.is-active, .mail-signal-item:hover, .mail-signal-item.is-selected { background: var(--surface-blue); }
+.mail-mode-badge { background: color-mix(in srgb, var(--green) 18%, var(--surface)); color: var(--green); }
+.mail-status-banner.is-success { background: color-mix(in srgb, var(--green) 12%, var(--surface)); border-color: color-mix(in srgb, var(--green) 42%, var(--line)); }
+.mail-status-banner.is-warning { background: color-mix(in srgb, #d99a38 12%, var(--surface)); border-color: color-mix(in srgb, #d99a38 38%, var(--line)); }
+.mail-risk-pill.is-low { color: var(--green); background: color-mix(in srgb, var(--green) 14%, var(--surface)); }
+.mail-risk-pill.is-medium { color: #ffd28a; background: #40351f; }
+.mail-risk-pill.is-high { color: #ffb5bd; background: #43262b; }
+.mail-risk-fill.is-low { background: var(--green); }
+.mail-score-card, .mail-preview-text.is-body, .meta-item, .mail-fragment-chip,
+.email-transcript, .email-reveal-code { background: var(--canvas); color: var(--ink); }
+.mail-score-card strong, .mail-report h3, .mail-checklist li strong { color: var(--ink); }
+.mail-mark, .mail-fragment-chip mark { background: #735b18; color: #fff0b7; }
+.mail-mark-active { background: #b17a16; color: #fff; outline-color: #f3c85b; }
+.email-viewer { box-shadow: var(--shadow-card); }
+.email-viewer-bar, .email-viewer-tools { background: var(--surface-soft); }
+.email-viewer-subject { color: var(--ink); }
+.email-zone-trigger, .email-voice-play { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.email-zone-trigger.is-guided { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, var(--surface)); }
+.email-zone-trigger.is-checked { border-color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
+.email-zone-trigger.is-flagged, .email-reveal-box.is-warning { border-color: var(--red); }
+.email-zone-badge { background: var(--surface-blue); color: var(--focus); }
+.email-reveal-box { background: var(--surface-soft); color: var(--ink); }
+.email-fake-link { color: var(--focus); background: var(--surface); border-color: var(--teal); }
+.email-voice-play { color: #071512; background: var(--teal); border-color: var(--teal); }
+.training-stage-head h3, .training-example-card h4, .training-rule-item strong,
+.training-decision-title, .glossary-item-head strong, .cert-controls-head h3 { color: var(--ink); }
+.training-decision-btn { color: var(--ink); background: var(--surface); }
+.training-decision-btn:hover, .training-decision-btn.is-selected { border-color: var(--teal); background: var(--surface-blue); }
+.training-feedback.is-recommended, .training-summary-card { background: color-mix(in srgb, var(--green) 11%, var(--surface)); }
+.training-feedback.is-cautious { background: color-mix(in srgb, var(--teal) 10%, var(--surface)); }
+.training-zone-chip.is-done { color: var(--green); }
+.badge-safe { color: #a9f6c3; background: #173c30; }
+.badge-suspicious { color: #ffb7be; background: #43262b; }
+
+@media (max-width: 640px) {
+  .hero { padding-top: 58px; }
+  .hero::after { display: none; }
+  .nav-links { background: var(--canvas); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
