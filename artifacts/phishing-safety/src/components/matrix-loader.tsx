@@ -55,8 +55,12 @@ export function MatrixLoader() {
     let rows = Math.ceil(height / fontSize);
     let drops: number[] = Array.from({ length: columns }, () => Math.floor(Math.random() * rows));
 
+    const isLightMode =
+      document.documentElement.classList.contains('light') ||
+      window.localStorage.getItem('phishguard-theme') === 'light';
+
     const drawStep = () => {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+      ctx.fillStyle = isLightMode ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.14)';
       ctx.fillRect(0, 0, width, height);
       ctx.font = `600 ${fontSize}px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
 
@@ -66,7 +70,11 @@ export function MatrixLoader() {
         const y = drops[i] * fontSize;
 
         if (y > 0) {
-          ctx.fillStyle = Math.random() > 0.86 ? '#d9ffe6' : '#00ff41';
+          if (isLightMode) {
+            ctx.fillStyle = Math.random() > 0.84 ? '#7c2dff' : '#4c1d95';
+          } else {
+            ctx.fillStyle = Math.random() > 0.86 ? '#d9ffe6' : '#00ff41';
+          }
           ctx.fillText(char, x, y);
         }
 
@@ -89,7 +97,7 @@ export function MatrixLoader() {
       columns = Math.ceil(width / fontSize);
       rows = Math.ceil(height / fontSize);
       drops = Array.from({ length: columns }, (_, i) => drops[i] ?? Math.floor(Math.random() * rows));
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = isLightMode ? '#ffffff' : '#000000';
       ctx.fillRect(0, 0, width, height);
       for (let step = 0; step < 12; step++) {
         drawStep();

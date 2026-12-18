@@ -127,6 +127,64 @@
   color: var(--teal);
 }
 
+html.light .matrix-loader {
+  background: #ffffff;
+}
+
+html.light .matrix-loader-vignette {
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.88) 78%);
+}
+
+html.light .matrix-loader-card {
+  border-color: rgba(124, 45, 255, 0.42);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 24px 70px rgba(76, 29, 149, 0.14), 0 0 36px rgba(124, 45, 255, 0.12);
+  color: #0a0b0d;
+}
+
+html.light .matrix-loader-icon {
+  background: #7c2dff;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(124, 45, 255, 0.35);
+}
+
+html.light .matrix-loader-brand strong {
+  color: #0a0b0d;
+}
+
+html.light .matrix-loader-brand > div span {
+  color: #4c1d95;
+}
+
+html.light .matrix-loader-status {
+  color: #1f1633;
+}
+
+html.light .matrix-loader-status svg {
+  color: #7c2dff;
+}
+
+html.light .matrix-loader-bar {
+  background: rgba(76, 29, 149, 0.12);
+}
+
+html.light .matrix-loader-bar span {
+  background: linear-gradient(90deg, #4c1d95, #7c2dff);
+  box-shadow: 0 0 14px rgba(124, 45, 255, 0.45);
+}
+
+html.light .matrix-loader-skip {
+  border-color: rgba(124, 45, 255, 0.45);
+  background: #ffffff;
+  color: #0a0b0d;
+}
+
+html.light .matrix-loader-skip:hover {
+  background: #f3ebff;
+  border-color: #7c2dff;
+  color: #4c1d95;
+}
+
 /* Certificate section */
 .cert-workspace {
   display: grid;

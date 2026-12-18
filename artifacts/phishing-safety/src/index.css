@@ -1073,17 +1073,15 @@ h1, h2, h3, p { margin-top: 0; }
 }
 
 /* Light mode overrides for shared layout and components */
-html.light { background: var(--canvas); }
+html.light { background: #ffffff; }
 html.light body {
-  background-color: var(--canvas);
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.22) 1px, transparent 0),
-    radial-gradient(ellipse 60% 42% at 78% 0%, rgba(124, 45, 255, 0.1), transparent 62%);
+  background-color: #ffffff;
+  background-image: none;
   color: #0a0b0d;
 }
 .light .topbar {
   border-bottom-color: var(--line);
-  background: rgba(243, 244, 246, 0.9);
+  background: rgba(255, 255, 255, 0.94);
 }
 .light .brand { color: #0a0b0d; }
 .light .brand-mark {
@@ -1162,7 +1160,7 @@ html.light body {
   background: #f3ebff;
 }
 .light .ascii-sentinel-stage {
-  background: radial-gradient(circle at 50% 52%, rgba(124, 45, 255, 0.06), rgba(0, 0, 0, 0) 70%);
+  background: transparent;
 }
 .light .ascii-sentinel-meta {
   color: #0a0b0d;
