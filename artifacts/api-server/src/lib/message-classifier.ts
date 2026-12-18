@@ -33,6 +33,10 @@ function loadClassifier(): Promise<TextClassificationPipeline> {
   return classifierPromise;
 }
 
+export async function preloadClassifier(): Promise<void> {
+  await loadClassifier();
+}
+
 export type MessageScores = {
   legitimate: number;
   spam: number;
