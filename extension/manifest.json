@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "PhishGuard — ochrona poczty",
+  "description": "Lokalnie sprawdza widoczne wiadomości w Gmailu i Outlooku.",
+  "version": "1.0.0",
+  "permissions": ["activeTab", "storage", "notifications"],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://outlook.live.com/*",
+    "https://outlook.office.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "PhishGuard — bieżąca wiadomość",
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*",
+        "https://outlook.live.com/*",
+        "https://outlook.office.com/*"
+      ],
+      "js": ["analyzer.js", "selectors.js", "src/extract-message.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+(() => {
+  "use strict";
+
+  const selectorsByProvider = globalThis.PHISHGUARD_MAIL_SELECTORS;
+  const engine = globalThis.PhishGuardEngine;
+  const BANNER_ID = "phishguard-warning";
+  const LINK_CLASS = "phishguard-suspicious-link";
+  const DEFAULT_SETTINGS = {
+    enabled: true,
+    sensitivity: "standard",
+    trustedDomains: [],
+    notifications: true,
+  };
+
+  let lastFingerprint = "";
+  let latestState = { status: "unrecognized", provider: "", risk: null };
+  let debounceTimer;
+  let isClosedForMessage = false;
+
+  function fingerprint(extracted) {
+    const input = extracted.input;
+    return [input.displayName, input.emailAddress, input.subject, input.body].join("\u241f");
+  }
+
+  function clearDecorations() {
+    document.getElementById(BANNER_ID)?.remove();
+    document.querySelectorAll(`.${LINK_CLASS}`).forEach((link) => {
+      link.classList.remove(LINK_CLASS);
+      link.removeAttribute("data-phishguard-link");
+    });
+  }
+
+  function sendState(state) {
+    latestState = state;
+    chrome.runtime.sendMessage({ type: "PHISHGUARD_ANALYSIS_UPDATE", state }, () => {
+      // A closed service worker during navigation is not an analysis failure.
+      void chrome.runtime.lastError;
+    });
+  }
+
+  function insertBanner(root, report) {
+    if (isClosedForMessage || (report.risk.level !== "high" && report.risk.level !== "medium")) return;
+    const banner = document.createElement("section");
+    banner.id = BANNER_ID;
+    banner.className = `pg-banner pg-${report.risk.level}`;
+    banner.setAttribute("role", report.risk.level === "high" ? "alert" : "status");
+    banner.setAttribute("aria-live", report.risk.level === "high" ? "assertive" : "polite");
+
+    const content = document.createElement("div");
+    content.className = "pg-banner-content";
+    const heading = document.createElement("strong");
+    heading.textContent = report.risk.level === "high"
+      ? "PhishGuard: wysokie ryzyko"
+      : "PhishGuard: średnie ryzyko";
+    const reasons = document.createElement("ul");
+    report.risk.rationale.slice(0, 3).forEach((reason) => {
+      const item = document.createElement("li");
+      item.textContent = reason;
+      reasons.append(item);
+    });
+    content.append(heading, reasons);
+
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = "pg-dismiss";
+    dismiss.setAttribute("aria-label", "Zamknij ostrzeżenie PhishGuard dla tej wiadomości");
+    dismiss.textContent = "Zamknij";
+    dismiss.addEventListener("click", () => {
+      isClosedForMessage = true;
+      banner.remove();
+    });
+    banner.append(content, dismiss);
+    root.prepend(banner);
+  }
+
+  function annotateSuspiciousLinks(extracted, report) {
+    if (report.risk.level === "low") return;
+    const suspicious = report.signals.filter((signal) =>
+      signal.category === "link" || signal.category === "domain",
+    );
+    if (!suspicious.length) return;
+    for (const link of extracted.links) {
+      let host = "";
+      try {
+        host = new URL(link.href).hostname.toLowerCase();
+      } catch {
+        continue;
+      }
+      const isFlagged = suspicious.some((signal) =>
+        signal.highlights.some((highlight) => {
+          const text = highlight.text.toLowerCase();
+          return text.includes(host) || host.includes(text);
+        }),
+      );
+      if (isFlagged) {
+        link.element.classList.add(LINK_CLASS);
+        link.element.setAttribute("data-phishguard-link", "true");
+      }
+    }
+  }
+
+  function analyze(provider, config, settings) {
+    if (!settings.enabled) {
+      clearDecorations();
+      lastFingerprint = "";
+      isClosedForMessage = false;
+      sendState({ status: "unrecognized", provider, risk: null });
+      return;
+    }
+
+    const extracted = globalThis.PGMailExtractor?.extractVisibleMessage(document, config);
+    if (!extracted) {
+      clearDecorations();
+      lastFingerprint = "";
+      isClosedForMessage = false;
+      sendState({ status: "unrecognized", provider, risk: null });
+      return;
+    }
+
+    const currentFingerprint = fingerprint(extracted);
+    if (currentFingerprint !== lastFingerprint) {
+      lastFingerprint = currentFingerprint;
+      isClosedForMessage = false;
+    }
+    clearDecorations();
+
+    const report = engine.analyzeVisibleMessage(extracted.input, {
+      sensitivity: settings.sensitivity,
+      trustedDomains: settings.trustedDomains,
+    });
+    annotateSuspiciousLinks(extracted, report);
+    insertBanner(extracted.root, report);
+    const risk = {
+      level: report.risk.level,
+      score: report.risk.score,
+      rationale: report.risk.rationale,
+      signalTitles: report.signals.map((signal) => signal.title),
+    };
+    sendState({ status: "recognized", provider, risk });
+  }
+
+  function scheduleAnalysis() {
+    window.clearTimeout(debounceTimer);
+    debounceTimer = window.setTimeout(() => {
+      chrome.storage.local.get(DEFAULT_SETTINGS, (settings) => {
+        if (chrome.runtime.lastError) return;
+        const config = Object.values(selectorsByProvider).find((candidate) =>
+          candidate.messageRoots.some((selector) => document.querySelector(selector)),
+        );
+        if (!config) {
+          clearDecorations();
+          sendState({ status: "unrecognized", provider: "", risk: null });
+          return;
+        }
+        analyze(config.provider, config, settings);
+      });
+    }, 220);
+  }
+
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message?.type === "PHISHGUARD_GET_STATE") {
+      sendResponse(latestState);
+      return false;
+    }
+  });
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "local" && Object.keys(changes).some((key) =>
+      ["enabled", "sensitivity", "trustedDomains", "notifications"].includes(key),
+    )) scheduleAnalysis();
+  });
+
+  const observer = new MutationObserver((records) => {
+    const isOnlyBannerChange = records.every((record) => {
+      if (record.type === "characterData") {
+        return Boolean(record.target.parentElement?.closest(`#${BANNER_ID}`));
+      }
+      const changedNodes = [...record.addedNodes, ...record.removedNodes];
+      return changedNodes.length > 0 && changedNodes.every((node) =>
+        node.nodeType !== Node.ELEMENT_NODE
+        || node.id === BANNER_ID
+        || Boolean(node.closest?.(`#${BANNER_ID}`)),
+      );
+    });
+    if (!isOnlyBannerChange) scheduleAnalysis();
+  });
+  observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+  scheduleAnalysis();
+})();

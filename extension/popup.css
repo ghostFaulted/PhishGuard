@@ -1,0 +1,175 @@
+:root {
+  color-scheme: light;
+  font: 14px/1.5 Arial, sans-serif;
+  background: #f5f8fa;
+  color: #173149;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 300px;
+  width: 360px;
+}
+
+.popup {
+  padding: 18px;
+}
+
+.header {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.brand-mark {
+  align-items: center;
+  background: #0f2b46;
+  border-radius: 10px;
+  color: white;
+  display: flex;
+  font-size: 20px;
+  font-weight: 700;
+  height: 38px;
+  justify-content: center;
+  width: 38px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.header h1 {
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.header p,
+.provider,
+.privacy-note {
+  color: #53697b;
+  font-size: 12px;
+}
+
+.status,
+.reasons,
+.next-steps {
+  background: #fff;
+  border: 1px solid #d6e2e6;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  padding: 13px;
+}
+
+.status {
+  border-left: 5px solid #17734f;
+}
+
+.status-medium {
+  background: #fff9e8;
+  border-color: #e4c379;
+  border-left-color: #a65b00;
+}
+
+.status-high {
+  background: #fff0f0;
+  border-color: #e3a0a6;
+  border-left-color: #a51f2d;
+}
+
+.status-neutral {
+  border-left-color: #64798a;
+}
+
+.provider {
+  margin-bottom: 3px;
+}
+
+.status h2 {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.score {
+  color: #53697b;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.reasons h2,
+.next-steps h2 {
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.reasons ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.reasons li + li {
+  margin-top: 5px;
+}
+
+.next-steps p {
+  color: #304d62;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.actions a,
+.actions button {
+  align-items: center;
+  border: 1px solid #0e8179;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 10px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.primary-action {
+  background: #0e8179;
+  color: #fff;
+  font-weight: 700 !important;
+}
+
+.actions button {
+  background: #fff;
+  color: #0f5f59;
+}
+
+.actions a:focus-visible,
+.actions button:focus-visible {
+  outline: 3px solid #0f2b46;
+  outline-offset: 2px;
+}
+
+.privacy-note {
+  margin-top: 12px;
+  text-align: center;
+}
+
+@media (max-width: 320px) {
+  body {
+    width: 300px;
+  }
+
+  .popup {
+    padding: 12px;
+  }
+}
