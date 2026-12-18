@@ -5,6 +5,8 @@ dist
 tmp
 out-tsc
 *.tsbuildinfo
+extension/build/
+extension/.build/
 .expo
 .expo-shared
 .next
