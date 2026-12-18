@@ -10,6 +10,18 @@
   color: var(--ink);
 }
 
+.gmail-frame--no-folders.gmail-frame--no-rail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gmail-frame--no-folders:not(.gmail-frame--no-rail) {
+  grid-template-columns: minmax(0, 1fr) 116px;
+}
+
+.gmail-frame:not(.gmail-frame--no-folders).gmail-frame--no-rail {
+  grid-template-columns: 176px minmax(0, 1fr);
+}
+
 /* Left folder sidebar */
 .gmail-sidebar {
   padding: 14px 10px;
@@ -346,7 +358,7 @@
 
 .gmail-meta-list > div {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 72px minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -376,16 +388,17 @@
 
 /* Subtle red underline / soft highlight without inline capsules */
 .gmail-flag-mark {
-  padding: 1px 3px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--red) 13%, transparent);
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--red) 20%, transparent);
   border-bottom: 1.5px solid color-mix(in srgb, var(--red) 82%, transparent);
   color: var(--ink);
+  font-weight: 600;
 }
 
-.dark .gmail-flag-mark {
-  background: color-mix(in srgb, var(--red) 22%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--red) 90%, transparent);
+.light .gmail-flag-mark {
+  background: color-mix(in srgb, var(--red) 13%, transparent);
+  border-bottom-color: var(--red);
 }
 
 /* Body */
@@ -411,7 +424,7 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #0b6bcb;
+  color: #6cb8ff;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -419,16 +432,16 @@
   cursor: pointer;
 }
 
-.dark .gmail-inline-link {
-  color: #7cc4ff;
-}
-
 .gmail-inline-link:hover {
-  color: #084f96;
+  color: #9dd1ff;
 }
 
-.dark .gmail-inline-link:hover {
-  color: #a8d8ff;
+.light .gmail-inline-link {
+  color: #0b6bcb;
+}
+
+.light .gmail-inline-link:hover {
+  color: #084f96;
 }
 
 .gmail-inline-link.is-clicked {
@@ -440,6 +453,12 @@
   display: grid;
   gap: 10px;
   padding-top: 4px;
+}
+
+.gmail-attachment-item {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
 }
 
 .gmail-attachment-tile {
@@ -523,6 +542,7 @@
 
 .gmail-attachment-realname {
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 /* Voice note */
@@ -548,19 +568,19 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid var(--teal-deep);
+  border: 1px solid var(--teal);
   border-radius: var(--radius-pill);
-  background: var(--teal-deep);
-  color: #fff;
+  background: var(--teal);
+  color: #071512;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
 
-.dark .gmail-voice-play {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: #071512;
+.light .gmail-voice-play {
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
+  color: #fff;
 }
 
 .gmail-voice-info {
