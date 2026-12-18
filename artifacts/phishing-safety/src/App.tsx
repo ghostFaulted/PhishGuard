@@ -184,24 +184,21 @@ function WelcomePage() {
   return (
     <AppLayout>
       <section className="welcome-section" aria-labelledby="welcome-title">
-        <div className="container welcome-grid">
-          <div className="welcome-inner">
-            <h1 id="welcome-title">Zanim klikniesz — sprawdź.</h1>
-            <p className="welcome-description">
-              PhishGuard to kompleksowe, całkowicie bezpłatne narzędzie, które przygotuje Cię do
-              rozpoznawania phishingu w codziennej poczcie. Przejdź praktyczne szkolenie, sprawdź się
-              w realistycznym teście w symulacji skrzynki i zdobądź imienny certyfikat ukończenia
-              gotowy do dodania do CV — a na co dzień chroń swoją skrzynkę lekkim pluginem do
-              przeglądarki.
-            </p>
-            <div className="welcome-actions">
-              <Button href="/szkolenie" data-testid="link-start-training">
-                Rozpocznij szkolenie <ArrowRight size={18} aria-hidden="true" />
-              </Button>
-            </div>
+        <AsciiSentinelHero />
+        <div className="container welcome-inner">
+          <h1 id="welcome-title">Zanim klikniesz — sprawdź.</h1>
+          <p className="welcome-description">
+            PhishGuard to kompleksowe, całkowicie bezpłatne narzędzie, które przygotuje Cię do
+            rozpoznawania phishingu w codziennej poczcie. Przejdź praktyczne szkolenie, sprawdź się
+            w realistycznym teście w symulacji skrzynki i zdobądź imienny certyfikat ukończenia
+            gotowy do dodania do CV — a na co dzień chroń swoją skrzynkę lekkim pluginem do
+            przeglądarki.
+          </p>
+          <div className="welcome-actions">
+            <Button href="/szkolenie" data-testid="link-start-training">
+              Rozpocznij szkolenie <ArrowRight size={18} aria-hidden="true" />
+            </Button>
           </div>
-
-          <AsciiSentinelHero />
         </div>
       </section>
     </AppLayout>
