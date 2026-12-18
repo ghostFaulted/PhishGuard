@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  AlertTriangle,
   Archive,
+  BookOpen,
   ChevronDown,
-  CircleHelp,
   FileText,
   FileWarning,
   Inbox,
@@ -20,6 +19,7 @@ import './EmailViewer.css';
 
 export type InspectionZone = 'sender' | 'link' | 'attachment' | 'verify';
 export type GmailActionType = 'archive' | 'report' | 'delete' | 'click-link' | 'verify';
+export type HighlightTarget = InspectionZone | 'report';
 
 export interface GuidedCoachmark {
   zone: InspectionZone;
@@ -78,6 +78,7 @@ export interface EmailViewerProps {
   email: EmailMessageData;
   mode?: 'tutorial' | 'scenario';
   activeCoachmark?: GuidedCoachmark | null;
+  highlightTarget?: HighlightTarget | null;
   activatedZones?: Partial<Record<InspectionZone, boolean>>;
   onZoneActivate?: (zone: InspectionZone) => void;
   selectedAction?: GmailActionType | null;
@@ -121,6 +122,7 @@ export function EmailViewer({
   email,
   mode = 'scenario',
   activeCoachmark = null,
+  highlightTarget = null,
   activatedZones = {},
   onZoneActivate,
   selectedAction = null,
@@ -167,7 +169,10 @@ export function EmailViewer({
     };
   }, [email.id, stopSpeech]);
 
-  const isTarget = (zone: InspectionZone) => activeCoachmark?.zone === zone;
+  const effectiveTarget: HighlightTarget | null =
+    highlightTarget ?? activeCoachmark?.zone ?? null;
+
+  const isTarget = (target: HighlightTarget) => effectiveTarget === target;
 
   const handleSenderToggle = () => {
     setSenderOpen((prev) => !prev);
@@ -176,7 +181,7 @@ export function EmailViewer({
 
   const handleLinkHover = (hovering: boolean) => {
     setLinkHovered(hovering);
-    if (hovering && mode === 'tutorial') {
+    if (hovering) {
       onZoneActivate?.('link');
     }
   };
@@ -267,7 +272,9 @@ export function EmailViewer({
   };
 
   const showSenderDetails = senderOpen || showRedFlags;
-  const showUrlPreview = Boolean(email.link) && (linkHovered || linkPinned || showRedFlags);
+  const showUrlPreview =
+    Boolean(email.link) &&
+    (linkHovered || linkPinned || Boolean(activatedZones.link) || showRedFlags);
   const showAttachmentDetails =
     Boolean(email.attachment) &&
     (attachmentOpen || (showRedFlags && Boolean(email.attachment?.isSuspicious)));
@@ -321,7 +328,7 @@ export function EmailViewer({
             </button>
             <button
               type="button"
-              className={`gmail-action-btn is-report${selectedAction === 'report' ? ' is-selected' : ''}`}
+              className={`gmail-action-btn is-report${isTarget('report') ? ' is-coachmark-target' : ''}${selectedAction === 'report' ? ' is-selected' : ''}`}
               onClick={() => handleToolbarAction('report')}
               aria-pressed={selectedAction === 'report'}
               data-testid="gmail-action-report"
@@ -433,12 +440,6 @@ export function EmailViewer({
                       <dd>{email.date}</dd>
                     </div>
                   </dl>
-                  {showRedFlags && email.senderFlagLabel && (
-                    <div className="gmail-flag-pill">
-                      <AlertTriangle size={13} aria-hidden="true" />
-                      <span>{email.senderFlagLabel}</span>
-                    </div>
-                  )}
                   <p className="gmail-detail-note">{email.senderExplanation}</p>
                 </div>
               )}
@@ -449,13 +450,9 @@ export function EmailViewer({
                 <p key={pIdx}>
                   {paragraph.map((segment, sIdx) =>
                     showRedFlags && segment.redFlagLabel ? (
-                      <span key={sIdx}>
-                        <mark className="gmail-flag-mark">{segment.text}</mark>
-                        <span className="gmail-flag-pill is-inline">
-                          <AlertTriangle size={12} aria-hidden="true" />
-                          {segment.redFlagLabel}
-                        </span>
-                      </span>
+                      <mark key={sIdx} className="gmail-flag-mark">
+                        {segment.text}
+                      </mark>
                     ) : (
                       <span key={sIdx}>{segment.text}</span>
                     ),
@@ -596,23 +593,30 @@ export function EmailViewer({
           )}
         </div>
 
-        {showUrlPreview && email.link && (
-          <div
-            className={`gmail-url-status-bar${email.link.isSuspicious && (showRedFlags || linkPinned || mode === 'tutorial') ? ' is-warning' : ''}`}
-            role="status"
-            aria-live="polite"
-            data-testid="link-preview"
-          >
-            <div className="gmail-url-status-line">
-              <Lock size={13} aria-hidden="true" />
-              {renderWithHighlight(
-                email.link.realUrl,
-                email.link.suspiciousDomainPart,
-                email.link.isSuspicious && (showRedFlags || linkPinned || mode === 'tutorial'),
-              )}
-            </div>
-            {(linkPinned || showRedFlags || mode === 'tutorial') && (
-              <span className="gmail-url-status-note">{email.link.httpsNote}</span>
+        {email.link && (
+          <div className="gmail-status-footer">
+            {showUrlPreview ? (
+              <div
+                className={`gmail-url-status-bar${email.link.isSuspicious ? ' is-warning' : ''}`}
+                role="status"
+                aria-live="polite"
+                data-testid="link-preview"
+              >
+                <div className="gmail-url-status-line">
+                  <Lock size={13} aria-hidden="true" />
+                  {renderWithHighlight(
+                    email.link.realUrl,
+                    email.link.suspiciousDomainPart,
+                    email.link.isSuspicious,
+                  )}
+                </div>
+                <span className="gmail-url-status-note">{email.link.httpsNote}</span>
+              </div>
+            ) : (
+              <div className="gmail-url-status-placeholder">
+                <Lock size={13} aria-hidden="true" />
+                <span>Najedź na link, aby zobaczyć prawdziwy adres URL.</span>
+              </div>
             )}
           </div>
         )}
@@ -637,8 +641,8 @@ export function EmailViewer({
             onClick={onOpenGlossary}
             data-testid="gmail-open-glossary"
           >
-            <CircleHelp size={18} aria-hidden="true" />
-            <span>? Słowniczek</span>
+            <BookOpen size={18} aria-hidden="true" />
+            <span>Słowniczek</span>
           </button>
         )}
       </aside>

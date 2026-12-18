@@ -141,7 +141,7 @@
   color: var(--focus);
 }
 
-/* Subtle guided coachmark (Step 1) */
+/* Optional guided coachmark bar (for backwards compatibility) */
 .gmail-coachmark {
   display: flex;
   align-items: center;
@@ -151,7 +151,7 @@
   background: color-mix(in srgb, var(--teal) 10%, var(--surface));
   color: var(--ink);
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .gmail-coachmark-step {
@@ -173,21 +173,22 @@
   font-weight: 600;
 }
 
+/* Subtle pulsing border for active step target */
 .is-coachmark-target {
-  box-shadow: 0 0 0 2px var(--teal-deep), 0 0 0 5px color-mix(in srgb, var(--teal) 24%, transparent);
-  animation: gmail-target-pulse 2s infinite;
+  box-shadow: 0 0 0 2px var(--teal-deep), 0 0 0 5px color-mix(in srgb, var(--teal) 22%, transparent);
+  animation: gmail-target-pulse 2.2s ease-in-out infinite;
 }
 
 .dark .is-coachmark-target {
-  box-shadow: 0 0 0 2px var(--focus), 0 0 0 5px color-mix(in srgb, var(--teal) 26%, transparent);
+  box-shadow: 0 0 0 2px var(--focus), 0 0 0 5px color-mix(in srgb, var(--teal) 24%, transparent);
 }
 
 @keyframes gmail-target-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 2px var(--teal), 0 0 0 4px color-mix(in srgb, var(--teal) 24%, transparent);
+    box-shadow: 0 0 0 2px var(--teal), 0 0 0 4px color-mix(in srgb, var(--teal) 22%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 2px var(--teal), 0 0 0 8px color-mix(in srgb, var(--teal) 8%, transparent);
+    box-shadow: 0 0 0 2px var(--teal), 0 0 0 8px color-mix(in srgb, var(--teal) 6%, transparent);
   }
 }
 
@@ -201,7 +202,7 @@
 .gmail-message {
   flex: 1;
   min-width: 0;
-  padding: 20px 24px 48px;
+  padding: 20px 24px 24px;
   display: grid;
   gap: 18px;
   align-content: start;
@@ -265,7 +266,7 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .gmail-sender-top {
@@ -292,7 +293,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
@@ -310,8 +311,8 @@
 }
 
 .gmail-sender-toggle.is-flagged {
-  border-color: var(--red);
-  color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 65%, transparent);
+  color: var(--ink);
 }
 
 .gmail-sender-toggle svg {
@@ -340,7 +341,7 @@
 .gmail-meta-list {
   margin: 0;
   display: grid;
-  gap: 4px;
+  gap: 5px;
 }
 
 .gmail-meta-list > div {
@@ -369,46 +370,22 @@
 .gmail-detail-note {
   margin: 0;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--muted);
 }
 
-/* Red flag highlights (shown only on reveal) */
+/* Subtle red underline / soft highlight without inline capsules */
 .gmail-flag-mark {
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--red) 18%, var(--surface));
-  border-bottom: 2px solid var(--red);
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--red) 13%, transparent);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--red) 82%, transparent);
   color: var(--ink);
-  font-weight: 600;
 }
 
 .dark .gmail-flag-mark {
-  background: color-mix(in srgb, var(--red) 34%, var(--surface));
-}
-
-.gmail-flag-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  width: fit-content;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--red) 14%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--red) 40%, transparent);
-  color: var(--red);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.dark .gmail-flag-pill {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--red) 30%, var(--surface));
-}
-
-.gmail-flag-pill.is-inline {
-  margin-left: 6px;
-  vertical-align: middle;
+  background: color-mix(in srgb, var(--red) 22%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--red) 90%, transparent);
 }
 
 /* Body */
@@ -416,7 +393,7 @@
   display: grid;
   gap: 14px;
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--ink);
 }
 
@@ -429,10 +406,10 @@
 }
 
 .gmail-inline-link {
-  padding: 2px 4px;
-  margin: -2px -4px;
+  padding: 3px 6px;
+  margin: -3px -6px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: #0b6bcb;
   font-weight: 600;
@@ -443,7 +420,7 @@
 }
 
 .dark .gmail-inline-link {
-  color: #6cb8ff;
+  color: #7cc4ff;
 }
 
 .gmail-inline-link:hover {
@@ -451,7 +428,7 @@
 }
 
 .dark .gmail-inline-link:hover {
-  color: #9dd1ff;
+  color: #a8d8ff;
 }
 
 .gmail-inline-link.is-clicked {
@@ -462,7 +439,7 @@
 .gmail-attachments {
   display: grid;
   gap: 10px;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .gmail-attachment-tile {
@@ -525,6 +502,7 @@
 
 .gmail-attachment-text span {
   font-size: 12px;
+  line-height: 1.45;
   color: var(--muted);
 }
 
@@ -535,7 +513,7 @@
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
   display: grid;
-  gap: 5px;
+  gap: 6px;
   font-size: 14px;
 }
 
@@ -598,6 +576,7 @@
 
 .gmail-voice-info span {
   font-size: 13px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -641,23 +620,24 @@
 .gmail-voice-status {
   margin: 0;
   font-size: 13px;
+  line-height: 1.55;
   color: var(--muted);
 }
 
 .gmail-transcript {
-  padding: 10px 12px;
+  padding: 11px 13px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .gmail-transcript-label {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -715,36 +695,40 @@
 .gmail-verify-drawer p {
   margin: 0;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--ink);
 }
 
-/* Browser-style URL preview bar in bottom-left corner */
+/* Dedicated non-overlapping bottom URL status bar */
+.gmail-status-footer {
+  border-top: 1px solid var(--line);
+  background: var(--surface-soft);
+  padding: 10px 16px;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+}
+
 .gmail-url-status-bar {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  max-width: calc(100% - 20px);
-  padding: 7px 11px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--canvas);
-  color: var(--ink);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .2);
+  width: 100%;
   display: grid;
-  gap: 3px;
-  z-index: 4;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 3px solid var(--teal-deep);
+  color: var(--ink);
 }
 
 .gmail-url-status-bar.is-warning {
-  border-color: var(--red);
+  border-left-color: var(--red);
 }
 
 .gmail-url-status-line {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.45;
+  flex-wrap: wrap;
 }
 
 .gmail-url-status-line svg {
@@ -753,9 +737,22 @@
 }
 
 .gmail-url-status-note {
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.55;
   color: var(--muted);
-  line-height: 1.4;
+}
+
+.gmail-url-status-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.gmail-url-status-placeholder svg {
+  flex: none;
 }
 
 /* Right tools rail */
@@ -782,7 +779,7 @@
   font-size: 12px;
   font-weight: 700;
   text-align: center;
-  line-height: 1.25;
+  line-height: 1.3;
   cursor: pointer;
   transition: border-color .15s ease, background .15s ease;
 }
@@ -803,6 +800,24 @@
 .gmail-rail-btn.is-active {
   border-color: var(--teal-deep);
   background: color-mix(in srgb, var(--teal) 15%, var(--surface));
+}
+
+/* High-contrast helper text in dark mode */
+.dark .gmail-folder,
+.dark .gmail-inbox-tag,
+.dark .gmail-date,
+.dark .gmail-sender-toggle,
+.dark .gmail-meta-list dt,
+.dark .gmail-detail-note,
+.dark .gmail-attachment-text span,
+.dark .gmail-voice-info span,
+.dark .gmail-voice-status,
+.dark .gmail-transcript-label,
+.dark .gmail-drawer-close,
+.dark .gmail-url-status-line svg,
+.dark .gmail-url-status-note,
+.dark .gmail-url-status-placeholder {
+  color: #CBD5E1;
 }
 
 /* Responsive */
@@ -851,10 +866,14 @@
 
 @media (max-width: 600px) {
   .gmail-message {
-    padding: 16px 16px 52px;
+    padding: 16px;
   }
 
   .gmail-toolbar {
+    padding: 10px 12px;
+  }
+
+  .gmail-status-footer {
     padding: 10px 12px;
   }
 }
