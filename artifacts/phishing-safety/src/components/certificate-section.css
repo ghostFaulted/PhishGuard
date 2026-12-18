@@ -489,11 +489,54 @@
   .cert-form-actions .button { width: 100%; }
 }
 
+.training-certificate-block {
+  display: grid;
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.training-certificate-locked {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 22px 24px;
+  border: 1px solid rgba(255, 190, 59, 0.38);
+  border-radius: var(--radius-md);
+  background: rgba(255, 190, 59, 0.08);
+}
+
+.training-certificate-locked-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font: 700 18px/1.3 var(--font-display);
+}
+
+.training-certificate-locked-head svg {
+  color: var(--amber);
+  flex: none;
+}
+
+.training-certificate-locked p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
 @media print {
   .topbar,
   .hero,
   .journey,
-  #training,
+  .subpage-header,
+  .training-topbar,
+  .training-stage > .training-stage-head,
+  .training-summary-card,
+  .training-footer-nav,
+  .training-certificate-block > .training-stage-head,
+  #training > .container > .section-header,
   #simulation,
   #check-email,
   .cert-controls-card,
@@ -503,8 +546,16 @@
     display: none !important;
   }
 
+  .training-stage {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
   #certificate {
     padding: 0 !important;
+    border: 0 !important;
     background: transparent !important;
   }
 
