@@ -160,6 +160,18 @@ export function AsciiSentinelHero() {
     let animId = 0;
     let lastRender = 0;
     let frameTick = 0;
+    let isLightMode = document.documentElement.classList.contains('light');
+
+    const themeObserver = new MutationObserver(() => {
+      isLightMode = document.documentElement.classList.contains('light');
+      if (prefersReducedMotion) {
+        renderFrame(0);
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
 
     const renderFrame = (timeMs: number) => {
       const cellW = width / COLS;
@@ -168,7 +180,9 @@ export function AsciiSentinelHero() {
 
       ctx.clearRect(0, 0, width, height);
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+      ctx.fillStyle = isLightMode
+        ? 'rgba(10, 11, 13, 0.085)'
+        : 'rgba(255, 255, 255, 0.045)';
       for (let r = 0; r < ROWS; r += 2) {
         for (let c = 0; c < COLS; c += 2) {
           ctx.fillRect(c * cellW + cellW * 0.45, r * cellH + cellH * 0.45, 1, 1);
@@ -187,9 +201,15 @@ export function AsciiSentinelHero() {
 
       const scanY = scanRow * cellH;
       const beamGrad = ctx.createLinearGradient(0, scanY - 22, 0, scanY + 22);
-      beamGrad.addColorStop(0, 'rgba(45, 255, 114, 0)');
-      beamGrad.addColorStop(0.5, 'rgba(45, 255, 114, 0.14)');
-      beamGrad.addColorStop(1, 'rgba(45, 255, 114, 0)');
+      if (isLightMode) {
+        beamGrad.addColorStop(0, 'rgba(11, 128, 67, 0)');
+        beamGrad.addColorStop(0.5, 'rgba(11, 128, 67, 0.14)');
+        beamGrad.addColorStop(1, 'rgba(11, 128, 67, 0)');
+      } else {
+        beamGrad.addColorStop(0, 'rgba(45, 255, 114, 0)');
+        beamGrad.addColorStop(0.5, 'rgba(45, 255, 114, 0.14)');
+        beamGrad.addColorStop(1, 'rgba(45, 255, 114, 0)');
+      }
       ctx.fillStyle = beamGrad;
       ctx.fillRect(boxLeft * cellW, scanY - 22, (boxRight - boxLeft) * cellW, 44);
 
@@ -212,9 +232,15 @@ export function AsciiSentinelHero() {
 
             const distToScan = Math.abs(r - scanRow);
             const scanBoost = distToScan < 3 ? (1 - distToScan / 3) * 0.45 : 0;
-            ctx.fillStyle = isCorner
-              ? '#2dff72'
-              : `rgba(210, 232, 218, ${0.38 + scanBoost})`;
+            if (isLightMode) {
+              ctx.fillStyle = isCorner
+                ? '#0b8043'
+                : `rgba(10, 11, 13, ${0.42 + scanBoost})`;
+            } else {
+              ctx.fillStyle = isCorner
+                ? '#2dff72'
+                : `rgba(210, 232, 218, ${0.38 + scanBoost})`;
+            }
             ctx.fillText(isCorner ? '+' : ':', (c + 0.5) * cellW, (r + 0.5) * cellH);
             continue;
           }
@@ -247,16 +273,32 @@ export function AsciiSentinelHero() {
           if (cell.region === 'eye') {
             drawX += eyeOffsetX * cellW * 0.45;
             drawY += eyeOffsetY * cellH * 0.45;
-            ctx.fillStyle = scanHit > 0.35 ? '#2dff72' : '#ffffff';
-            ctx.shadowColor = 'rgba(45, 255, 114, 0.75)';
-            ctx.shadowBlur = 10;
+            if (isLightMode) {
+              ctx.fillStyle = scanHit > 0.35 ? '#0b8043' : '#000000';
+              ctx.shadowColor = 'rgba(11, 128, 67, 0.38)';
+              ctx.shadowBlur = 7;
+            } else {
+              ctx.fillStyle = scanHit > 0.35 ? '#2dff72' : '#ffffff';
+              ctx.shadowColor = 'rgba(45, 255, 114, 0.75)';
+              ctx.shadowBlur = 10;
+            }
             ctx.fillText(cell.glyph, drawX, drawY);
             ctx.shadowBlur = 0;
             continue;
           }
 
           const alpha = clamp(cell.density * 0.85 + shimmer + scanHit * 0.38, 0.08, 0.98);
-          if (scanHit > 0.35) {
+          if (isLightMode) {
+            if (scanHit > 0.35) {
+              ctx.fillStyle = `rgba(11, 128, 67, ${clamp(alpha + 0.18, 0.4, 1)})`;
+            } else if (cell.region === 'nose' || cell.region === 'mouth') {
+              ctx.fillStyle = `rgba(10, 11, 13, ${clamp(alpha, 0.45, 0.95)})`;
+            } else if (cell.region === 'face') {
+              ctx.fillStyle = `rgba(20, 24, 28, ${clamp(alpha * 0.72, 0.18, 0.56)})`;
+            } else {
+              ctx.fillStyle = `rgba(10, 11, 13, ${clamp(alpha * 0.86, 0.16, 0.92)})`;
+            }
+          } else if (scanHit > 0.35) {
             ctx.fillStyle = `rgba(45, 255, 114, ${clamp(alpha + 0.2, 0.35, 1)})`;
           } else if (cell.region === 'nose' || cell.region === 'mouth') {
             ctx.fillStyle = `rgba(220, 240, 228, ${clamp(alpha, 0.35, 0.88)})`;
@@ -274,13 +316,13 @@ export function AsciiSentinelHero() {
       }
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#e8f5ee';
+      ctx.fillStyle = isLightMode ? '#0a0b0d' : '#e8f5ee';
       ctx.font = `700 ${Math.max(10, fontSize * 0.95)}px 'JetBrains Mono', ui-monospace, monospace`;
       ctx.fillText('TRACE.ID', (boxLeft + 1.2) * cellW, (boxTop + 0.5) * cellH);
 
       const scanCode = prefersReducedMotion ? '2026' : String(200 + (Math.floor(frameTick / 8) % 99)).padStart(3, '0');
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#2dff72';
+      ctx.fillStyle = isLightMode ? '#0b8043' : '#2dff72';
       ctx.fillText(scanCode, (boxRight - 1.1) * cellW, (boxTop + 0.5) * cellH);
     };
 
@@ -300,6 +342,7 @@ export function AsciiSentinelHero() {
 
     return () => {
       cancelAnimationFrame(animId);
+      themeObserver.disconnect();
       window.removeEventListener('resize', resize);
     };
   }, []);

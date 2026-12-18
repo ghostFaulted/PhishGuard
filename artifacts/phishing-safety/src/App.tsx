@@ -12,6 +12,8 @@ import {
   Clock3,
   Eye,
   Menu,
+  Moon,
+  Sun,
   X,
 } from 'lucide-react';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
@@ -31,11 +33,28 @@ function AppLayout({ children }: { children: ReactNode }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return window.localStorage.getItem('phishguard-theme') !== 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    document.documentElement.classList.toggle('light', !darkMode);
+  }, [darkMode]);
 
   useEffect(() => {
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [location]);
+
+  const toggleTheme = () => {
+    const nextDark = !darkMode;
+    setDarkMode(nextDark);
+    document.documentElement.classList.toggle('dark', nextDark);
+    document.documentElement.classList.toggle('light', !nextDark);
+    window.localStorage.setItem('phishguard-theme', nextDark ? 'dark' : 'light');
+  };
 
   const closeMenu = () => setMenuOpen(false);
   const handleGoBack = () => {
@@ -94,6 +113,16 @@ function AppLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="nav-actions">
+            <button
+              className="icon-button"
+              type="button"
+              aria-label={darkMode ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}
+              title={darkMode ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}
+              onClick={toggleTheme}
+              data-testid="button-toggle-theme"
+            >
+              {darkMode ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
             <button
               className="icon-button menu-toggle"
               type="button"
@@ -292,8 +321,9 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 
 function App() {
   useEffect(() => {
-    document.documentElement.classList.add('dark');
-    document.documentElement.classList.remove('light');
+    const useDark = window.localStorage.getItem('phishguard-theme') !== 'light';
+    document.documentElement.classList.toggle('dark', useDark);
+    document.documentElement.classList.toggle('light', !useDark);
   }, []);
 
   return (

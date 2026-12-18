@@ -934,3 +934,67 @@
 .mail-score-key, .mail-severity-tag, .mail-preview-label, .mail-preview-header span {
   font-size: 14px;
 }
+
+/* Light mode overrides for Mail Analyzer */
+html.light .mail-grid label,
+html.light .mail-grid summary,
+html.light .mail-mode-fieldset legend,
+html.light .mail-mode-option strong,
+html.light .mail-signal-top strong,
+html.light .mail-risk-head h4,
+html.light .mail-preview-header strong,
+html.light .mail-preview-text,
+html.light .mail-row,
+html.light .mail-score-card strong,
+html.light .mail-report h3,
+html.light .mail-checklist li strong,
+html.light .mail-privacy-modal-body p {
+  color: #0a0b0d;
+}
+html.light .mail-grid :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select) {
+  background: #ffffff;
+  border-color: var(--line-strong);
+  color: #0a0b0d;
+}
+html.light .mail-ocr-box,
+html.light .mail-mode-option,
+html.light .mail-privacy-box,
+html.light .mail-preview-box,
+html.light .mail-empty-signals,
+html.light .mail-risk-card,
+html.light .mail-actions-guide,
+html.light .mail-signal-item,
+html.light .mail-link-button,
+html.light .mail-fragment-chip,
+html.light .mail-preview-text.is-body,
+html.light .mail-score-card,
+html.light .mail-report .mail-note {
+  background: #f8f9fa;
+  border-color: var(--line);
+  color: #0a0b0d;
+}
+html.light .mail-mode-option.is-active,
+html.light .mail-signal-item:hover,
+html.light .mail-signal-item.is-selected {
+  background: #e7f5ed;
+  border-color: #0b8043;
+}
+html.light .mail-privacy-accept-btn {
+  background: #ffffff;
+  border-color: var(--line-strong);
+  color: #0a0b0d;
+}
+html.light .mail-privacy-accept-btn.is-accepted {
+  background: #e7f5ed;
+  border-color: #0b8043;
+  color: #0b8043;
+}
+html.light .mail-privacy-check {
+  background: #ffffff;
+  border-color: #6b7280;
+}
+html.light .mail-privacy-accept-btn.is-accepted .mail-privacy-check {
+  background: #0b8043;
+  border-color: #0b8043;
+  color: #ffffff;
+}
