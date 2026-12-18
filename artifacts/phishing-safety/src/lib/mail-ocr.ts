@@ -379,6 +379,43 @@ export async function runBrowserOcr(
   }
 }
 
+export class ServerOcrError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly fallbackEligible: boolean;
+
+  constructor(
+    message: string,
+    options: { status: number; code: string; fallbackEligible: boolean },
+  ) {
+    super(message);
+    this.name = "ServerOcrError";
+    this.status = options.status;
+    this.code = options.code;
+    this.fallbackEligible = options.fallbackEligible;
+  }
+}
+
+export function isFallbackEligibleOcrError(
+  error: unknown,
+  signal?: AbortSignal,
+): boolean {
+  if (signal?.aborted) {
+    return false;
+  }
+  if (error instanceof ServerOcrError) {
+    return error.fallbackEligible;
+  }
+  if (error instanceof DOMException) {
+    if (error.name === "AbortError") return false;
+    if (error.name === "TimeoutError") return true;
+  }
+  if (error instanceof TypeError) {
+    return true;
+  }
+  return false;
+}
+
 export async function runServerOcr(
   file: File,
   onProgress: (percent: number, statusLabel: string) => void,
@@ -409,7 +446,8 @@ export async function runServerOcr(
 
   onProgress(55, "Poprawa kontrastu i odczyt tekstu na serwerze…");
 
-  const response = await fetch(`${import.meta.env.BASE_URL}api/ocr`, {
+  const baseUrl = import.meta.env?.BASE_URL ?? "/";
+  const response = await fetch(`${baseUrl}api/ocr`, {
     method: "POST",
     headers: { "Content-Type": contentType },
     body: file,
@@ -439,9 +477,19 @@ export async function runServerOcr(
       ocr_timeout:
         "Odczyt zrzutu trwał zbyt długo. Spróbuj przyciąć obraz lub przełącz na tryb lokalny.",
     };
-    throw new Error(
+    const fallbackEligible =
+      response.status >= 500 ||
+      code === "ocr_unavailable" ||
+      code === "overloaded" ||
+      code === "ocr_timeout";
+    throw new ServerOcrError(
       messages[code] ??
         "Serwer OCR jest chwilowo niedostępny. Możesz przełączyć na tryb lokalny w przeglądarce lub wkleić tekst ręcznie.",
+      {
+        status: response.status,
+        code: code || `http_${response.status}`,
+        fallbackEligible,
+      },
     );
   }
 
@@ -454,4 +502,32 @@ export async function runServerOcr(
     typeof data.text === "string" ? data.text : "",
     typeof data.confidence === "number" ? data.confidence : 0,
   );
+}
+
+export interface OcrFallbackDeps {
+  serverOcr?: typeof runServerOcr;
+  browserOcr?: typeof runBrowserOcr;
+}
+
+export async function runServerOcrWithFallback(
+  file: File,
+  onProgress: (percent: number, statusLabel: string) => void,
+  signal?: AbortSignal,
+  deps?: OcrFallbackDeps,
+): Promise<OcrParseResult> {
+  const serverOcr = deps?.serverOcr ?? runServerOcr;
+  const browserOcr = deps?.browserOcr ?? runBrowserOcr;
+
+  try {
+    return await serverOcr(file, onProgress, signal);
+  } catch (error) {
+    if (!isFallbackEligibleOcrError(error, signal)) {
+      throw error;
+    }
+    onProgress(
+      10,
+      "Serwer OCR jest chwilowo niedostępny — przełączam na odczyt w przeglądarce…",
+    );
+    return await browserOcr(file, onProgress, signal);
+  }
 }

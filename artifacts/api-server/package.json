@@ -8,6 +8,7 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "test:admin": "tsx --test src/routes/simulation-admin.test.ts",
+    "test:ocr": "tsx --test src/routes/ocr.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
