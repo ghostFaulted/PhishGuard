@@ -128,6 +128,23 @@
   color: var(--focus);
 }
 
+.mail-attempts-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: 600 12px/1 var(--font-mono);
+}
+
+.mail-attempts-pill svg {
+  color: var(--muted);
+  flex: none;
+}
+
 .mail-bar-right button:disabled {
   opacity: 0.48;
   cursor: not-allowed;
@@ -925,6 +942,17 @@
   border-color: color-mix(in srgb, var(--red) 45%, var(--line));
 }
 
+.sim-state-card.is-limit {
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--line));
+}
+
+.sim-state-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 .sim-state-icon {
   width: 46px;
   height: 46px;
@@ -944,6 +972,53 @@
   color: var(--red);
   border-color: color-mix(in srgb, var(--red) 40%, var(--line));
   background: color-mix(in srgb, var(--red) 10%, var(--surface));
+}
+
+.sim-state-icon.is-limit {
+  color: var(--amber);
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--line));
+  background: color-mix(in srgb, var(--amber) 12%, var(--surface));
+}
+
+.sim-attempts-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: 700 12.5px/1.1 var(--font-mono);
+}
+
+.sim-attempts-badge.is-exhausted {
+  border-color: color-mix(in srgb, var(--amber) 48%, var(--line));
+  background: color-mix(in srgb, var(--amber) 12%, var(--surface-soft));
+  color: var(--ink);
+}
+
+.sim-limit-unlock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--amber) 38%, var(--line));
+  background: color-mix(in srgb, var(--amber) 9%, var(--surface-soft));
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.sim-limit-unlock svg {
+  color: var(--amber);
+  flex: none;
+}
+
+.sim-limit-unlock strong {
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .sim-state-icon.is-loading svg {
@@ -1046,10 +1121,64 @@
   color: var(--green);
 }
 
+.sim-summary-actions-col {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+  max-width: 390px;
+}
+
 .sim-summary-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.sim-summary-actions .button:disabled,
+.sim-state-actions .button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.sim-summary-actions .button:disabled:hover,
+.sim-state-actions .button:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.sim-attempts-caption {
+  margin: 0;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.sim-attempts-caption svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.sim-attempts-caption strong {
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+.sim-attempts-caption.is-exhausted {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--amber) 42%, var(--line));
+  background: color-mix(in srgb, var(--amber) 10%, var(--surface-soft));
+  color: var(--ink);
+}
+
+.sim-attempts-caption.is-exhausted svg {
+  color: var(--amber);
 }
 
 .sim-review-section,
@@ -1736,6 +1865,12 @@
   .sim-summary-hero,
   .sim-state-card {
     padding: 18px 16px;
+  }
+
+  .sim-summary-actions-col {
+    justify-items: start;
+    max-width: none;
+    width: 100%;
   }
 
   .sim-summary-actions .button,

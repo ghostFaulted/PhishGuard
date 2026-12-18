@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Eye,
   FileText,
   Inbox,
@@ -31,6 +32,13 @@ import {
 } from '@workspace/api-client-react';
 import { CertificateSection } from '@/components/certificate-section';
 import { Badge, Button } from '@/components/phishguard-ui';
+import {
+  SIMULATION_ATTEMPTS_STORAGE_KEY,
+  formatNextAttemptUnlock,
+  readSimulationAttempts,
+  recordSimulationAttempt,
+  type SimulationAttemptStatus,
+} from '@/lib/simulation-attempts';
 import './SimulationModule.css';
 
 const DEFAULT_SESSION_SIZE = 10;
@@ -136,14 +144,55 @@ export function SimulationModule() {
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
   const [reviewSelectedId, setReviewSelectedId] = useState<string | null>(null);
   const [reviewMobileOpen, setReviewMobileOpen] = useState(false);
+  const [attemptStatus, setAttemptStatus] = useState<SimulationAttemptStatus>(() =>
+    readSimulationAttempts(),
+  );
 
   const stageRef = useRef<HTMLDivElement>(null);
+
+  const isBlockedByLimit = !evaluationResult && attemptStatus.isLimitReached;
+
+  useEffect(() => {
+    const syncAttempts = () => {
+      setAttemptStatus(readSimulationAttempts());
+    };
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === SIMULATION_ATTEMPTS_STORAGE_KEY) {
+        syncAttempts();
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('focus', syncAttempts);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', syncAttempts);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!attemptStatus.isLimitReached || attemptStatus.nextAvailableAt === null) {
+      return;
+    }
+
+    const delayMs = Math.min(
+      Math.max(1000, attemptStatus.nextAvailableAt - Date.now() + 250),
+      2_147_483_647,
+    );
+    const timer = window.setTimeout(() => {
+      setAttemptStatus(readSimulationAttempts());
+    }, delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [attemptStatus.isLimitReached, attemptStatus.nextAvailableAt]);
 
   const sessionQuery = useGetSimulationSession(
     { count: DEFAULT_SESSION_SIZE },
     {
       query: {
         queryKey: ['simulation-session', sessionSeed],
+        enabled: !isBlockedByLimit,
         staleTime: Infinity,
         gcTime: 0,
         refetchOnWindowFocus: false,
@@ -329,10 +378,12 @@ export function SimulationModule() {
     setEvaluationError(null);
     try {
       const result = await evaluateMutation.mutateAsync({ data: { answers } });
+      const nextAttemptStatus = recordSimulationAttempt();
       const nextRunKey =
         typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
           ? crypto.randomUUID()
           : `sim-run-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      setAttemptStatus(nextAttemptStatus);
       setCompletionRunKey(nextRunKey);
       setEvaluationResult(result);
       setReviewFilter('all');
@@ -347,6 +398,12 @@ export function SimulationModule() {
   }, [allTriaged, evaluateMutation, getFolder, scenarios, scrollToStage]);
 
   const handleStartNewSession = useCallback(() => {
+    const latestAttempts = readSimulationAttempts();
+    setAttemptStatus(latestAttempts);
+    if (latestAttempts.isLimitReached) {
+      return;
+    }
+
     setArrivedCount(0);
     setActiveFolder('inbox');
     setSelectedId(null);
@@ -364,6 +421,51 @@ export function SimulationModule() {
     setSessionSeed((prev) => prev + 1);
     scrollToStage();
   }, [evaluateMutation, scrollToStage]);
+
+  const nextUnlockLabel =
+    attemptStatus.nextAvailableAt !== null
+      ? formatNextAttemptUnlock(attemptStatus.nextAvailableAt)
+      : null;
+
+  // Daily attempt limit reached before starting a new session
+  if (isBlockedByLimit) {
+    return (
+      <div className="sim-shell" ref={stageRef} data-testid="simulation-limit-reached">
+        <div className="sim-state-card is-limit">
+          <div className="sim-state-top">
+            <span className="sim-state-icon is-limit" aria-hidden="true">
+              <Clock size={24} />
+            </span>
+            <span className="sim-attempts-badge is-exhausted" data-testid="simulation-attempts-pill">
+              Pozostałe próby: {attemptStatus.remainingAttempts}/{attemptStatus.maxAttempts}
+            </span>
+          </div>
+          <h3>Wykorzystano dzienny limit prób</h3>
+          <p>
+            W ciągu ostatnich 24 godzin ukończono już wszystkie {attemptStatus.maxAttempts} dostępne
+            sesje testu skrzynki. Limit ogranicza wielokrotne powtarzanie testu na chybił trafił i
+            pomaga zachować wiarygodność certyfikatu.
+          </p>
+          {nextUnlockLabel && (
+            <div className="sim-limit-unlock" data-testid="simulation-next-unlock">
+              <Clock size={16} aria-hidden="true" />
+              <span>
+                Kolejna próba odblokuje się: <strong>{nextUnlockLabel}</strong>
+              </span>
+            </div>
+          )}
+          <div className="sim-state-actions">
+            <Button href="/szkolenie" data-testid="link-limit-training">
+              Przejdź do szkolenia
+            </Button>
+            <Button href="/sprawdz-maila" variant="secondary">
+              Sprawdź podejrzanego maila
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Loading state
   if (sessionQuery.isPending) {
@@ -535,14 +637,41 @@ export function SimulationModule() {
             </div>
           </div>
 
-          <div className="sim-summary-actions">
-            <Button onClick={handleStartNewSession} data-testid="button-restart-simulation">
-              <RotateCcw size={17} aria-hidden="true" />
-              Nowa sesja skrzynki
-            </Button>
-            <Button href="/szkolenie" variant="secondary">
-              Powtórz szkolenie
-            </Button>
+          <div className="sim-summary-actions-col">
+            <div className="sim-summary-actions">
+              <Button
+                onClick={handleStartNewSession}
+                disabled={attemptStatus.isLimitReached}
+                data-testid="button-restart-simulation"
+              >
+                <RotateCcw size={17} aria-hidden="true" />
+                Nowa sesja skrzynki
+              </Button>
+              <Button href="/szkolenie" variant="secondary">
+                Powtórz szkolenie
+              </Button>
+            </div>
+            <p
+              className={`sim-attempts-caption${attemptStatus.isLimitReached ? ' is-exhausted' : ''}`}
+              data-testid="simulation-results-attempts"
+            >
+              <Clock size={14} aria-hidden="true" />
+              {attemptStatus.isLimitReached ? (
+                <span>
+                  Wykorzystano limit {attemptStatus.maxAttempts}/{attemptStatus.maxAttempts} prób
+                  w ciągu 24 godz.
+                  {nextUnlockLabel ? ` Kolejna próba: ${nextUnlockLabel}.` : ''} Nadal możesz
+                  przejrzeć wyniki i odebrać certyfikat.
+                </span>
+              ) : (
+                <span>
+                  Pozostałe próby (24h):{' '}
+                  <strong>
+                    {attemptStatus.remainingAttempts}/{attemptStatus.maxAttempts}
+                  </strong>
+                </span>
+              )}
+            </p>
           </div>
         </section>
 
@@ -975,12 +1104,30 @@ export function SimulationModule() {
                   <div className="sim-state-actions">
                     <Button
                       onClick={handleStartNewSession}
+                      disabled={attemptStatus.isLimitReached}
                       data-testid="button-retry-for-certificate"
                     >
                       <RotateCcw size={16} aria-hidden="true" />
                       Spróbuj ponownie
                     </Button>
+                    {attemptStatus.isLimitReached && (
+                      <Button href="/szkolenie" variant="secondary">
+                        Powtórz szkolenie
+                      </Button>
+                    )}
                   </div>
+                  {attemptStatus.isLimitReached && (
+                    <p
+                      className="sim-attempts-caption is-exhausted"
+                      data-testid="simulation-cert-limit-notice"
+                    >
+                      <Clock size={14} aria-hidden="true" />
+                      <span>
+                        Wykorzystano limit {attemptStatus.maxAttempts} prób w ciągu 24 godz.
+                        {nextUnlockLabel ? ` Kolejna próba odblokuje się ${nextUnlockLabel}.` : ''}
+                      </span>
+                    </p>
+                  )}
                 </div>
               );
             }
@@ -1050,6 +1197,14 @@ export function SimulationModule() {
         </div>
 
         <div className="mail-bar-right">
+          <span
+            className="mail-attempts-pill"
+            data-testid="simulation-attempts-pill"
+            title="Limit ukończonych sesji testu w ciągu ostatnich 24 godzin"
+          >
+            <Clock size={13} aria-hidden="true" />
+            Pozostałe próby: {attemptStatus.remainingAttempts}/{attemptStatus.maxAttempts}
+          </span>
           <span className="mail-cert-pill" data-testid="simulation-cert-terms">
             <Award size={13} aria-hidden="true" />
             Certyfikat od {CERTIFICATE_PASS_PERCENT}% ({Math.ceil((scenarios.length * CERTIFICATE_PASS_PERCENT) / 100)}/{scenarios.length})
