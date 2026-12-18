@@ -601,25 +601,54 @@ export function SimulationModule() {
           aria-labelledby="sim-cert-heading"
           data-testid="simulation-certificate-section"
         >
-          <div className="sim-section-head">
-            <div className="eyebrow">
-              <span className="eyebrow-dot" />
-              Certyfikat ukończenia
+          {evaluationResult.scorePercent >= 60 ? (
+            <>
+              <div className="sim-section-head">
+                <div className="eyebrow">
+                  <span className="eyebrow-dot" />
+                  Certyfikat ukończenia
+                </div>
+                <h3 id="sim-cert-heading">
+                  <Award size={22} aria-hidden="true" /> Odbierz certyfikat ukończenia symulacji
+                </h3>
+                <p>
+                  Zaliczyłeś test z wynikiem {evaluationResult.scorePercent}% ({evaluationResult.correctCount}
+                  /{evaluationResult.total} trafnych decyzji — próg zaliczenia to min. 60%). Wpisz
+                  imię i nazwisko, aby pobrać certyfikat lub dodać go do LinkedIn.
+                </p>
+              </div>
+              <CertificateSection
+                courseTitle="Praktyczna symulacja skrzynki e-mail PhishGuard"
+                description="Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia symulacji PhishGuard — gotowe do pobrania jako PNG, zapisania jako PDF lub dodania do CV i LinkedIn."
+                confirmationLead="pomyślnie ukończył(a)"
+              />
+            </>
+          ) : (
+            <div
+              className="training-certificate-locked"
+              data-testid="simulation-certificate-locked"
+            >
+              <div className="training-certificate-locked-head">
+                <Lock size={20} aria-hidden="true" />
+                <strong id="sim-cert-heading">
+                  Certyfikat wymaga co najmniej 60% trafnych decyzji
+                </strong>
+              </div>
+              <p>
+                Twój wynik to {evaluationResult.scorePercent}% ({evaluationResult.correctCount}/
+                {evaluationResult.total}). Aby zaliczyć test i odblokować imienny certyfikat
+                PhishGuard, osiągnij minimum 60% poprawnych odpowiedzi.
+              </p>
+              <Button
+                size="small"
+                onClick={handleStartNewSession}
+                data-testid="button-retry-for-certificate"
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+                Spróbuj ponownie
+              </Button>
             </div>
-            <h3 id="sim-cert-heading">
-              <Award size={22} aria-hidden="true" /> Odbierz certyfikat ukończenia symulacji
-            </h3>
-            <p>
-              Obsłużyłeś wszystkie wiadomości w symulowanej skrzynce ({evaluationResult.correctCount}
-              /{evaluationResult.total} trafnych decyzji). Wpisz imię i nazwisko, aby pobrać
-              certyfikat.
-            </p>
-          </div>
-          <CertificateSection
-            courseTitle="Praktyczna symulacja skrzynki e-mail PhishGuard"
-            description="Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia symulacji PhishGuard — gotowe do pobrania jako PNG lub zapisania jako PDF."
-            confirmationLead="pomyślnie ukończył(a)"
-          />
+          )}
         </section>
       </div>
     );
