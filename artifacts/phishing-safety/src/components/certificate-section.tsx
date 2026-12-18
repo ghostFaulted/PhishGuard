@@ -1,9 +1,24 @@
 import { type FormEvent, useMemo, useState } from 'react';
-import { Award, CheckCircle2, Download, Eye, Printer, ShieldCheck, Sparkles } from 'lucide-react';
+import { Award, CheckCircle2, Download, ExternalLink, Eye, Printer, ShieldCheck, Sparkles } from 'lucide-react';
 import { Button } from '@/components/phishguard-ui';
 
 const COMPANY_NAME = 'PhishGuard';
 const COURSE_TITLE = 'Kurs rozpoznawania phishingu i bezpiecznej obsługi poczty e-mail';
+
+function buildLinkedInCertUrl(certCode: string, issueDate: Date): string {
+  const params = new URLSearchParams({
+    startTask: 'CERTIFICATION_NAME',
+    name: `${COURSE_TITLE} (${COMPANY_NAME})`,
+    organizationName: COMPANY_NAME,
+    issueYear: String(issueDate.getFullYear()),
+    issueMonth: String(issueDate.getMonth() + 1),
+    certId: certCode,
+  });
+  if (typeof window !== 'undefined' && window.location.origin) {
+    params.set('certUrl', window.location.origin);
+  }
+  return `https://www.linkedin.com/profile/add?${params.toString()}`;
+}
 
 function formatPolishDate(date: Date): string {
   return new Intl.DateTimeFormat('pl-PL', {
@@ -187,9 +202,14 @@ export function CertificateSection() {
   const [issuedName, setIssuedName] = useState('Anna Kowalska');
   const [isPersonalized, setIsPersonalized] = useState(false);
 
-  const issueDate = useMemo(() => formatPolishDate(new Date()), []);
+  const issuedAt = useMemo(() => new Date(), []);
+  const issueDate = useMemo(() => formatPolishDate(issuedAt), [issuedAt]);
   const activeName = (nameInput.trim() || issuedName).trim();
   const certCode = useMemo(() => createCertificateCode(activeName), [activeName]);
+  const linkedInUrl = useMemo(
+    () => buildLinkedInCertUrl(certCode, issuedAt),
+    [certCode, issuedAt],
+  );
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -253,6 +273,17 @@ export function CertificateSection() {
               <Printer size={18} />
               Drukuj / PDF
             </Button>
+            <a
+              href={linkedInUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="button button-secondary button-linkedin"
+              data-testid="link-add-to-linkedin"
+            >
+              <span className="linkedin-mark" aria-hidden="true">in</span>
+              Dodaj do LinkedIn
+              <ExternalLink size={15} aria-hidden="true" />
+            </a>
           </div>
         </form>
 
