@@ -1,4 +1,5 @@
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { toPng } from 'html-to-image';
 import {
   AlertTriangle,
   Award,
@@ -419,21 +420,22 @@ function renderCertificateDataUrl(
   return canvas.toDataURL('image/png');
 }
 
-function downloadCertificatePng(
-  recipientName: string,
-  issueDate: string,
-  certCode: string,
-  courseTitle: string,
-  confirmationLead: string,
-) {
-  const dataUrl = renderCertificateDataUrl(
-    recipientName,
-    issueDate,
-    certCode,
-    courseTitle,
-    confirmationLead,
-  );
-  if (!dataUrl) return;
+async function captureCertificateSheetPng(node: HTMLElement): Promise<string | null> {
+  try {
+    if ('fonts' in document && document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+    return await toPng(node, {
+      pixelRatio: 2,
+      cacheBust: true,
+      backgroundColor: '#000000',
+    });
+  } catch {
+    return null;
+  }
+}
+
+function triggerPngDownload(dataUrl: string, recipientName: string) {
   const link = document.createElement('a');
   const safeFile = recipientName
     .toLowerCase()
@@ -444,25 +446,7 @@ function downloadCertificatePng(
   link.click();
 }
 
-function printCertificateOnly(
-  recipientName: string,
-  issueDate: string,
-  certCode: string,
-  courseTitle: string,
-  confirmationLead: string,
-) {
-  const dataUrl = renderCertificateDataUrl(
-    recipientName,
-    issueDate,
-    certCode,
-    courseTitle,
-    confirmationLead,
-  );
-  if (!dataUrl) {
-    window.print();
-    return;
-  }
-
+function openPrintIframeWithDataUrl(dataUrl: string, recipientName: string) {
   const iframe = document.createElement('iframe');
   iframe.style.position = 'fixed';
   iframe.style.right = '0';
@@ -543,6 +527,45 @@ function printCertificateOnly(
   } else {
     window.setTimeout(triggerPrint, 80);
   }
+}
+
+function downloadCertificatePng(
+  recipientName: string,
+  issueDate: string,
+  certCode: string,
+  courseTitle: string,
+  confirmationLead: string,
+) {
+  const dataUrl = renderCertificateDataUrl(
+    recipientName,
+    issueDate,
+    certCode,
+    courseTitle,
+    confirmationLead,
+  );
+  if (!dataUrl) return;
+  triggerPngDownload(dataUrl, recipientName);
+}
+
+function printCertificateOnly(
+  recipientName: string,
+  issueDate: string,
+  certCode: string,
+  courseTitle: string,
+  confirmationLead: string,
+) {
+  const dataUrl = renderCertificateDataUrl(
+    recipientName,
+    issueDate,
+    certCode,
+    courseTitle,
+    confirmationLead,
+  );
+  if (!dataUrl) {
+    window.print();
+    return;
+  }
+  openPrintIframeWithDataUrl(dataUrl, recipientName);
 }
 
 export function CertificateSection({
@@ -671,26 +694,55 @@ export function CertificateSection({
     setIsEditingCorrection(false);
   };
 
-  const handleDownloadPng = () => {
-    if (!issuedName || !issuedCertCode) return;
-    downloadCertificatePng(
-      issuedName,
-      issueDate,
-      issuedCertCode,
-      courseTitle,
-      confirmationLead,
-    );
+  const sheetRef = useRef<HTMLElement | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleDownloadPng = async () => {
+    if (!issuedName || !issuedCertCode || isExporting) return;
+    setIsExporting(true);
+    try {
+      const capturedUrl =
+        !isEditingCorrection && sheetRef.current
+          ? await captureCertificateSheetPng(sheetRef.current)
+          : null;
+      if (capturedUrl) {
+        triggerPngDownload(capturedUrl, issuedName);
+        return;
+      }
+      downloadCertificatePng(
+        issuedName,
+        issueDate,
+        issuedCertCode,
+        courseTitle,
+        confirmationLead,
+      );
+    } finally {
+      setIsExporting(false);
+    }
   };
 
-  const handlePrintPdf = () => {
-    if (!issuedName || !issuedCertCode) return;
-    printCertificateOnly(
-      issuedName,
-      issueDate,
-      issuedCertCode,
-      courseTitle,
-      confirmationLead,
-    );
+  const handlePrintPdf = async () => {
+    if (!issuedName || !issuedCertCode || isExporting) return;
+    setIsExporting(true);
+    try {
+      const capturedUrl =
+        !isEditingCorrection && sheetRef.current
+          ? await captureCertificateSheetPng(sheetRef.current)
+          : null;
+      if (capturedUrl) {
+        openPrintIframeWithDataUrl(capturedUrl, issuedName);
+        return;
+      }
+      printCertificateOnly(
+        issuedName,
+        issueDate,
+        issuedCertCode,
+        courseTitle,
+        confirmationLead,
+      );
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -833,7 +885,7 @@ export function CertificateSection({
             <Button
               type="button"
               variant="secondary"
-              disabled={!hasIssued}
+              disabled={!hasIssued || isExporting}
               onClick={handleDownloadPng}
               data-testid="button-download-certificate"
             >
@@ -843,7 +895,7 @@ export function CertificateSection({
             <Button
               type="button"
               variant="secondary"
-              disabled={!hasIssued}
+              disabled={!hasIssued || isExporting}
               onClick={handlePrintPdf}
               data-testid="button-print-certificate"
             >
@@ -941,6 +993,7 @@ export function CertificateSection({
       </div>
 
       <article
+        ref={sheetRef}
         className="cert-sheet"
         aria-label={`Certyfikat ukończenia kursu ${COMPANY_NAME} dla ${previewName}`}
         data-testid="certificate-preview"
