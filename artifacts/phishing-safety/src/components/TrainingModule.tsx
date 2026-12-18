@@ -9,7 +9,12 @@ import {
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
-import { EmailViewer, type InspectionZone } from '@/components/EmailViewer';
+import {
+  EmailViewer,
+  type GmailActionType,
+  type GuidedCoachmark,
+  type InspectionZone,
+} from '@/components/EmailViewer';
 import { Badge, Button, Modal, ProgressBar } from '@/components/phishguard-ui';
 import {
   BEC_SCENARIO,
@@ -21,18 +26,18 @@ import {
   TRAINING_STEPS,
   TUTORIAL_CONTENT,
   VOICE_SCENARIO,
-  type DecisionOption,
   type ScenarioData,
 } from '@/data/trainingData';
 import './TrainingModule.css';
 
 const STORAGE_KEY = 'phishguard-training-progress-v1';
 const ALL_TUTORIAL_ZONES: InspectionZone[] = ['sender', 'link', 'attachment', 'verify'];
+const VALID_ACTIONS = new Set<string>(['archive', 'report', 'delete', 'click-link', 'verify']);
 
 interface TrainingProgress {
   stepIndex: number;
   tutorialZones: Record<InspectionZone, boolean>;
-  decisions: Record<string, string>;
+  decisions: Record<string, GmailActionType>;
   checkedRules: string[];
   completed: boolean;
 }
@@ -52,20 +57,35 @@ const DEFAULT_PROGRESS: TrainingProgress = {
 
 function loadTrainingProgress(): TrainingProgress {
   if (typeof window === 'undefined') return DEFAULT_PROGRESS;
+  const maxStep = TRAINING_STEPS.length - 1;
+  const queryStepRaw = new URLSearchParams(window.location.search).get('krok');
+  const queryStep =
+    queryStepRaw !== null && /^\d+$/.test(queryStepRaw)
+      ? Math.max(0, Math.min(maxStep, Number(queryStepRaw)))
+      : null;
+
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_PROGRESS;
+    if (!raw) {
+      return queryStep !== null
+        ? { ...DEFAULT_PROGRESS, stepIndex: queryStep }
+        : DEFAULT_PROGRESS;
+    }
     const parsed = JSON.parse(raw) as Partial<TrainingProgress>;
-    if (!parsed || typeof parsed !== 'object') return DEFAULT_PROGRESS;
+    if (!parsed || typeof parsed !== 'object') {
+      return queryStep !== null
+        ? { ...DEFAULT_PROGRESS, stepIndex: queryStep }
+        : DEFAULT_PROGRESS;
+    }
 
-    const maxStep = TRAINING_STEPS.length - 1;
-    const stepIndex =
+    const storedStep =
       typeof parsed.stepIndex === 'number' &&
       Number.isInteger(parsed.stepIndex) &&
       parsed.stepIndex >= 0 &&
       parsed.stepIndex <= maxStep
         ? parsed.stepIndex
         : 0;
+    const stepIndex = queryStep !== null ? queryStep : storedStep;
 
     const rawZones =
       parsed.tutorialZones && typeof parsed.tutorialZones === 'object'
@@ -78,11 +98,11 @@ function loadTrainingProgress(): TrainingProgress {
       verify: Boolean((rawZones as Record<string, unknown>).verify),
     };
 
-    const decisions: Record<string, string> = {};
+    const decisions: Record<string, GmailActionType> = {};
     if (parsed.decisions && typeof parsed.decisions === 'object') {
       for (const [key, value] of Object.entries(parsed.decisions)) {
-        if (typeof key === 'string' && typeof value === 'string') {
-          decisions[key] = value;
+        if (typeof key === 'string' && typeof value === 'string' && VALID_ACTIONS.has(value)) {
+          decisions[key] = value as GmailActionType;
         }
       }
     }
@@ -110,7 +130,7 @@ function saveTrainingProgress(progress: TrainingProgress) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
-    // Gracefully continue in-memory when storage is blocked or full
+    // Continue in-memory when storage is blocked
   }
 }
 
@@ -145,6 +165,20 @@ export function TrainingModule() {
     (zone) => progress.tutorialZones[zone],
   ).length;
   const allTutorialZonesDone = completedZonesCount === ALL_TUTORIAL_ZONES.length;
+
+  const nextTutorialZone = ALL_TUTORIAL_ZONES.find(
+    (zone) => !progress.tutorialZones[zone],
+  );
+
+  const activeCoachmark: GuidedCoachmark | null =
+    currentStep.id === 'tutorial' && nextTutorialZone
+      ? {
+          zone: nextTutorialZone,
+          stepNumber: completedZonesCount + 1,
+          totalSteps: ALL_TUTORIAL_ZONES.length,
+          hint: TUTORIAL_CONTENT.coachmarks[nextTutorialZone],
+        }
+      : null;
 
   const progressPercent = Math.round(
     ((progress.stepIndex + 1) / TRAINING_STEPS.length) * 100,
@@ -183,12 +217,12 @@ export function TrainingModule() {
     });
   };
 
-  const handleDecisionSelect = (scenarioId: string, optionId: string) => {
+  const handleActionSelect = (scenarioId: string, action: GmailActionType) => {
     setProgress((prev) => ({
       ...prev,
       decisions: {
         ...prev.decisions,
-        [scenarioId]: optionId,
+        [scenarioId]: action,
       },
     }));
   };
@@ -221,26 +255,27 @@ export function TrainingModule() {
           ? SHADOW_AI_SCENARIO
           : null;
 
-  const selectedDecisionId = activeScenario
-    ? progress.decisions[activeScenario.id]
-    : undefined;
+  const selectedAction = activeScenario
+    ? progress.decisions[activeScenario.id] ?? null
+    : null;
 
-  const selectedDecision: DecisionOption | undefined = activeScenario?.decisions.find(
-    (option) => option.id === selectedDecisionId,
-  );
+  const selectedOutcome =
+    activeScenario && selectedAction
+      ? activeScenario.actionOutcomes[selectedAction]
+      : null;
 
   const canGoNext = (() => {
     if (currentStep.id === 'tutorial') return allTutorialZonesDone;
-    if (activeScenario) return Boolean(selectedDecision);
+    if (activeScenario) return Boolean(selectedOutcome);
     return progress.stepIndex < TRAINING_STEPS.length - 1;
   })();
 
   const navHintText = (() => {
     if (currentStep.id === 'tutorial' && !allTutorialZonesDone) {
-      return `Sprawdź jeszcze ${ALL_TUTORIAL_ZONES.length - completedZonesCount} z 4 stref w mailu, aby odblokować „Dalej”.`;
+      return `Pozostało ${ALL_TUTORIAL_ZONES.length - completedZonesCount} z 4 kroków instruktażu.`;
     }
-    if (activeScenario && !selectedDecision) {
-      return 'Wybierz reakcję na dolnym pasku, aby zobaczyć wyjaśnienie i przejść dalej.';
+    if (activeScenario && !selectedOutcome) {
+      return 'Wykonaj akcję w skrzynce (górny pasek, prawy panel lub link), aby przejść dalej.';
     }
     return '';
   })();
@@ -265,7 +300,7 @@ export function TrainingModule() {
             onClick={() => setGlossaryOpen(true)}
             data-testid="button-open-glossary"
           >
-            <BookOpen size={16} aria-hidden="true" />? Słowniczek pojęć
+            <BookOpen size={16} aria-hidden="true" />? Słowniczek
           </Button>
         </div>
 
@@ -288,7 +323,7 @@ export function TrainingModule() {
             </div>
 
             <div className="training-reassurance">
-              <ShieldCheck size={19} aria-hidden="true" />
+              <ShieldCheck size={18} aria-hidden="true" />
               <span>{INTRO_CONTENT.reassurance}</span>
             </div>
 
@@ -319,7 +354,7 @@ export function TrainingModule() {
               <strong>
                 {allTutorialZonesDone
                   ? TUTORIAL_CONTENT.unlockedHint
-                  : `Sprawdzono ${completedZonesCount} z 4 stref`}
+                  : `Sprawdzono ${completedZonesCount} z 4 elementów`}
               </strong>
               <div className="training-zones-chips">
                 {ALL_TUTORIAL_ZONES.map((zone) => {
@@ -340,9 +375,11 @@ export function TrainingModule() {
 
             <EmailViewer
               email={TUTORIAL_CONTENT.email}
-              guidedZones={ALL_TUTORIAL_ZONES}
+              mode="tutorial"
+              activeCoachmark={activeCoachmark}
               activatedZones={progress.tutorialZones}
               onZoneActivate={handleZoneActivate}
+              onOpenGlossary={() => setGlossaryOpen(true)}
               showRedFlags={allTutorialZonesDone}
             />
           </>
@@ -361,51 +398,31 @@ export function TrainingModule() {
 
             <EmailViewer
               email={activeScenario.email}
-              showRedFlags={Boolean(selectedDecision)}
+              mode="scenario"
+              selectedAction={selectedAction}
+              onGmailAction={(action) => handleActionSelect(activeScenario.id, action)}
+              onOpenGlossary={() => setGlossaryOpen(true)}
+              showRedFlags={Boolean(selectedOutcome)}
             />
 
-            <div className="training-decision-bar" data-testid={`decision-bar-${activeScenario.id}`}>
-              <p className="training-decision-title">Co robisz w tej sytuacji?</p>
-              <div className="training-decision-grid" role="group" aria-label="Wybierz reakcję na wiadomość">
-                {activeScenario.decisions.map((option) => {
-                  const isSelected = selectedDecision?.id === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={`training-decision-btn${isSelected ? ' is-selected' : ''}`}
-                      onClick={() => handleDecisionSelect(activeScenario.id, option.id)}
-                      aria-pressed={isSelected}
-                      data-testid={`decision-${activeScenario.id}-${option.id}`}
-                    >
-                      <span>{option.label}</span>
-                      {isSelected && <Check size={16} aria-hidden="true" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {selectedDecision && (
+            {selectedOutcome && (
               <div
-                className={`training-feedback is-${selectedDecision.tone}`}
+                className={`training-feedback is-${selectedOutcome.tone}`}
                 role="status"
                 aria-live="polite"
                 data-testid={`feedback-${activeScenario.id}`}
               >
                 <div className="training-feedback-head">
-                  {selectedDecision.tone === 'risky' ? (
-                    <AlertTriangle size={20} aria-hidden="true" />
+                  {selectedOutcome.tone === 'risky' ? (
+                    <AlertTriangle size={19} aria-hidden="true" />
                   ) : (
-                    <CheckCircle2 size={20} aria-hidden="true" />
+                    <CheckCircle2 size={19} aria-hidden="true" />
                   )}
-                  <span>{selectedDecision.verdictTitle}</span>
+                  <span>{selectedOutcome.verdictTitle}</span>
                 </div>
-                <p>{selectedDecision.feedback}</p>
+                <p>{selectedOutcome.feedback}</p>
 
-                <div className="training-flags-heading">
-                  Na co warto zwrócić uwagę w tej wiadomości:
-                </div>
+                <div className="training-flags-heading">Kluczowe sygnały:</div>
                 <ul className="training-flags-list">
                   {activeScenario.redFlagSummary.map((flag, idx) => (
                     <li key={idx}>{flag}</li>
@@ -467,14 +484,14 @@ export function TrainingModule() {
               <ul className="training-summary-list">
                 {SUMMARY_CONTENT.recapItems.map((item, idx) => (
                   <li key={idx}>
-                    <CheckCircle2 size={19} aria-hidden="true" />
+                    <CheckCircle2 size={18} aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
               <div className="training-summary-actions">
-                <Button href="#simulation" data-testid="link-go-to-simulation">
+                <Button href="/symulacja" data-testid="link-go-to-simulation">
                   {SUMMARY_CONTENT.nextCtaLabel} <ArrowRight size={18} aria-hidden="true" />
                 </Button>
                 <Button
@@ -516,7 +533,7 @@ export function TrainingModule() {
                 disabled={!canGoNext}
                 data-testid="button-training-next"
               >
-                {currentStep.id === 'business-rules' ? 'Zakończ szkolenie' : 'Dalej'}
+                {currentStep.id === 'business-rules' ? 'Zakończ' : 'Dalej'}
                 <ArrowRight size={16} aria-hidden="true" />
               </Button>
             )}
@@ -530,7 +547,7 @@ export function TrainingModule() {
         title="Słowniczek pojęć"
       >
         <p style={{ marginBottom: 14 }}>
-          Krótkie wyjaśnienia bez żargonu. Możesz tu zajrzeć w dowolnym momencie — nie zatrzymuje to szkolenia.
+          Krótkie definicje bez żargonu. Otwarcie słowniczka nie przerywa ćwiczenia.
         </p>
         <div className="glossary-list" data-testid="glossary-list">
           {GLOSSARY_TERMS.map((entry) => (

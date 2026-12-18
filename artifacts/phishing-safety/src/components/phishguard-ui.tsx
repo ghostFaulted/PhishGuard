@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { AlertTriangle, Check, X } from 'lucide-react';
+import { Link } from 'wouter';
 
 type ButtonStyleProps = {
   variant?: 'primary' | 'secondary' | 'quiet';
@@ -17,6 +18,9 @@ export function Button(props: LinkButtonProps | NativeButtonProps) {
 
   if ('href' in props && typeof props.href === 'string') {
     const { href, variant: _variant, size: _size, className: _className, children: _children, ...linkProps } = props as LinkButtonProps;
+    if (href.startsWith('/')) {
+      return <Link className={classes} href={href} {...linkProps}>{children}</Link>;
+    }
     return <a className={classes} href={href} {...linkProps}>{children}</a>;
   }
 
