@@ -1,6 +1,7 @@
 import { pool, seedSimulationScenarios } from "@workspace/db";
 import app from "./app";
 import { logger } from "./lib/logger";
+import { preloadClassifier } from "./lib/message-classifier";
 
 const rawPort = process.env["PORT"];
 
@@ -40,6 +41,17 @@ async function startServer(): Promise<void> {
     }
 
     logger.info({ port }, "Server listening");
+
+    void preloadClassifier()
+      .then(() => {
+        logger.info("AI message classifier preloaded");
+      })
+      .catch((preloadErr: unknown) => {
+        logger.warn(
+          { err: preloadErr },
+          "Background AI classifier preload failed; will retry on first request",
+        );
+      });
   });
 }
 

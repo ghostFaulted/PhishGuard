@@ -670,7 +670,148 @@
   color: var(--teal);
 }
 
-/* 2. Signals list */
+/* 2. AI analysis summary card */
+.mail-ai-card {
+  display: grid;
+  gap: 11px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #040605;
+}
+
+.mail-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mail-ai-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mail-ai-done-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--teal);
+  background: rgba(45, 255, 114, 0.12);
+  border: 1px solid rgba(45, 255, 114, 0.3);
+}
+
+.mail-ai-verdict-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mail-ai-verdict-pill.is-low {
+  color: var(--teal);
+  background: rgba(45, 255, 114, 0.12);
+  border: 1px solid rgba(45, 255, 114, 0.3);
+}
+
+.mail-ai-verdict-pill.is-medium {
+  color: #ffd475;
+  background: rgba(255, 190, 59, 0.14);
+  border: 1px solid rgba(255, 190, 59, 0.34);
+}
+
+.mail-ai-verdict-pill.is-high {
+  color: #ff94a2;
+  background: rgba(255, 68, 93, 0.16);
+  border: 1px solid rgba(255, 68, 93, 0.38);
+}
+
+.mail-ai-summary {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.mail-ai-scores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mail-ai-score-item {
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #000000;
+}
+
+.mail-ai-score-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mail-ai-score-label {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.mail-ai-score-value {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  flex: none;
+}
+
+.mail-ai-score-track {
+  height: 5px;
+  width: 100%;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.mail-ai-score-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.25s ease;
+}
+
+.mail-ai-score-fill.is-fraud {
+  background: #e04150;
+}
+
+.mail-ai-score-fill.is-spam {
+  background: #e29124;
+}
+
+.mail-ai-score-fill.is-legitimate {
+  background: var(--teal);
+}
+
+.mail-ai-truncated {
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* 3. Signals list */
 .mail-section-head {
   display: flex;
   align-items: baseline;
@@ -1038,6 +1179,7 @@ html.light .mail-ocr-box {
 html.light .mail-mode-row,
 html.light .mail-privacy-row,
 html.light .mail-verdict-card,
+html.light .mail-ai-card,
 html.light .mail-empty-signals,
 html.light .mail-signal-item,
 html.light .mail-details-section,
@@ -1045,6 +1187,50 @@ html.light .mail-actions-guide {
   background: #f8f9fa;
   border-color: var(--line);
   color: #0a0b0d;
+}
+
+html.light .mail-ai-done-badge,
+html.light .mail-ai-verdict-pill.is-low {
+  color: #14583d;
+  background: #dff3e8;
+  border-color: #a9dfc1;
+}
+
+html.light .mail-ai-verdict-pill.is-medium {
+  color: #7c4906;
+  background: #fcebd0;
+  border-color: #ebd09d;
+}
+
+html.light .mail-ai-verdict-pill.is-high {
+  color: #8a2029;
+  background: #fbe3e5;
+  border-color: #f0b8bc;
+}
+
+html.light .mail-ai-score-item {
+  background: #ffffff;
+  border-color: var(--line);
+}
+
+html.light .mail-ai-score-value {
+  color: #0a0b0d;
+}
+
+html.light .mail-ai-score-track {
+  background: #e5e7eb;
+}
+
+html.light .mail-ai-score-fill.is-fraud {
+  background: #c62839;
+}
+
+html.light .mail-ai-score-fill.is-spam {
+  background: #d98216;
+}
+
+html.light .mail-ai-score-fill.is-legitimate {
+  background: #0f9d58;
 }
 
 html.light .mail-verdict-card.is-low {
@@ -1256,7 +1442,8 @@ html.light .mail-details-toggle:hover {
 }
 
 @media (max-width: 640px) {
-  .mail-sender-grid {
+  .mail-sender-grid,
+  .mail-ai-scores {
     grid-template-columns: minmax(0, 1fr);
   }
 
