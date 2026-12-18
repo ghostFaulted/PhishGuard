@@ -288,6 +288,52 @@ html.light .matrix-loader-skip:hover {
   flex: none;
 }
 
+html.light .cert-controls-card {
+  background: #ffffff;
+  border-color: var(--line-strong);
+}
+
+html.light .cert-controls-icon {
+  background: rgba(124, 45, 255, 0.08);
+  border-color: rgba(124, 45, 255, 0.28);
+  color: var(--teal);
+}
+
+html.light .cert-controls-head h3,
+html.light .cert-field label,
+html.light .training-certificate-locked-head {
+  color: var(--ink);
+}
+
+html.light .cert-controls-head p {
+  color: var(--muted);
+}
+
+html.light .cert-field input {
+  background: #ffffff;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html.light .cert-field input::placeholder {
+  color: var(--muted);
+}
+
+html.light .cert-field input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(124, 45, 255, 0.16);
+}
+
+html.light .cert-status-note {
+  background: #ffffff;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+html.light .cert-status-note svg {
+  color: var(--teal);
+}
+
 /* Pitch-black cyber certificate card */
 .cert-sheet {
   position: relative;
