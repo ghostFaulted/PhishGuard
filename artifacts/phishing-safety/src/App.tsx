@@ -15,9 +15,7 @@ import {
   Eye,
   MailCheck,
   Menu,
-  Moon,
   ShieldCheck,
-  Sun,
   X,
 } from 'lucide-react';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
@@ -34,24 +32,12 @@ const queryClient = new QueryClient();
 function Home() {
   const [modalOpen, setModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(true);
 
   useEffect(() => {
-    if(window.location.hash === '#check-email') document.getElementById('check-email')?.scrollIntoView({behavior:'instant'});
-    const savedTheme = window.localStorage.getItem('phishguard-theme');
-    const shouldUseDark = savedTheme !== 'light';
-    setDarkMode(shouldUseDark);
-    document.documentElement.classList.toggle('dark', shouldUseDark);
-    document.documentElement.classList.toggle('light', !shouldUseDark);
+    if (window.location.hash === '#check-email') {
+      document.getElementById('check-email')?.scrollIntoView({ behavior: 'instant' });
+    }
   }, []);
-
-  const toggleTheme = () => {
-    const nextTheme = !darkMode;
-    setDarkMode(nextTheme);
-    document.documentElement.classList.toggle('dark', nextTheme);
-    document.documentElement.classList.toggle('light', !nextTheme);
-    window.localStorage.setItem('phishguard-theme', nextTheme ? 'dark' : 'light');
-  };
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -61,8 +47,8 @@ function Home() {
       <header className="topbar">
         <nav className="container nav-wrap" aria-label="Nawigacja główna">
           <a className="brand" href="#top" aria-label="PhishGuard — strona główna" data-testid="link-home" onClick={closeMenu}>
-            <span className="brand-mark" aria-hidden="true"><Eye size={21} strokeWidth={2.2} /></span>
-            <span>PhishGuard</span>
+            <span className="brand-mark" aria-hidden="true"><Eye size={20} strokeWidth={2.3} /></span>
+            <span>PhishGuard<em className="brand-dot" aria-hidden="true">.</em></span>
           </a>
           <div id="primary-navigation" className={`nav-links${menuOpen ? ' is-open' : ''}`}>
             <a className="nav-link" href="#training" data-testid="link-training" onClick={closeMenu}>Szkolenie</a>
@@ -71,16 +57,9 @@ function Home() {
             <Link className="nav-link" href="/detector" data-testid="link-detector" onClick={closeMenu}>Test detektora</Link>
           </div>
           <div className="nav-actions">
-            <button
-              className="icon-button"
-              type="button"
-              aria-label={darkMode ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}
-              title={darkMode ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}
-              onClick={toggleTheme}
-              data-testid="button-toggle-theme"
-            >
-              {darkMode ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
+            <Button size="small" href="#training" className="nav-cta" onClick={closeMenu}>
+              Zacznij <ArrowRight size={16} />
+            </Button>
             <button
               className="icon-button menu-toggle"
               type="button"
@@ -98,6 +77,7 @@ function Home() {
 
       <main>
         <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-orbit" aria-hidden="true" />
           <div className="container hero-grid">
             <div className="hero-copy">
               <div className="eyebrow"><span className="eyebrow-dot" />Bezpieczniejsza poczta zaczyna się od wiedzy</div>
@@ -115,6 +95,10 @@ function Home() {
             <div className="hero-visual" aria-label="Ilustracja przykładowej skrzynki pocztowej" role="img">
               <div className="visual-halo" />
               <div className="visual-card" aria-hidden="true">
+                <div className="visual-hud-bar">
+                  <span className="visual-hud-status"><span className="eyebrow-dot" />SKRZYNKA // NADZÓR</span>
+                  <span className="visual-hud-code">PG-01</span>
+                </div>
                 <div className="visual-card-head">
                   <span className="visual-icon"><MailCheck size={21} /></span>
                   <div><strong>Twoja skrzynka</strong><span>Wiadomość czeka na sprawdzenie</span></div>
@@ -127,6 +111,27 @@ function Home() {
                 <div className="visual-placeholder"><span>W tym miejscu pojawią się elementy szkolenia</span><ChevronDown size={18} /></div>
               </div>
               <div className="visual-stamp"><Check size={18} /> Ucz się we własnym tempie</div>
+            </div>
+          </div>
+
+          <div className="container">
+            <div className="hero-metrics" aria-label="Najważniejsze zalety PhishGuard">
+              <div className="hero-metric">
+                <strong>01</strong>
+                <span>Nauka bez presji czasu i ocen</span>
+              </div>
+              <div className="hero-metric">
+                <strong>AI</strong>
+                <span>Realne przykłady phishingu nowej generacji</span>
+              </div>
+              <div className="hero-metric">
+                <strong>0 KB</strong>
+                <span>Analiza treści bez zapisywania Twoich maili</span>
+              </div>
+              <div className="hero-metric">
+                <strong>100%</strong>
+                <span>Imienny certyfikat gotowy do pobrania</span>
+              </div>
             </div>
           </div>
         </section>
@@ -246,9 +251,8 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 
 function App() {
   useEffect(() => {
-    const useDark = window.localStorage.getItem('phishguard-theme') !== 'light';
-    document.documentElement.classList.toggle('dark', useDark);
-    document.documentElement.classList.toggle('light', !useDark);
+    document.documentElement.classList.add('dark');
+    document.documentElement.classList.remove('light');
   }, []);
 
   return (

@@ -520,46 +520,82 @@
   }
 }
 
-/* Console treatment */
+/* Obsidian Sentinel — Training Console */
 .training-topbar, .training-stage {
   background: var(--surface);
-  border-color: color-mix(in srgb, var(--teal) 18%, var(--line));
+  border-color: var(--line);
   box-shadow: var(--shadow-card);
 }
-.training-step-count, .training-stage-head h3, .training-example-card h4,
+.training-step-count {
+  color: var(--teal);
+  font: 700 15px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.training-stage-head h3, .training-example-card h4,
 .training-decision-title, .training-rule-item strong, .glossary-item-head strong {
-  color: var(--ink);
+  color: #ffffff;
+  font-family: var(--font-display);
 }
 .training-reassurance, .training-zones-status, .training-decision-bar,
 .training-feedback, .training-rule-item, .glossary-item {
   background: var(--surface-soft);
+  border-color: var(--line);
   color: var(--ink);
 }
-.training-example-card { background: var(--surface-soft); border-color: var(--line); }
-.training-example-label, .glossary-tag { color: var(--focus); }
-.training-zone-chip, .training-decision-btn {
-  background: var(--surface);
-  color: var(--ink);
+.training-example-card {
+  background: #040605;
   border-color: var(--line);
 }
+.training-example-label, .glossary-tag {
+  color: var(--teal);
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.glossary-tag {
+  background: rgba(45, 255, 114, 0.1);
+  border: 1px solid rgba(45, 255, 114, 0.28);
+}
+.training-zone-chip, .training-decision-btn {
+  background: #000000;
+  color: #ffffff;
+  border-color: var(--line-strong);
+}
+.training-zone-chip { font-family: var(--font-mono); }
 .training-zone-chip.is-done {
-  background: color-mix(in srgb, var(--green) 12%, var(--surface));
-  color: var(--green);
+  border-color: rgba(45, 255, 114, 0.55);
+  background: rgba(45, 255, 114, 0.12);
+  color: var(--teal);
 }
 .training-decision-btn:hover, .training-decision-btn.is-selected {
   border-color: var(--teal);
-  background: var(--surface-blue);
+  background: rgba(45, 255, 114, 0.1);
+  box-shadow: 0 0 0 2px rgba(45, 255, 114, 0.22);
 }
 .training-feedback.is-recommended {
-  background: color-mix(in srgb, var(--green) 11%, var(--surface));
+  border-left-color: var(--teal);
+  background: rgba(45, 255, 114, 0.08);
 }
 .training-feedback.is-cautious {
-  background: color-mix(in srgb, var(--teal) 10%, var(--surface));
+  border-left-color: var(--cyan);
+  background: rgba(34, 230, 200, 0.08);
+}
+.training-feedback.is-risky {
+  border-left-color: var(--red);
+  background: rgba(255, 68, 93, 0.1);
 }
 .training-summary-card {
-  background: color-mix(in srgb, var(--green) 10%, var(--surface));
+  border-color: rgba(45, 255, 114, 0.35);
+  background: rgba(45, 255, 114, 0.08);
 }
-.training-flags-heading { color: var(--red); }
-.training-example-label, .training-example-card p, .training-zone-chip,
-.training-rule-item p, .training-nav-hint, .glossary-item p, .glossary-example,
-.glossary-tag { font-size: max(16px, 1em); }
+.training-flags-list {
+  background: #000000;
+  border-color: rgba(255, 68, 93, 0.42);
+}
+.training-flags-heading {
+  color: #ff8b9b;
+  font-family: var(--font-mono);
+}
+.training-example-card p, .training-rule-item p, .training-nav-hint,
+.glossary-item p, .glossary-example {
+  font-size: max(16px, 1em);
+}

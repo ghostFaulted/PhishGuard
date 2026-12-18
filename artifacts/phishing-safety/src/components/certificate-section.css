@@ -1,4 +1,4 @@
-/* Matrix loading overlay */
+/* Matrix loading overlay — pure pitch black + Matrix green */
 .matrix-loader {
   position: fixed;
   inset: 0;
@@ -6,7 +6,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #030a08;
+  background: #000000;
   opacity: 1;
   transition: opacity 0.5s ease;
 }
@@ -27,21 +27,21 @@
 .matrix-loader-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, rgba(3, 14, 12, 0.35) 0%, rgba(3, 10, 8, 0.86) 76%);
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.88) 76%);
   pointer-events: none;
 }
 
 .matrix-loader-card {
   position: relative;
   z-index: 2;
-  width: min(100%, 440px);
+  width: min(100%, 450px);
   padding: 28px;
-  border-radius: 22px;
-  border: 1px solid rgba(31, 214, 134, 0.34);
-  background: rgba(6, 19, 26, 0.88);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 42px rgba(24, 216, 107, 0.16);
-  backdrop-filter: blur(12px);
-  color: #e9fff4;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(45, 255, 114, 0.45);
+  background: rgba(5, 8, 6, 0.92);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.9), 0 0 48px rgba(0, 255, 65, 0.18);
+  backdrop-filter: blur(14px);
+  color: #f4f7f5;
   display: grid;
   gap: 18px;
 }
@@ -55,45 +55,45 @@
 .matrix-loader-icon {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  background: rgba(24, 216, 107, 0.14);
-  border: 1px solid rgba(24, 216, 107, 0.42);
-  color: #3ef28f;
+  background: var(--teal);
+  color: #000000;
+  box-shadow: 0 0 24px rgba(45, 255, 114, 0.45);
   flex: none;
 }
 
 .matrix-loader-brand strong {
   display: block;
-  font: 800 22px/1.1 var(--font-display);
-  letter-spacing: -0.04em;
+  font: 700 24px/1.1 var(--font-display);
+  letter-spacing: -0.02em;
   color: #ffffff;
 }
 
 .matrix-loader-brand > div span {
   display: block;
   margin-top: 4px;
-  font: 600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: 0.12em;
-  color: #79e8b3;
+  font: 600 12px/1.2 var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--teal);
 }
 
 .matrix-loader-status {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #c8f7df;
-  font: 600 16px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #d8ffe6;
+  font: 500 16px/1.4 var(--font-mono);
 }
 
 .matrix-loader-status svg {
-  color: #3ef28f;
+  color: var(--teal);
   flex: none;
 }
 
 .matrix-loader-bar {
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.1);
@@ -103,28 +103,28 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #18d86b, #1fb5a8);
-  box-shadow: 0 0 16px rgba(31, 181, 168, 0.6);
+  background: linear-gradient(90deg, #00ff41, #2dff72);
+  box-shadow: 0 0 18px rgba(45, 255, 114, 0.7);
   transition: width 0.08s linear;
 }
 
 .matrix-loader-skip {
   justify-self: end;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(121, 232, 179, 0.35);
-  background: rgba(255, 255, 255, 0.04);
-  color: #d6ffea;
-  font-size: 16px;
-  font-weight: 700;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(45, 255, 114, 0.4);
+  background: #000000;
+  color: #ffffff;
+  font: 600 15px/1 var(--font-mono);
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .matrix-loader-skip:hover {
-  background: rgba(24, 216, 107, 0.16);
-  border-color: #3ef28f;
+  background: rgba(45, 255, 114, 0.14);
+  border-color: var(--teal);
+  color: var(--teal);
 }
 
 /* Certificate section */
@@ -134,7 +134,7 @@
 }
 
 .cert-controls-card {
-  padding: 26px 28px;
+  padding: 28px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -152,27 +152,19 @@
 .cert-controls-icon {
   width: 46px;
   height: 46px;
-  border-radius: 14px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  background: var(--surface-blue);
-  color: var(--teal-deep);
-  flex: none;
-}
-
-.dark .cert-controls-icon {
+  background: rgba(45, 255, 114, 0.1);
+  border: 1px solid rgba(45, 255, 114, 0.3);
   color: var(--teal);
+  flex: none;
 }
 
 .cert-controls-head h3 {
   margin: 0 0 6px;
-  font: 800 22px/1.2 var(--font-display);
-  letter-spacing: -0.03em;
-  color: var(--navy);
-}
-
-.dark .cert-controls-head h3 {
-  color: var(--ink);
+  font: 700 23px/1.2 var(--font-display);
+  color: #ffffff;
 }
 
 .cert-controls-head p {
@@ -194,25 +186,25 @@
 
 .cert-field label {
   font-weight: 700;
-  color: var(--ink);
+  color: #ffffff;
   font-size: 16px;
 }
 
 .cert-field input {
   min-height: 52px;
   padding: 0 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: var(--canvas);
-  color: var(--ink);
+  background: #000000;
+  color: #ffffff;
   font: 600 17px/1.4 var(--font-body);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .cert-field input:focus {
   outline: none;
-  border-color: var(--teal-deep);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 22%, transparent);
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(45, 255, 114, 0.2);
 }
 
 .cert-form-actions {
@@ -225,47 +217,48 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface-soft);
+  background: #000000;
   color: var(--muted);
   font-size: 16px;
 }
 
 .cert-status-note svg {
-  color: var(--green);
+  color: var(--teal);
   flex: none;
 }
 
-/* Dark-cyber certificate card inspired by attached references */
+/* Pitch-black cyber certificate card */
 .cert-sheet {
   position: relative;
   overflow: hidden;
-  border-radius: 26px;
-  border: 1px solid rgba(31, 181, 168, 0.45);
-  background: linear-gradient(135deg, #071423 0%, #0d243b 54%, #081a2c 100%);
-  color: #f0f8fc;
-  box-shadow: 0 26px 70px rgba(7, 20, 35, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(45, 255, 114, 0.44);
+  background: linear-gradient(135deg, #000000 0%, #070d09 55%, #020503 100%);
+  color: #f4f7f5;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 42px rgba(45, 255, 114, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 .cert-sheet-grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(111, 230, 218, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(111, 230, 218, 0.05) 1px, transparent 1px);
-  background-size: 44px 44px;
+    linear-gradient(rgba(45, 255, 114, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 255, 114, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
   pointer-events: none;
 }
 
 .cert-sheet-glow {
   position: absolute;
-  right: -120px;
-  top: -120px;
-  width: 460px;
-  height: 460px;
+  right: -110px;
+  top: -110px;
+  width: 480px;
+  height: 480px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(31, 181, 168, 0.28) 0%, rgba(24, 216, 107, 0.08) 45%, transparent 72%);
+  background: radial-gradient(circle, rgba(45, 255, 114, 0.24) 0%, rgba(34, 230, 200, 0.08) 46%, transparent 72%);
   pointer-events: none;
 }
 
@@ -276,7 +269,7 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.65fr);
   gap: 32px;
   align-items: center;
-  padding: 40px 42px;
+  padding: 42px 44px;
 }
 
 .cert-sheet-top {
@@ -297,17 +290,17 @@
 .cert-company-icon {
   width: 38px;
   height: 38px;
-  border-radius: 11px;
+  border-radius: 9px;
   display: grid;
   place-items: center;
-  background: rgba(31, 181, 168, 0.16);
-  border: 1px solid rgba(111, 230, 218, 0.45);
-  color: #6fe6da;
+  background: var(--teal);
+  color: #000000;
+  box-shadow: 0 0 18px rgba(45, 255, 114, 0.4);
 }
 
 .cert-company-name {
-  font: 800 20px/1 var(--font-display);
-  letter-spacing: -0.03em;
+  font: 700 21px/1 var(--font-display);
+  letter-spacing: -0.02em;
   color: #ffffff;
 }
 
@@ -316,50 +309,50 @@
   align-items: center;
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(111, 230, 218, 0.45);
-  background: rgba(31, 181, 168, 0.12);
-  color: #8df5e9;
-  font: 700 13px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: 0.08em;
+  border: 1px solid rgba(45, 255, 114, 0.45);
+  background: rgba(45, 255, 114, 0.1);
+  color: var(--teal);
+  font: 600 13px/1 var(--font-mono);
+  letter-spacing: 0.09em;
 }
 
 .cert-kicker {
   display: block;
-  color: #6fe6da;
-  font: 800 14px/1.3 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: 0.12em;
+  color: var(--teal);
+  font: 600 13px/1.3 var(--font-mono);
+  letter-spacing: 0.14em;
 }
 
 .cert-headline h3 {
   margin: 8px 0 0;
   color: #ffffff;
-  font: 800 clamp(26px, 3vw, 34px)/1.15 var(--font-display);
-  letter-spacing: -0.04em;
+  font: 700 clamp(26px, 3vw, 36px)/1.12 var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 .cert-recipient-block {
   margin: 24px 0 18px;
   padding-bottom: 16px;
-  border-bottom: 2px solid rgba(31, 181, 168, 0.45);
+  border-bottom: 2px solid rgba(45, 255, 114, 0.42);
 }
 
 .cert-recipient-label {
   display: block;
-  color: #9eb9cc;
+  color: var(--muted);
   font-size: 16px;
   margin-bottom: 6px;
 }
 
 .cert-recipient-name {
   color: #ffffff;
-  font: 800 clamp(30px, 4vw, 44px)/1.12 var(--font-display);
-  letter-spacing: -0.04em;
+  font: 700 clamp(32px, 4.2vw, 46px)/1.1 var(--font-display);
+  letter-spacing: -0.02em;
   word-break: break-word;
 }
 
 .cert-confirmation-text {
   margin: 0 0 22px;
-  color: #d1e3ef;
+  color: #cad5cf;
   font-size: 17px;
   line-height: 1.65;
   max-width: 620px;
@@ -380,10 +373,9 @@
   padding: 7px 13px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
-  color: #d5f4f0;
-  font-size: 14px;
-  font-weight: 700;
+  background: rgba(255, 255, 255, 0.04);
+  color: #e6f5ec;
+  font: 600 13px/1 var(--font-mono);
 }
 
 .cert-meta-row {
@@ -391,13 +383,13 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .cert-meta-row span {
   display: block;
-  color: #8ca7ba;
-  font: 600 12px/1.3 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--muted);
+  font: 600 12px/1.3 var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: 4px;
@@ -411,8 +403,8 @@
 }
 
 .cert-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  color: #8df5e9;
+  font-family: var(--font-mono);
+  color: var(--teal);
 }
 
 /* Seal column */
@@ -426,64 +418,58 @@
   width: 244px;
   height: 244px;
   border-radius: 50%;
-  border: 1px dashed rgba(111, 230, 218, 0.36);
+  border: 1px dashed rgba(45, 255, 114, 0.38);
   display: grid;
   place-items: center;
-  background: radial-gradient(circle, rgba(31, 181, 168, 0.15) 0%, transparent 68%);
+  background: radial-gradient(circle, rgba(45, 255, 114, 0.14) 0%, transparent 68%);
 }
 
 .cert-orbit-tag {
   position: absolute;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(111, 230, 218, 0.45);
-  background: #0a1f33;
-  color: #8df5e9;
-  font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: 0.08em;
+  border: 1px solid rgba(45, 255, 114, 0.48);
+  background: #000000;
+  color: var(--teal);
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: 0.09em;
 }
 
-.cert-orbit-tag-top {
-  top: -10px;
-}
-
-.cert-orbit-tag-bottom {
-  bottom: -10px;
-}
+.cert-orbit-tag-top { top: -11px; }
+.cert-orbit-tag-bottom { bottom: -11px; }
 
 .cert-hex-badge {
   width: 158px;
   height: 174px;
   clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
-  background: linear-gradient(145deg, #27d3c3 0%, #0f766e 55%, #18d86b 100%);
+  background: linear-gradient(145deg, #2dff72 0%, #1ce364 52%, #22e6c8 100%);
   display: grid;
   place-items: center;
   padding: 4px;
-  filter: drop-shadow(0 14px 28px rgba(15, 181, 168, 0.32));
+  filter: drop-shadow(0 14px 30px rgba(45, 255, 114, 0.34));
 }
 
 .cert-hex-inner {
   width: 100%;
   height: 100%;
   clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
-  background: linear-gradient(160deg, #0b2238 0%, #071423 100%);
+  background: linear-gradient(160deg, #09120c 0%, #000000 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #6fe6da;
+  color: var(--teal);
 }
 
 .cert-hex-inner strong {
   color: #ffffff;
-  font: 800 15px/1 var(--font-display);
-  letter-spacing: -0.02em;
+  font: 700 16px/1 var(--font-display);
 }
 
 .cert-hex-inner span {
-  color: #7ee8dc;
-  font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--teal);
+  font: 700 11px/1 var(--font-mono);
   letter-spacing: 0.14em;
 }
 
@@ -492,33 +478,15 @@
     grid-template-columns: 1fr;
     padding: 30px 26px;
   }
-
-  .cert-seal-column {
-    padding-top: 8px;
-  }
+  .cert-seal-column { padding-top: 8px; }
 }
 
 @media (max-width: 640px) {
-  .cert-controls-card {
-    padding: 20px;
-  }
-
-  .cert-sheet-inner {
-    padding: 24px 20px;
-  }
-
-  .cert-meta-row {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .cert-form-actions {
-    flex-direction: column;
-  }
-
-  .cert-form-actions .button {
-    width: 100%;
-  }
+  .cert-controls-card { padding: 20px; }
+  .cert-sheet-inner { padding: 24px 20px; }
+  .cert-meta-row { grid-template-columns: 1fr; gap: 12px; }
+  .cert-form-actions { flex-direction: column; }
+  .cert-form-actions .button { width: 100%; }
 }
 
 @media print {
@@ -545,42 +513,4 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-}
-
-/* Match the certificate controls to the app while retaining the formal dark credential. */
-.cert-controls-card {
-  background: var(--surface);
-  border-color: color-mix(in srgb, var(--teal) 22%, var(--line));
-  box-shadow: var(--shadow-card);
-}
-.cert-controls-head h3 { color: var(--ink); }
-.cert-controls-icon { color: var(--focus); background: var(--surface-blue); }
-.cert-field input {
-  background: var(--canvas);
-  color: var(--ink);
-  border-color: var(--line);
-}
-.cert-status-note {
-  background: color-mix(in srgb, var(--green) 10%, var(--surface));
-  color: var(--ink);
-}
-.cert-sheet {
-  border-color: rgba(36, 224, 180, .52);
-  box-shadow: 0 26px 70px rgba(0, 0, 0, .42), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 36px rgba(36, 224, 180, .08);
-}
-.cert-sheet-grid {
-  background-image:
-    linear-gradient(rgba(111, 230, 218, .06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(111, 230, 218, .06) 1px, transparent 1px);
-}
-.cert-sheet-glow {
-  background: radial-gradient(circle, rgba(36, 224, 180, .25) 0%, rgba(115, 237, 159, .08) 45%, transparent 72%);
-}
-.cert-kicker, .cert-company-icon, .cert-pill, .cert-code { color: var(--teal); }
-.cert-hex-badge { background: linear-gradient(145deg, #58e9cb 0%, #158d7e 58%, #73ed9f 100%); }
-.cert-orbit { border-color: rgba(111, 230, 218, .48); }
-.cert-orbit-tag { border-color: rgba(111, 230, 218, .55); }
-.cert-controls-head p, .cert-status-note { font-size: 16px; }
-.cert-pill, .cert-meta-row span, .cert-tags span, .cert-orbit-tag {
-  font-size: max(16px, 1em);
 }

@@ -1,51 +1,37 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-/* PhishGuard — dark cyber-console. The root is dark by design; .light is opt-in. */
+/* PhishGuard — Obsidian Sentinel (pure black cyber-defense system) */
 :root,
 .dark {
   color-scheme: dark;
-  --navy: #102329;
-  --teal: #24e0b4;
-  --teal-deep: #41d9bc;
-  --green: #73ed9f;
-  --red: #ff6577;
-  --ink: #e7f4f1;
-  --muted: #a4bbb7;
-  --surface: #101c1e;
-  --surface-soft: #142426;
-  --surface-blue: #192e30;
-  --canvas: #080f11;
-  --line: #294142;
-  --focus: #55efcb;
-  --font-body: 'Outfit', system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Outfit', sans-serif;
+  --navy: #050706;
+  --teal: #2dff72;
+  --teal-deep: #1ce364;
+  --cyan: #22e6c8;
+  --green: #39ff88;
+  --amber: #ffbe3b;
+  --red: #ff445d;
+  --ink: #f4f7f5;
+  --muted: #98a8a0;
+  --surface: #070908;
+  --surface-soft: #0c100e;
+  --surface-blue: #0b1b12;
+  --canvas: #000000;
+  --line: rgba(255, 255, 255, 0.11);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --line-accent: rgba(45, 255, 114, 0.36);
+  --focus: #52ff8e;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Chakra Petch', 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-size-base: 16px;
-  --radius-sm: 10px;
-  --radius-md: 15px;
-  --radius-lg: 22px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
-  --shadow-card: 0 12px 38px rgba(0, 0, 0, .28), 0 0 0 1px rgba(36, 224, 180, .035);
-  --shadow-pop: 0 26px 80px rgba(0, 0, 0, .56), 0 0 42px rgba(36, 224, 180, .08);
-  --page-width: 1160px;
-  --glow: 0 0 24px rgba(36, 224, 180, .12);
-}
-
-.light {
-  color-scheme: light;
-  --navy: #152e35;
-  --teal: #087d71;
-  --teal-deep: #087d71;
-  --green: #19764e;
-  --red: #ae3948;
-  --ink: #183137;
-  --muted: #51696b;
-  --surface: #f1f7f5;
-  --surface-soft: #e8f0ee;
-  --surface-blue: #e1efec;
-  --canvas: #f6faf8;
-  --line: #c5d9d4;
-  --focus: #087d71;
-  --shadow-card: 0 12px 34px rgba(15, 43, 45, .08);
-  --shadow-pop: 0 24px 70px rgba(15, 43, 45, .18);
-  --glow: 0 0 20px rgba(8, 125, 113, .08);
+  --shadow-card: 0 18px 50px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-pop: 0 30px 90px rgba(0, 0, 0, 0.88), 0 0 48px rgba(45, 255, 114, 0.12);
+  --glow: 0 0 26px rgba(45, 255, 114, 0.24);
+  --glow-strong: 0 0 42px rgba(45, 255, 114, 0.36);
+  --page-width: 1180px;
 }
