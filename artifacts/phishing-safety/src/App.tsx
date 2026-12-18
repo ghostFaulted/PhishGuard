@@ -100,7 +100,7 @@ function AppLayout({ children }: { children: ReactNode }) {
               data-testid="link-simulation"
               onClick={closeMenu}
             >
-              Symulacja
+              Test
             </Link>
             <Link
               className="nav-link"
@@ -210,7 +210,7 @@ function WelcomePage() {
             <p className="welcome-description">
               PhishGuard to kompleksowe, całkowicie bezpłatne narzędzie, które przygotuje Cię do
               rozpoznawania phishingu w codziennej poczcie. Przejdź praktyczne szkolenie, sprawdź się
-              w realistycznym teście w symulacji skrzynki i zdobądź imienny certyfikat ukończenia
+              w realistycznym teście skrzynki i zdobądź imienny certyfikat ukończenia
               gotowy do dodania do CV — a na co dzień chroń swoją skrzynkę lekkim pluginem do
               przeglądarki.
             </p>
@@ -250,7 +250,7 @@ function SimulationPage() {
       <section className="subpage-section sim-page-section" aria-labelledby="simulation-title">
         <div className="container">
           <div className="subpage-header sim-page-header">
-            <h1 id="simulation-title">Symulacja skrzynki</h1>
+            <h1 id="simulation-title">Test</h1>
             <p>
               Sprawdzaj nadawcę i linki, a następnie zaakceptuj bezpieczne wiadomości lub zgłoś
               phishing.

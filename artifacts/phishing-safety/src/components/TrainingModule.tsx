@@ -572,7 +572,7 @@ export function TrainingModule() {
 
             <div className="training-summary-actions">
               <Button href="/symulacja" data-testid="link-go-to-simulation">
-                Przejdź do Symulacji <ArrowRight size={18} aria-hidden="true" />
+                Przejdź do Testu <ArrowRight size={18} aria-hidden="true" />
               </Button>
               <Button
                 variant="secondary"

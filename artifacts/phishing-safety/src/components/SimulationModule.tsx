@@ -99,7 +99,7 @@ function getScoreSummaryMessage(scorePercent: number): string {
   if (scorePercent >= 50) {
     return 'Niezły początek — część zagrożeń udało się wyłapać, ale kilka wiadomości wymagało dokładniejszej weryfikacji.';
   }
-  return 'Wartościowy trening. Przejrzyj poniższe wyjaśnienia i uruchom kolejną symulację, zwracając uwagę na adres nadawcy i linki.';
+  return 'Wartościowy trening. Przejrzyj poniższe wyjaśnienia i uruchom kolejny test, zwracając uwagę na adres nadawcy i linki.';
 }
 
 export function SimulationModule() {
@@ -361,7 +361,7 @@ export function SimulationModule() {
           <span className="sim-state-icon is-error" aria-hidden="true">
             <AlertCircle size={24} />
           </span>
-          <h3>Nie udało się otworzyć symulacji</h3>
+          <h3>Nie udało się otworzyć testu</h3>
           <p>
             Wystąpił problem podczas pobierania wiadomości z serwera. Spróbuj ponownie za chwilę.
           </p>
@@ -609,7 +609,7 @@ export function SimulationModule() {
                   Certyfikat ukończenia
                 </div>
                 <h3 id="sim-cert-heading">
-                  <Award size={22} aria-hidden="true" /> Odbierz certyfikat ukończenia symulacji
+                  <Award size={22} aria-hidden="true" /> Odbierz certyfikat ukończenia testu
                 </h3>
                 <p>
                   Zaliczyłeś test z wynikiem {evaluationResult.scorePercent}% ({evaluationResult.correctCount}
@@ -618,8 +618,8 @@ export function SimulationModule() {
                 </p>
               </div>
               <CertificateSection
-                courseTitle="Praktyczna symulacja skrzynki e-mail PhishGuard"
-                description="Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia symulacji PhishGuard — gotowe do pobrania jako PNG, zapisania jako PDF lub dodania do CV i LinkedIn."
+                courseTitle="Praktyczny test skrzynki e-mail PhishGuard"
+                description="Wpisz imię i nazwisko, aby wygenerować potwierdzenie ukończenia testu PhishGuard — gotowe do pobrania jako PNG, zapisania jako PDF lub dodania do CV i LinkedIn."
                 confirmationLead="pomyślnie ukończył(a)"
               />
             </>
