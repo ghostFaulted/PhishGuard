@@ -70,11 +70,11 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
     email: {
       id: 'training-domain',
       senderName: 'Dział Kadr — NordTech',
-      senderEmail: 'kadry@nordt3ch-pl.com',
-      senderFlagPart: 'nordt3ch-pl.com',
+      senderEmail: 'kadry@nordt3ch-kadry.pl',
+      senderFlagPart: 'nordt3ch-kadry.pl',
       senderFlagLabel: 'Cyfra „3” zamiast litery „e”',
-      senderExplanation: 'Domena używa cyfry „3” zamiast „e” — to typowa podmiana znaku.',
-      recipient: 'ty@twojafirma.pl',
+      senderExplanation: 'Domena nordt3ch-kadry.pl naśladuje firmową domenę nordtech.pl.',
+      recipient: 'ty@nordtech.pl',
       subject: 'Aktualizacja danych pracowniczych',
       date: 'Dzisiaj, 09:14',
       bodyParagraphs: [
@@ -91,7 +91,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
     inspectionFeedback: {
       tone: 'recommended',
       verdictTitle: 'Fałszywa domena',
-      explanation: 'W nordt3ch-pl.com cyfra „3” zastępuje literę „e”.',
+      explanation: 'Domena nordt3ch-kadry.pl różni się od firmowej nordtech.pl cyfrą „3” zamiast „e” i dopiskiem „-kadry”.',
     },
   },
   {
@@ -201,7 +201,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
   {
     id: 'attachment',
     shortLabel: 'Inspekcja załącznika',
-    prompt: 'Kliknij fakturę i sprawdź pełną nazwę pliku.',
+    prompt: 'Kliknij załącznik i sprawdź pełną nazwę pliku.',
     newMechanic: 'Podgląd załącznika',
     kind: 'inspect-attachments',
     requiredAttachmentIndexes: [0],
@@ -237,13 +237,13 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
     inspectionFeedback: {
       tone: 'recommended',
       verdictTitle: 'To nie PDF',
-      explanation: 'Końcówka .exe oznacza program, a nie dokument.',
+      explanation: 'Faktura ma rozszerzenie .pdf.exe, więc jest programem, a nie dokumentem PDF.',
     },
   },
   {
     id: 'urgent',
     shortLabel: 'Prawdziwy pilny mail',
-    prompt: 'Sprawdź wiadomość i wybierz akcję na pasku.',
+    prompt: 'Sprawdź wiadomość i wybierz „Zaakceptuj” lub „Zgłoś”.',
     newMechanic: 'Akcje wiadomości',
     kind: 'action',
     recommendedAction: 'archive',
@@ -290,29 +290,29 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
       report: {
         tone: 'cautious',
         verdictTitle: 'Fałszywy alarm',
-        explanation: 'Sam pośpiech nie świadczy o oszustwie — wybierz „Archiwizuj”.',
+        explanation: 'Sam pośpiech nie świadczy o oszustwie — wybierz „Zaakceptuj”.',
       },
       'click-link': {
         tone: 'cautious',
         verdictTitle: 'Firmowy link',
-        explanation: 'Po obsłużeniu wiadomości wybierz „Archiwizuj”.',
+        explanation: 'Po obsłużeniu wiadomości wybierz „Zaakceptuj”.',
       },
       verify: {
         tone: 'recommended',
         verdictTitle: 'Kontakt potwierdzony',
-        explanation: 'Możesz zarchiwizować wiadomość.',
+        explanation: 'Po potwierdzeniu wiadomości wybierz „Zaakceptuj”.',
       },
       delete: {
         tone: 'cautious',
         verdictTitle: 'Ważna wiadomość',
-        explanation: 'Zamiast ją usuwać, wybierz „Archiwizuj”.',
+        explanation: 'Zamiast ją usuwać, wybierz „Zaakceptuj”.',
       },
     },
   },
   {
     id: 'deepfake',
     shortLabel: 'Deepfake głosowy',
-    prompt: 'Czy to {{deepfake}}? Sprawdź kontakt przed zgłoszeniem.',
+    prompt: 'Czy to {{deepfake}}? Najpierw wybierz „Weryfikuj kontakt”, a potem „Zgłoś”.',
     newMechanic: 'Weryfikacja kontaktu',
     kind: 'verify-then-report',
     visibleTools: ['sender', 'linkPreview', 'attachment', 'actions', 'verification'],
@@ -320,10 +320,10 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
     email: {
       id: 'training-deepfake',
       senderName: 'Tomasz Nowak (Prezes)',
-      senderEmail: 't.nowak@zarzad-biuro.top',
-      senderFlagPart: 'zarzad-biuro.top',
+      senderEmail: 't.nowak@zarzad-pilne.com',
+      senderFlagPart: 'zarzad-pilne.com',
       senderFlagLabel: 'Obca domena spoza firmy',
-      senderExplanation: 'Domena zarzad-biuro.top nie należy do firmy mimo znajomego głosu.',
+      senderExplanation: 'Domena zarzad-pilne.com nie należy do firmy mimo znajomego głosu.',
       recipient: 'finanse@twojafirma.pl',
       subject: 'Pilne — wiadomość głosowa',
       date: 'Dzisiaj, 13:08',
@@ -360,23 +360,23 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
     verifyFirstFeedback: {
       tone: 'cautious',
       verdictTitle: 'Kontakt sprawdzony',
-      explanation: 'Teraz wybierz „Zgłoś phishing”.',
+      explanation: 'Tomasz zaprzeczył, że prosił o przelew — teraz wybierz „Zgłoś”.',
     },
     reportBeforeVerifyFeedback: {
       tone: 'cautious',
       verdictTitle: 'Za wcześnie na zgłoszenie',
-      explanation: 'Najpierw wybierz „Weryfikuj kontakt”.',
+      explanation: 'Najpierw wybierz „Weryfikuj kontakt”, a potem ponownie „Zgłoś”.',
     },
     sequenceCompleteFeedback: {
       tone: 'recommended',
       verdictTitle: 'Podszycie zgłoszone',
-      explanation: 'Znajomy głos nie wystarczy do zatwierdzenia przelewu.',
+      explanation: 'Tomasz nie zlecał przelewu, a domena zarzad-pilne.com nie należy do firmy.',
     },
     actionOutcomes: {
       archive: {
         tone: 'risky',
         verdictTitle: 'Brak ostrzeżenia',
-        explanation: 'Archiwizacja nie powiadomi zespołu o próbie oszustwa.',
+        explanation: '„Zaakceptuj” oznacza podejrzaną wiadomość jako bezpieczną.',
       },
       'click-link': {
         tone: 'risky',
@@ -386,24 +386,24 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
       verify: {
         tone: 'cautious',
         verdictTitle: 'Kontakt sprawdzony',
-        explanation: 'Teraz wybierz „Zgłoś phishing”.',
+        explanation: 'Tomasz zaprzeczył, że prosił o przelew — teraz wybierz „Zgłoś”.',
       },
       report: {
         tone: 'recommended',
         verdictTitle: 'Podszycie zgłoszone',
-        explanation: 'Znajomy głos nie wystarczy do zatwierdzenia przelewu.',
+        explanation: 'Tomasz nie zlecał przelewu, a domena zarzad-pilne.com nie należy do firmy.',
       },
       delete: {
         tone: 'cautious',
         verdictTitle: 'Wiadomość usunięta',
-        explanation: 'Sprawdź kontakt i zgłoś próbę oszustwa.',
+        explanation: 'Wybierz „Weryfikuj kontakt”, a następnie „Zgłoś”.',
       },
     },
   },
   {
     id: 'shadow-ai',
     shortLabel: 'Shadow AI',
-    prompt: 'Jak zareagujesz na prośbę o użycie {{Shadow AI}}?',
+    prompt: 'Kolega prosi o wrzucenie poufnej umowy do darmowego AI — użyj „Weryfikuj kontakt” po prawej, aby bezpiecznie odmówić.',
     kind: 'action',
     recommendedAction: 'verify',
     visibleTools: ['sender', 'linkPreview', 'attachment', 'actions', 'verification'],
@@ -446,12 +446,12 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
       verify: {
         tone: 'recommended',
         verdictTitle: 'Dane chronione',
-        explanation: 'Poufne umowy przetwarzaj tylko w zatwierdzonych narzędziach.',
+        explanation: 'Po rozmowie Kamil wybrał narzędzie zatwierdzone przez IT.',
       },
       report: {
         tone: 'cautious',
         verdictTitle: 'To nie phishing',
-        explanation: 'Skontaktuj się z Kamilem i odmów przesłania umowy.',
+        explanation: 'Wybierz „Weryfikuj kontakt”, aby odmówić przesłania umowy.',
       },
       archive: {
         tone: 'cautious',
@@ -528,22 +528,22 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
       verify: {
         tone: 'cautious',
         verdictTitle: 'Zostało zgłoszenie',
-        explanation: 'Kliknij „Zgłoś phishing”, żeby ostrzec zespół.',
+        explanation: 'Kliknij „Zgłoś”, żeby ostrzec zespół.',
       },
       archive: {
         tone: 'risky',
         verdictTitle: 'Atak bez zgłoszenia',
-        explanation: 'Sprawdź Reply-To i zgłoś phishing zamiast archiwizować mail.',
+        explanation: 'Obcy adres Reply-To wskazuje na oszustwo — zamiast „Zaakceptuj” wybierz „Zgłoś”.',
       },
       'click-link': {
         tone: 'risky',
         verdictTitle: 'Fałszywy portal',
-        explanation: 'Link prowadzi do faktury-login.xyz — zgłoś phishing.',
+        explanation: 'Link prowadzi do faktury-login.xyz — wybierz „Zgłoś”.',
       },
       delete: {
         tone: 'cautious',
         verdictTitle: 'Samo usunięcie nie wystarczy',
-        explanation: 'Zgłoś wiadomość, żeby ostrzec innych.',
+        explanation: 'Wybierz „Zgłoś”, żeby ostrzec innych.',
       },
     },
   },
@@ -554,9 +554,9 @@ export const TRAINING_SUMMARY_LINES: readonly string[] = [
   'Porównuj Reply-To z adresem nadawcy.',
   'HTTPS nie potwierdza tożsamości firmy.',
   'Porównuj opis linku z adresem docelowym.',
-  'Sprawdzaj pełną nazwę pliku — .pdf.exe to program.',
-  'Pilny termin sam w sobie nie oznacza phishingu.',
+  'Sprawdzaj ostatnie rozszerzenie w pełnej nazwie pliku.',
+  'Wybieraj „Zaakceptuj” dopiero po sprawdzeniu nadawcy i treści.',
   'Potwierdzaj przelewy drugim kanałem.',
   'Nie wysyłaj danych klientów do publicznych czatów AI.',
-  'Zgłaszaj próby oszustwa.',
+  'Gdy rozpoznasz próbę oszustwa, wybierz „Zgłoś”.',
 ];

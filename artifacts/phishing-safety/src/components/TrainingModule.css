@@ -6,6 +6,7 @@
 
 .training-shell {
   display: grid;
+  padding-bottom: 64px;
   gap: 16px;
 }
 

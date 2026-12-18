@@ -10,6 +10,7 @@ import {
   PhoneCall,
   Play,
   ShieldAlert,
+  ShieldCheck,
   Square,
   Trash2,
   Volume2,
@@ -98,6 +99,7 @@ export interface EmailViewerProps {
   onOpenGlossary?: () => void;
   showRedFlags?: boolean;
   hideInspectionHints?: boolean;
+  hideDetailNotes?: boolean;
   visibleTools?: readonly EmailViewerTool[];
   visibleActions?: readonly GmailActionType[];
   onAttachmentInspect?: (index: number) => void;
@@ -137,8 +139,8 @@ function renderWithHighlight(value: string, flagPart?: string, highlight?: boole
 }
 
 const ACTION_STATUS_LABELS: Record<GmailActionType, string> = {
-  report: 'Zgłoszono jako phishing',
-  archive: 'Przeniesiono do Archiwum',
+  report: 'Zgłoszono wiadomość',
+  archive: 'Zaakceptowano jako bezpieczną',
   delete: 'Usunięto wiadomość',
   verify: 'Zweryfikowano innym kanałem',
   'click-link': 'Kliknięto link w wiadomości',
@@ -157,6 +159,7 @@ export function EmailViewer({
   onOpenGlossary,
   showRedFlags = false,
   hideInspectionHints = false,
+  hideDetailNotes = false,
   visibleTools,
   visibleActions,
   onAttachmentInspect,
@@ -177,6 +180,7 @@ export function EmailViewer({
       action === 'archive' || action === 'report' || action === 'delete',
   );
   const revealHints = !training && (!hideInspectionHints || showRedFlags);
+  const showDetailNotes = revealHints && !hideDetailNotes;
   const highlightSender = training ? training.highlight === 'sender' : revealHints;
   const highlightLink = training ? training.highlight === 'link' : revealHints;
 
@@ -250,9 +254,9 @@ export function EmailViewer({
     if (mode === 'tutorial') {
       const label =
         action === 'report'
-          ? 'W ćwiczeniach ten przycisk zgłasza phishing.'
+          ? '„Zgłoś” zgłasza podejrzaną wiadomość.'
           : action === 'archive'
-            ? 'W ćwiczeniach ten przycisk archiwizuje wiadomość.'
+            ? '„Zaakceptuj” oznacza wiadomość jako bezpieczną.'
             : 'W ćwiczeniach ten przycisk usuwa wiadomość.';
       setTutorialToolbarHint(label);
       return;
@@ -402,8 +406,8 @@ export function EmailViewer({
           <div className="gmail-toolbar-actions">
             {toolbarActions.map((action) => {
               const actionContent = {
-                archive: { label: 'Archiwizuj', icon: <Archive size={16} aria-hidden="true" />, className: '' },
-                report: { label: 'Zgłoś phishing', icon: <ShieldAlert size={16} aria-hidden="true" />, className: ' is-report' },
+                archive: { label: 'Zaakceptuj', icon: <ShieldCheck size={16} aria-hidden="true" />, className: '' },
+                report: { label: 'Zgłoś', icon: <ShieldAlert size={16} aria-hidden="true" />, className: ' is-report' },
                 delete: { label: 'Usuń', icon: <Trash2 size={16} aria-hidden="true" />, className: '' },
               } as const;
               const content = actionContent[action];
@@ -534,7 +538,7 @@ export function EmailViewer({
                       <dd>{email.date}</dd>
                     </div>
                   </dl>
-                  {revealHints && email.senderExplanation && (
+                  {showDetailNotes && email.senderExplanation && (
                     <p className="gmail-detail-note">{email.senderExplanation}</p>
                   )}
                 </div>
@@ -677,7 +681,7 @@ export function EmailViewer({
                               )}
                               {training && ` · ${attachment.size}`}
                             </div>
-                            {revealHints && attachment.explanation && (
+                            {showDetailNotes && attachment.explanation && (
                               <p className="gmail-detail-note">{attachment.explanation}</p>
                             )}
                           </div>
@@ -710,7 +714,7 @@ export function EmailViewer({
                     highlightLink && email.link.isSuspicious,
                   )}
                 </div>
-                {revealHints && email.link.httpsNote && (
+                {showDetailNotes && email.link.httpsNote && (
                   <span className="gmail-url-status-note">{email.link.httpsNote}</span>
                 )}
               </div>

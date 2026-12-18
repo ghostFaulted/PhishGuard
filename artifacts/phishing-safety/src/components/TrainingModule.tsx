@@ -493,7 +493,8 @@ export function TrainingModule() {
               onAttachmentInspect={handleAttachmentInspect}
               selectedAction={selectedAction}
               onGmailAction={handleGmailAction}
-              hideInspectionHints={Boolean(currentStep.hideInspectionHints)}
+              hideInspectionHints
+              hideDetailNotes
             />
 
             {activeFeedback && (
@@ -512,6 +513,9 @@ export function TrainingModule() {
                   <span>{activeFeedback.verdictTitle}</span>
                 </div>
                 <p className="training-feedback-explanation">{activeFeedback.explanation}</p>
+                <p className="training-feedback-explanation">
+                  <strong>Zasada:</strong> {TRAINING_SUMMARY_LINES[progress.stepIndex]}
+                </p>
               </div>
             )}
 
