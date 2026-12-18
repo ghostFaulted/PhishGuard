@@ -21,7 +21,8 @@ import {
   X,
 } from 'lucide-react';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
-import { Badge, Button, Card, Modal, ProgressBar } from '@/components/phishguard-ui';
+import { MailAnalyzer } from './components/mail-analyzer';
+import { Button, Card, Modal, ProgressBar } from '@/components/phishguard-ui';
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ function Home() {
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
+    if(window.location.hash === '#check-email') document.getElementById('check-email')?.scrollIntoView({behavior:'instant'});
     const savedTheme = window.localStorage.getItem('phishguard-theme');
     const shouldUseDark = savedTheme === 'dark';
     setDarkMode(shouldUseDark);
@@ -98,7 +100,7 @@ function Home() {
               </p>
               <div className="hero-actions">
                 <Button href="#training" data-testid="link-start-training">Zacznij szkolenie <ArrowRight size={18} /></Button>
-                <Button variant="secondary" href="#journey" data-testid="link-see-steps">Zobacz etapy <ArrowDown size={17} /></Button>
+                <Button variant="secondary" href="#check-email" data-testid="link-analyzer">Sprawdź maila <ArrowDown size={17} /></Button>
               </div>
               <div className="hero-reassurance"><ShieldCheck size={18} /> Przyjazne dla osób, rodzin i zespołów.</div>
             </div>
@@ -189,31 +191,12 @@ function Home() {
           <div className="container">
             <div className="section-header">
               <div>
-                <div className="eyebrow"><span className="eyebrow-dot" />Własna sekcja</div>
+                <div className="eyebrow"><span className="eyebrow-dot" />Analizator wiadomości</div>
                 <h2 id="check-email-title">Sprawdź maila.</h2>
               </div>
-              <p>Przygotowujemy czytelny punkt startu dla tej funkcji. Na tym etapie nie analizujemy wiadomości.</p>
+              <p>Wybierz przykład lub wklej wiadomość. Porównaj ocenę treści z tym, co zdradzają adresy i linki.</p>
             </div>
-            <Card>
-              <div className="module-meta"><Clock3 size={16} /> Funkcja w przygotowaniu</div>
-              <div className="eyebrow"><span className="eyebrow-dot" />Miejsce na moduł</div>
-              <h3>Tu pojawi się sekcja „Sprawdź maila”</h3>
-              <p>W przyszłości znajdzie się tu moduł do samodzielnego poznawania sygnałów w wiadomościach.</p>
-              <span className="coming-soon"><CircleHelp size={15} /> Bez formularza i integracji poczty</span>
-            </Card>
-
-            <div className="showcase" aria-label="Podgląd wspólnych elementów interfejsu">
-              <div className="showcase-note">
-                <h3>Wspólne elementy PhishGuard</h3>
-                <p>Te przykładowe elementy pokazują język wizualny interfejsu — nie oceniają żadnej wiadomości.</p>
-              </div>
-              <div className="component-shelf">
-                <Button size="small" variant="primary" type="button" onClick={() => setModalOpen(true)} data-testid="button-open-info">O projekcie <ArrowRight size={16} /></Button>
-                <Button size="small" variant="secondary" type="button" onClick={() => document.getElementById('training')?.scrollIntoView({ behavior: 'smooth' })} data-testid="button-back-to-training">Wróć do szkolenia</Button>
-                <Badge variant="safe">Wariant bezpieczny</Badge>
-                <Badge variant="suspicious">Wariant podejrzany</Badge>
-              </div>
-            </div>
+            <MailAnalyzer />
           </div>
         </section>
 
@@ -242,7 +225,7 @@ function Home() {
           <a className="brand" href="#top" data-testid="link-footer-home">
             <span className="brand-mark" aria-hidden="true"><Eye size={19} /></span><span>PhishGuard</span>
           </a>
-          <span>Proste kroki do bezpieczniejszej poczty.</span>
+          <Button size="small" variant="quiet" onClick={() => setModalOpen(true)}>O projekcie</Button>
           <div className="footer-links">
             <a href="#training" data-testid="link-footer-training">Szkolenie</a>
             <a href="#simulation" data-testid="link-footer-simulation">Symulacja</a>

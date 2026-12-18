@@ -1,0 +1,19 @@
+{
+  "name": "@workspace/mail-safety",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "tldts": "^6.1.86"
+  },
+  "devDependencies": {
+    "tsx": "catalog:"
+  }
+}
