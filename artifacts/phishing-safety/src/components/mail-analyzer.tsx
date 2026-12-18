@@ -4,11 +4,14 @@ import {
   type MailAnalysis,
   type MailField,
   type MailSignal,
+  type SignalSeverity,
   type TextHighlight,
 } from "@workspace/mail-safety";
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Globe,
   ImageUp,
   Info,
@@ -91,13 +94,11 @@ export const samples = [
   },
 ];
 
-const MODEL_CLASSES = {
-  legitimate: "Prawidłowa",
-  spam: "Spam",
-  fraud: "Oszustwo",
-} as const;
-
-type Scores = Record<keyof typeof MODEL_CLASSES, number>;
+type Scores = {
+  legitimate: number;
+  spam: number;
+  fraud: number;
+};
 
 interface ModelData {
   scores: Scores;
@@ -125,23 +126,85 @@ interface OcrUiState {
   message?: string;
 }
 
-const RISK_LEVEL_LABELS = {
-  low: "niskie",
-  medium: "średnie",
-  high: "wysokie",
-} as const;
+const VERDICT_COPY: Record<
+  SignalSeverity,
+  { label: string; headline: string; summary: string }
+> = {
+  low: {
+    label: "Niskie ryzyko",
+    headline: "Wiadomość wygląda bezpiecznie",
+    summary:
+      "Nie wykryliśmy wyraźnych oznak phishingu, jednak zawsze sprawdź, czy spodziewałeś się tej wiadomości.",
+  },
+  medium: {
+    label: "Średnie ryzyko",
+    headline: "Wiadomość budzi wątpliwości",
+    summary:
+      "Zauważyliśmy elementy wymagające ostrożności — zanim klikniesz lub odpowiesz, zweryfikuj nadawcę.",
+  },
+  high: {
+    label: "Wysokie ryzyko",
+    headline: "Prawdopodobna próba oszustwa",
+    summary:
+      "Ta wiadomość ma wyraźne cechy phishingu. Nie klikaj linków, nie pobieraj załączników i nie podawaj danych.",
+  },
+};
+
+const NEXT_STEPS_BY_RISK: Record<
+  SignalSeverity,
+  Array<{ title: string; detail: string }>
+> = {
+  high: [
+    {
+      title: "Nie klikaj linków ani załączników",
+      detail: "nie odpowiadaj na wiadomość i nie podawaj żadnych haseł ani danych płatniczych.",
+    },
+    {
+      title: "Sprawdź sprawę samodzielnie",
+      detail: "wejdź na oficjalną stronę firmy wpisując adres ręcznie lub zadzwoń na jej sprawdzony numer.",
+    },
+    {
+      title: "Zgłoś i usuń wiadomość",
+      detail: "oznacz ją jako phishing w poczcie; jeśli już podałeś dane, pilnie zmień hasło i skontaktuj się z bankiem.",
+    },
+  ],
+  medium: [
+    {
+      title: "Wstrzymaj się z klikaniem",
+      detail: "nie loguj się przez link z tej wiadomości, dopóki nie potwierdzisz jej autentyczności.",
+    },
+    {
+      title: "Zweryfikuj nadawcę innym kanałem",
+      detail: "skontaktuj się z firmą przez oficjalną stronę, aplikację lub znany Ci numer telefonu.",
+    },
+    {
+      title: "W razie wątpliwości usuń maila",
+      detail: "wiarygodne instytucje nie wymuszają natychmiastowych działań pod presją czasu.",
+    },
+  ],
+  low: [
+    {
+      title: "Zwróć uwagę na kontekst",
+      detail: "upewnij się, że znasz nadawcę i spodziewałeś się tej wiadomości.",
+    },
+    {
+      title: "Wrażliwe sprawy załatwiaj bezpośrednio",
+      detail: "do logowania lub płatności zawsze wchodź na oficjalną stronę samodzielnie.",
+    },
+  ],
+};
 
 const API_ERROR_MESSAGES: Record<string, string> = {
   invalid_request:
-    "Serwer nie mógł przyjąć treści wiadomości do oceny modelem. Pokazujemy analizę wyłącznie regułami lokalnymi.",
+    "Nie udało się przesłać treści do analizy AI — pokazujemy ocenę lokalną.",
   input_too_large:
-    "Wiadomość przekracza limit rozmiaru modelu (48 KB). Pokazujemy analizę wyłącznie regułami lokalnymi.",
+    "Wiadomość jest za długa dla analizy AI — pokazujemy ocenę lokalną.",
   model_unavailable:
-    "Model Horizon Labs jest chwilowo niedostępny. Pokazujemy analizę wyłącznie regułami lokalnymi.",
+    "Analiza AI jest chwilowo niedostępna — pokazujemy ocenę lokalną.",
   overloaded:
-    "Model przetwarza teraz inne zapytanie. Pokazujemy analizę wyłącznie regułami lokalnymi — możesz ponowić próbę za chwilę.",
+    "Analiza AI jest chwilowo zajęta — pokazujemy ocenę lokalną.",
   analysis_timeout:
-    "Model nie odpowiedział w wymaganym czasie. Pokazujemy analizę wyłącznie regułami lokalnymi.",
+    "Analiza AI przekroczyła limit czasu — pokazujemy ocenę lokalną.",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -178,14 +241,6 @@ export function parseModel(data: unknown): ModelData {
       ? { evaluatedTokens: data.evaluatedTokens }
       : {}),
   };
-}
-
-function formatPercent(value: number): string {
-  return value.toLocaleString("pl-PL", {
-    style: "percent",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 }
 
 interface HighlightSegment {
@@ -265,8 +320,8 @@ function PlainTextPreview({
       data-testid="mail-safe-preview"
     >
       <div className="mail-preview-header">
-        <strong>Podgląd wiadomości (wyłącznie nieaktywny tekst)</strong>
-        <span>Linki i HTML są unieszkodliwione — nic się nie uruchomi.</span>
+        <strong>Podgląd wiadomości (tylko tekst)</strong>
+        <span>Linki są nieaktywne — nic się nie uruchomi.</span>
       </div>
       {visibleFields.map((field) => {
         const allForField = signals.flatMap((s) =>
@@ -322,307 +377,296 @@ export function Report({
   onRetryModel?: () => void;
 }) {
   const [activeSignalId, setActiveSignalId] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+
+  const verdict = VERDICT_COPY[report.risk.level];
+  const nextSteps = NEXT_STEPS_BY_RISK[report.risk.level];
+
   const riskPercent =
     report.risk.level === "high"
-      ? Math.max(report.risk.score, 78)
+      ? Math.max(report.risk.score, 80)
       : report.risk.level === "medium"
-        ? Math.max(report.risk.score, 48)
-        : Math.max(report.risk.score, 16);
+        ? Math.max(report.risk.score, 50)
+        : Math.max(report.risk.score, 14);
 
-  const modelExplanation = useMemo(() => {
-    if (model.kind !== "ready") {
-      return "Model nie uczestniczył w tej ocenie — poziom ryzyka wynika wyłącznie z lokalnych reguł.";
-    }
-    const { fraud, spam, legitimate } = model.data.scores;
-    if (report.risk.modelFraudLevel === "high") {
-      return `Ocena modelu: wysokie prawdopodobieństwo oszustwa (fraud: ${formatPercent(fraud)}, spam: ${formatPercent(spam)}, legitimate: ${formatPercent(legitimate)}). Model może podnieść poziom ryzyka, ale nigdy nie obniża ostrzeżeń wykrytych przez reguły.`;
-    }
-    if (report.risk.modelFraudLevel === "medium") {
-      return `Ocena modelu: podwyższone prawdopodobieństwo oszustwa (fraud: ${formatPercent(fraud)}, spam: ${formatPercent(spam)}, legitimate: ${formatPercent(legitimate)}). Ocena tekstu uzupełnia obserwacje reguł.`;
-    }
-    return `Ocena modelu: niski wynik fraud (${formatPercent(fraud)}; spam: ${formatPercent(spam)}, legitimate: ${formatPercent(legitimate)}). Model bada tylko treść — nie weryfikuje nadawcy, domen ani prawdziwego celu linków i nie unieważnia ostrzeżeń reguł.`;
-  }, [model, report.risk.modelFraudLevel]);
+  const showAiOnlyWarning =
+    report.signals.length === 0 &&
+    model.kind === "ready" &&
+    (report.risk.modelFraudLevel === "high" ||
+      report.risk.modelFraudLevel === "medium");
 
-  const rulesExplanation = useMemo(() => {
-    if (report.signals.length === 0) {
-      return "Obserwacje reguł lokalnych: nie wykryto znanych wzorców ostrzegawczych w podanym tekście i domenach. Brak sygnałów nie oznacza potwierdzenia autentyczności ani bezpieczeństwa wiadomości.";
+  const warningCount = report.signals.length + (showAiOnlyWarning ? 1 : 0);
+
+  const hasPreviewContent = Boolean(
+    analyzedMail.displayName.trim() ||
+      analyzedMail.emailAddress.trim() ||
+      analyzedMail.subject.trim() ||
+      analyzedMail.body.trim(),
+  );
+  const hasDetails = hasPreviewContent || report.domains.length > 0;
+
+  const VerdictIcon =
+    report.risk.level === "high"
+      ? ShieldAlert
+      : report.risk.level === "medium"
+        ? AlertTriangle
+        : ShieldCheck;
+
+  function handleSelectSignal(signal: MailSignal) {
+    const nextSelected = activeSignalId === signal.id ? null : signal.id;
+    setActiveSignalId(nextSelected);
+    if (nextSelected && signal.highlights.length > 0 && !detailsOpen) {
+      setDetailsOpen(true);
     }
-    return `Obserwacje reguł lokalnych: wykryto ${report.signals.length} ${report.signals.length === 1 ? "sygnał ostrzegawczy" : report.signals.length < 5 ? "sygnały ostrzegawcze" : "sygnałów ostrzegawczych"} w analizowanych polach (ocena reguł: ${report.risk.ruleScore}/100).`;
-  }, [report.signals.length, report.risk.ruleScore]);
+  }
 
   return (
     <div className="mail-report" data-testid="mail-report">
-      {/* 1. Otwarty blok „Surowy wynik modelu” */}
+      {/* 1. Werdykt i poziom ryzyka */}
       <section
-        className="mail-model-section"
-        aria-labelledby="raw-model-heading"
-        data-testid="raw-model-section"
+        className={`mail-verdict-card is-${report.risk.level}`}
+        aria-labelledby="risk-level-heading"
+        data-testid="risk-summary-section"
       >
-        <h3 id="raw-model-heading">
-          <ScanSearch size={21} aria-hidden="true" /> Surowy wynik modelu
-        </h3>
+        <div className="mail-verdict-top">
+          <div className="mail-verdict-title">
+            <span className={`mail-verdict-icon is-${report.risk.level}`} aria-hidden="true">
+              <VerdictIcon size={20} />
+            </span>
+            <h3 id="risk-level-heading" data-testid="risk-level-label">
+              {verdict.headline}
+            </h3>
+          </div>
+          <span className={`mail-risk-pill is-${report.risk.level}`}>
+            {verdict.label}
+          </span>
+        </div>
 
+        <div
+          className="mail-risk-bar"
+          role="progressbar"
+          aria-label={`Wskaźnik ryzyka: ${verdict.label}`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={riskPercent}
+        >
+          <span
+            className={`mail-risk-fill is-${report.risk.level}`}
+            style={{ width: `${riskPercent}%` }}
+          />
+        </div>
+
+        <p className="mail-verdict-summary">{verdict.summary}</p>
+
+        {/* Subtelny pasek statusu analizy w tle */}
         <div role="status" aria-live="polite">
           {model.kind === "pending" && (
-            <div className="mail-status-banner is-info" data-testid="model-status-pending">
-              <LoaderCircle size={18} className="mail-spin" aria-hidden="true" />
-              <p>
-                Model Horizon Labs analizuje temat i treść… Poniżej widzisz już
-                wynik lokalnych reguł.
-              </p>
-            </div>
-          )}
-
-          {model.kind === "local" && (
-            <div className="mail-status-banner is-neutral" data-testid="model-status-local">
-              <Lock size={18} aria-hidden="true" />
-              <p>
-                {model.reason === "empty_body"
-                  ? "Analiza wyłącznie regułami lokalnymi — model wymaga uzupełnionej treści wiadomości."
-                  : "Analiza wyłącznie regułami lokalnymi — model Horizon Labs został pominięty zgodnie z Twoim wyborem."}
-              </p>
+            <div className="mail-inline-status is-info" data-testid="model-status-pending">
+              <LoaderCircle size={15} className="mail-spin" aria-hidden="true" />
+              <span>Trwa dodatkowa analiza treści AI…</span>
             </div>
           )}
 
           {model.kind === "error" && (
-            <div className="mail-status-banner is-warning" data-testid="model-status-error">
-              <AlertTriangle size={18} aria-hidden="true" />
-              <div className="mail-status-body">
-                <p>{model.message}</p>
-                {onRetryModel && (
-                  <Button
-                    type="button"
-                    size="small"
-                    variant="secondary"
-                    onClick={onRetryModel}
-                    data-testid="button-retry-model"
-                  >
-                    <RefreshCw size={15} aria-hidden="true" /> Ponów analizę modelem
-                  </Button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {model.kind === "ready" && (
-            <div data-testid="model-scores-ready">
-              <div className="mail-scores" aria-label="Trzy surowe oceny modelu">
-                {(Object.keys(MODEL_CLASSES) as (keyof Scores)[]).map((k) => (
-                  <div
-                    key={k}
-                    className={`mail-score-card${k === "fraud" ? " is-fraud" : ""}`}
-                    data-testid={`mail-score-${k}`}
-                  >
-                    <span className="mail-score-pl">{MODEL_CLASSES[k]}</span>
-                    <strong>{formatPercent(model.data.scores[k])}</strong>
-                    <small className="mail-score-key">{k}</small>
-                    <code className="mail-raw-score">
-                      {model.data.scores[k].toFixed(6)}
-                    </code>
-                  </div>
-                ))}
-              </div>
-              <p className="mail-model-meta">
-                Model: {model.data.modelId ?? "Horizon-Labs/phishing-scam-detector-base"}
-                {model.data.evaluatedTokens !== undefined &&
-                model.data.inputTokens !== undefined
-                  ? ` · Ocenione tokeny: ${model.data.evaluatedTokens} z ${model.data.inputTokens}`
-                  : ""}
-              </p>
-              {model.data.truncated && (
-                <div
-                  className="mail-status-banner is-info"
-                  data-testid="model-truncated-notice"
+            <div className="mail-inline-status is-warning" data-testid="model-status-error">
+              <AlertTriangle size={15} aria-hidden="true" />
+              <span>{model.message}</span>
+              {onRetryModel && (
+                <button
+                  type="button"
+                  className="mail-inline-retry"
+                  onClick={onRetryModel}
+                  data-testid="button-retry-model"
                 >
-                  <Info size={17} aria-hidden="true" />
-                  <p>
-                    Wiadomość przekroczyła okno modelu (384 tokeny) — model
-                    ocenił tylko jej początek. Reguły lokalne przeanalizowały
-                    cały tekst.
-                  </p>
-                </div>
+                  <RefreshCw size={13} aria-hidden="true" /> Ponów
+                </button>
               )}
             </div>
           )}
+
+          {model.kind === "local" && (
+            <div className="mail-inline-status is-muted" data-testid="model-status-local">
+              <Lock size={14} aria-hidden="true" />
+              <span>
+                {model.reason === "empty_body"
+                  ? "Ocena na podstawie nadawcy i tematu (brak treści)."
+                  : "Sprawdzono wyłącznie lokalnie w przeglądarce."}
+              </span>
+            </div>
+          )}
+
+          {model.kind === "ready" && model.data.truncated && (
+            <div className="mail-inline-status is-muted" data-testid="model-truncated-notice">
+              <Info size={14} aria-hidden="true" />
+              <span>Wiadomość była bardzo długa — AI oceniło jej początek, a reguły cały tekst.</span>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 2. Kolorowy pasek, słowny poziom ryzyka i uzasadnienie */}
-      <section
-        className="mail-risk-section"
-        aria-labelledby="risk-level-heading"
-        data-testid="risk-summary-section"
-      >
-        <div className={`mail-risk-card is-${report.risk.level}`}>
-          <div className="mail-risk-head">
-            <h4 id="risk-level-heading" data-testid="risk-level-label">
-              Poziom ryzyka: <span>{RISK_LEVEL_LABELS[report.risk.level]}</span>
-            </h4>
-            <span className={`mail-risk-pill is-${report.risk.level}`}>
-              {RISK_LEVEL_LABELS[report.risk.level]}
-            </span>
-          </div>
-          <div
-            className="mail-risk-bar"
-            role="progressbar"
-            aria-label={`Wskaźnik ryzyka: ${RISK_LEVEL_LABELS[report.risk.level]}`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={riskPercent}
-          >
-            <span
-              className={`mail-risk-fill is-${report.risk.level}`}
-              style={{ width: `${riskPercent}%` }}
-            />
-          </div>
-          <div className="mail-rationale">
-            <p>
-              <strong>Ocena modelu:</strong> {modelExplanation.replace(/^Ocena modelu:\s*/i, "")}
-            </p>
-            <p>
-              <strong>Obserwacje lokalnych reguł:</strong>{" "}
-              {rulesExplanation.replace(/^Obserwacje reguł lokalnych:\s*/i, "")}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Lista sygnałów powiązana z podświetlonymi fragmentami wiadomości */}
+      {/* 2. Wykryte sygnały */}
       <section
         className="mail-signals-section"
         aria-labelledby="signals-heading"
         data-testid="signals-section"
       >
-        <h3 id="signals-heading">
-          <ShieldAlert size={20} aria-hidden="true" /> Wykryte sygnały (
-          {report.signals.length})
-        </h3>
-        {!report.signals.length ? (
+        <div className="mail-section-head">
+          <h3 id="signals-heading">
+            <ShieldAlert size={18} aria-hidden="true" /> Wykryte sygnały ({warningCount})
+          </h3>
+          {report.signals.length > 0 && (
+            <span className="mail-section-hint">Kliknij, aby podświetlić</span>
+          )}
+        </div>
+
+        {warningCount === 0 ? (
           <p className="mail-empty-signals" data-testid="no-signals-note">
-            Reguły nie wykryły znanych sygnałów ostrzegawczych. Pamiętaj, że brak
-            sygnałów nie potwierdza autentyczności wiadomości — nadal warto
-            sprawdzić nadawcę i cel prośby.
+            Nie wykryliśmy podejrzanych wzorców w adresie nadawcy, linkach ani treści wiadomości.
           </p>
         ) : (
-          <>
-            <p className="mail-signals-hint">
-              Kliknij wybrany sygnał, aby wyróżnić pasujące fragmenty w podglądzie
-              poniżej.
-            </p>
-            <ul className="mail-signal-list">
-              {report.signals.map((signal) => {
-                const isSelected = activeSignalId === signal.id;
-                return (
-                  <li key={signal.id}>
-                    <button
-                      type="button"
-                      className={`mail-signal-item is-${signal.severity}${isSelected ? " is-selected" : ""}`}
-                      aria-pressed={isSelected}
-                      onClick={() =>
-                        setActiveSignalId(isSelected ? null : signal.id)
-                      }
-                      data-testid={`signal-item-${signal.id}`}
-                    >
-                      <div className="mail-signal-top">
-                        <strong>{signal.title}</strong>
-                        <span className={`mail-severity-tag is-${signal.severity}`}>
-                          {signal.evidence === "strong-indicator"
-                            ? "Mocna przesłanka"
-                            : "Sygnał ostrożności"}
-                        </span>
+          <ul className="mail-signal-list">
+            {showAiOnlyWarning && (
+              <li>
+                <div
+                  className={`mail-signal-item is-static is-${report.risk.modelFraudLevel}`}
+                  data-testid="signal-item-ai-wording"
+                >
+                  <div className="mail-signal-top">
+                    <strong>Podejrzany charakter treści</strong>
+                    <span className={`mail-severity-tag is-${report.risk.modelFraudLevel}`}>
+                      {report.risk.modelFraudLevel === "high"
+                        ? "Mocny sygnał"
+                        : "Ostrożność"}
+                    </span>
+                  </div>
+                  <p>
+                    Analiza językowa wykryła sformułowania typowe dla wiadomości oszukańczych, mimo braku oczywistych błędów w linkach czy adresie nadawcy.
+                  </p>
+                </div>
+              </li>
+            )}
+
+            {report.signals.map((signal) => {
+              const isSelected = activeSignalId === signal.id;
+              return (
+                <li key={signal.id}>
+                  <button
+                    type="button"
+                    className={`mail-signal-item is-${signal.severity}${isSelected ? " is-selected" : ""}`}
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectSignal(signal)}
+                    data-testid={`signal-item-${signal.id}`}
+                  >
+                    <div className="mail-signal-top">
+                      <strong>{signal.title}</strong>
+                      <span className={`mail-severity-tag is-${signal.severity}`}>
+                        {signal.evidence === "strong-indicator"
+                          ? "Mocny sygnał"
+                          : "Ostrożność"}
+                      </span>
+                    </div>
+                    <p>{signal.explanation}</p>
+                    {signal.highlights.length > 0 && (
+                      <div className="mail-signal-fragments">
+                        {signal.highlights.map((h, index) => (
+                          <span
+                            key={`${h.field}-${h.start}-${index}`}
+                            className="mail-fragment-chip"
+                          >
+                            {FIELD_LABELS[h.field]}: <mark>{h.text}</mark>
+                          </span>
+                        ))}
                       </div>
-                      <p>{signal.explanation}</p>
-                      {signal.highlights.length > 0 && (
-                        <div className="mail-signal-fragments">
-                          {signal.highlights.map((h, index) => (
-                            <span
-                              key={`${h.field}-${h.start}-${index}`}
-                              className="mail-fragment-chip"
-                            >
-                              {FIELD_LABELS[h.field]}: <mark>{h.text}</mark>
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-
-        <PlainTextPreview
-          mail={analyzedMail}
-          signals={report.signals}
-          activeSignalId={activeSignalId}
-        />
-
-        {report.domains.length > 0 && (
-          <div className="mail-domains-block">
-            <h4>
-              <Globe size={18} aria-hidden="true" /> Wykryte domeny (
-              {report.domains.length})
-            </h4>
-            {report.domains.map(({ details: d, field, brandMatch: b }) => (
-              <div key={`${field}-${d.host}`} className="mail-row">
-                <strong>{d.host}</strong> · {FIELD_LABELS[field]}
-                <p>
-                  Domena rejestrowalna: {d.registrableDomain ?? "nieustalona"}
-                  {b &&
-                    ` · ${b.brand}: ${
-                      b.kind === "official"
-                        ? "oficjalna domena wzorcowa"
-                        : b.kind === "lookalike"
-                          ? "podobna pisownia (ryzyko podszywania się)"
-                          : "nazwa marki w innej domenie"
-                    }`}
-                </p>
-              </div>
-            ))}
-          </div>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </section>
 
-      {/* 4. Co zrobić teraz */}
+      {/* 3. Opcjonalne szczegóły: podgląd wiadomości i domeny */}
+      {hasDetails && (
+        <section className="mail-details-section" data-testid="mail-details-section">
+          <button
+            type="button"
+            className="mail-details-toggle"
+            aria-expanded={detailsOpen}
+            onClick={() => setDetailsOpen((prev) => !prev)}
+            data-testid="button-toggle-details"
+          >
+            <span>
+              Podgląd wiadomości{report.domains.length > 0 ? ` i wykryte domeny (${report.domains.length})` : ""}
+            </span>
+            <ChevronDown
+              size={16}
+              className={`mail-details-chevron${detailsOpen ? " is-open" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {detailsOpen && (
+            <div className="mail-details-body" data-testid="mail-details-body">
+              <PlainTextPreview
+                mail={analyzedMail}
+                signals={report.signals}
+                activeSignalId={activeSignalId}
+              />
+
+              {report.domains.length > 0 && (
+                <div className="mail-domains-block">
+                  <h4>
+                    <Globe size={15} aria-hidden="true" /> Wykryte domeny ({report.domains.length})
+                  </h4>
+                  {report.domains.map(({ details: d, field, brandMatch: b }) => (
+                    <div key={`${field}-${d.host}`} className="mail-row">
+                      <div className="mail-row-head">
+                        <strong>{d.host}</strong>
+                        <span className="mail-row-field">{FIELD_LABELS[field]}</span>
+                      </div>
+                      <p>
+                        Domena główna: {d.registrableDomain ?? "nieustalona"}
+                        {b &&
+                          ` · ${b.brand}: ${
+                            b.kind === "official"
+                              ? "oficjalna domena"
+                              : b.kind === "lookalike"
+                                ? "podobna pisownia (ryzyko podszywania się)"
+                                : "nazwa marki w innej domenie"
+                          }`}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 4. Co zrobić teraz (dopasowane do poziomu ryzyka) */}
       <section
         className="mail-actions-guide"
         aria-labelledby="what-to-do-heading"
         data-testid="what-to-do-section"
       >
         <h3 id="what-to-do-heading">
-          <CheckCircle2 size={20} aria-hidden="true" /> Co zrobić teraz
+          <CheckCircle2 size={18} aria-hidden="true" /> Co zrobić teraz
         </h3>
         <ul className="mail-checklist">
-          <li>
-            <strong>Nie klikaj i nie pobieraj:</strong> nie otwieraj linków,
-            przycisków ani załączników z wiadomości, dopóki nie potwierdzisz jej
-            autentyczności.
-          </li>
-          <li>
-            <strong>Zweryfikuj niezależnym kanałem:</strong> wejdź na oficjalną
-            stronę banku, firmy lub instytucji, wpisując adres ręcznie w
-            przeglądarce, albo zadzwoń na sprawdzony numer telefonu.
-          </li>
-          <li>
-            <strong>Zgłoś i usuń podejrzanego maila:</strong> oznacz wiadomość
-            jako phishing lub spam w programie pocztowym (możesz ją także zgłosić
-            do zespołu bezpieczeństwa lub CERT Polska), a następnie ją usuń.
-          </li>
-          <li>
-            <strong>Jeśli już kliknąłeś lub podałeś dane:</strong> natychmiast
-            zmień hasło, logując się wyłącznie przez oficjalną stronę usługi
-            (zmień je też wszędzie tam, gdzie było używane), włącz weryfikację
-            dwuetapową, a w przypadku podania danych płatniczych lub
-            bankowości od razu skontaktuj się z bankiem.
-          </li>
+          {nextSteps.map((step) => (
+            <li key={step.title}>
+              <strong>{step.title}:</strong> {step.detail}
+            </li>
+          ))}
         </ul>
       </section>
 
-      {/* 5. Wyraźne ostrzeżenie */}
+      {/* 5. Krótkie zastrzeżenie */}
       <p className="mail-note" role="note" data-testid="safety-disclaimer">
-        <ShieldCheck size={17} aria-hidden="true" />
-        <strong>Wynik jest wskazówką, nie gwarancją bezpieczeństwa.</strong>
+        <ShieldCheck size={15} aria-hidden="true" />
+        <span>Wynik jest wskazówką, nie gwarancją bezpieczeństwa.</span>
       </p>
     </div>
   );
@@ -648,7 +692,7 @@ export function MailAnalyzer() {
   const outputRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fileInputId = useId();
-  const modeGroupId = useId();
+  const localModeLabelId = useId();
 
   useEffect(() => {
     return () => {
@@ -704,6 +748,11 @@ export function MailAnalyzer() {
     setMail((prev) => ({ ...prev, [field]: value }));
   }
 
+  function toggleLocalMode() {
+    invalidateAnalysis();
+    setMode((prev) => (prev === "local" ? "combined" : "local"));
+  }
+
   async function handleFileChange(file: File | undefined) {
     if (!file) return;
     invalidateAnalysis();
@@ -727,7 +776,7 @@ export function MailAnalyzer() {
     setOcr({
       status: "running",
       progress: 5,
-      statusLabel: "Sprawdzanie obrazu…",
+      statusLabel: "Odczytywanie obrazu…",
       fileName: file.name,
     });
 
@@ -762,7 +811,6 @@ export function MailAnalyzer() {
         return;
       }
 
-      // Put recognized text directly into the corresponding editable text fields
       setMail({
         displayName: parsed.fields.displayName,
         emailAddress: parsed.fields.emailAddress,
@@ -780,14 +828,14 @@ export function MailAnalyzer() {
         detectedLinksCount: parsed.detectedLinksCount,
         message:
           parsed.warning ??
-          "Rozpoznany tekst uzupełnił pola formularza. Sprawdź i popraw dane (w tym widoczne linki), a następnie kliknij „Analizuj maila”.",
+          "Tekst został wpisany do pól poniżej. Sprawdź go i kliknij „Analizuj maila”.",
       });
     } catch (error) {
       if (controller.signal.aborted) return;
       const message =
         error instanceof Error && error.message
           ? error.message
-          : "Nie udało się odczytać tekstu z tego obrazu. Spróbuj wgrać wyraźniejszy zrzut PNG/JPG lub wklej tekst ręcznie.";
+          : "Nie udało się odczytać tekstu z obrazu. Spróbuj wyraźniejszy zrzut PNG/JPG lub wklej tekst ręcznie.";
       setOcr({
         status: "error",
         progress: 0,
@@ -838,7 +886,7 @@ export function MailAnalyzer() {
           kind: "error",
           message:
             API_ERROR_MESSAGES[code] ??
-            "Nie udało się połączyć z modelem Horizon Labs. Pokazujemy analizę wyłącznie regułami lokalnymi.",
+            "Analiza AI jest chwilowo niedostępna — pokazujemy ocenę lokalną.",
         });
         return;
       }
@@ -855,7 +903,7 @@ export function MailAnalyzer() {
       setModel({
         kind: "error",
         message:
-          "Model Horizon Labs jest niedostępny lub przekroczył czas odpowiedzi. Pokazujemy analizę wyłącznie regułami lokalnymi.",
+          "Analiza AI jest chwilowo niedostępna — pokazujemy ocenę lokalną.",
       });
     }
   }
@@ -920,75 +968,14 @@ export function MailAnalyzer() {
           }}
           noValidate
         >
-          {/* Wybór trybu działania (OCR + analiza) */}
-          <fieldset className="mail-mode-fieldset" aria-labelledby={modeGroupId}>
-            <legend id={modeGroupId}>Tryb działania</legend>
-            <div className="mail-mode-options">
-              <label
-                className={`mail-mode-option${mode === "combined" ? " is-active" : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="analysis-mode"
-                  value="combined"
-                  checked={mode === "combined"}
-                  onChange={() => {
-                    invalidateAnalysis();
-                    setMode("combined");
-                  }}
-                  data-testid="radio-mode-combined"
-                />
-                <span>
-                  <span className="mail-mode-heading">
-                    <strong>Serwer + model Horizon Labs</strong>
-                    <em className="mail-mode-badge">Dokładniejsze wyniki</em>
-                  </span>
-                  <small>
-                    Szybszy, dokładniejszy OCR na serwerze (bez pobierania
-                    słowników) i pełna analiza treści modelem.
-                  </small>
-                </span>
-              </label>
-              <label
-                className={`mail-mode-option${mode === "local" ? " is-active" : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="analysis-mode"
-                  value="local"
-                  checked={mode === "local"}
-                  onChange={() => {
-                    invalidateAnalysis();
-                    setMode("local");
-                  }}
-                  data-testid="radio-mode-local"
-                />
-                <span>
-                  <span className="mail-mode-heading">
-                    <strong>Tylko lokalnie w przeglądarce</strong>
-                  </span>
-                  <small>
-                    Lokalny OCR (pobiera słowniki przy 1. użyciu) i wyłącznie
-                    lokalne reguły — bez modelu i bez wysyłania danych.
-                  </small>
-                </span>
-              </label>
-            </div>
-          </fieldset>
-
           {/* Odczyt ze zrzutu ekranu (OCR) */}
           <div className="mail-ocr-box" data-testid="ocr-upload-box">
             <div className="mail-ocr-head">
-              <div>
+              <div className="mail-ocr-copy">
                 <label htmlFor={fileInputId} className="mail-ocr-title">
-                  <ImageUp size={18} aria-hidden="true" /> Odczytaj tekst ze
-                  zrzutu ekranu (PNG / JPG)
+                  <ImageUp size={16} aria-hidden="true" /> Odczytaj ze zrzutu ekranu
                 </label>
-                <p className="mail-ocr-sub">
-                  {mode === "local"
-                    ? "Lokalny OCR w przeglądarce (polski i angielski) wpisze tekst wprost do pól poniżej. Obraz nie opuszcza urządzenia."
-                    : "Dokładniejszy OCR na serwerze (poprawa kontrastu i obsługa ciemnego motywu, bez pobierania słowników) wpisze tekst wprost do pól poniżej. Obraz nie jest zapisywany."}
-                </p>
+                <span className="mail-ocr-sub">PNG lub JPG — tekst wpisze się do pól poniżej</span>
               </div>
               <label
                 htmlFor={fileInputId}
@@ -1024,11 +1011,11 @@ export function MailAnalyzer() {
                   </span>
                   <button
                     type="button"
-                    className="mail-link-button"
+                    className="mail-text-link"
                     onClick={cancelOcr}
                     data-testid="button-cancel-ocr"
                   >
-                    <X size={14} aria-hidden="true" /> Anuluj
+                    <X size={13} aria-hidden="true" /> Anuluj
                   </button>
                 </div>
                 <ProgressBar
@@ -1045,16 +1032,12 @@ export function MailAnalyzer() {
                 data-testid="ocr-done-notice"
               >
                 {ocr.quality === "low" ? (
-                  <AlertTriangle size={17} aria-hidden="true" />
+                  <AlertTriangle size={15} aria-hidden="true" />
                 ) : (
-                  <CheckCircle2 size={17} aria-hidden="true" />
+                  <CheckCircle2 size={15} aria-hidden="true" />
                 )}
                 <p>
                   <strong>{ocr.fileName}:</strong> {ocr.message}
-                  {typeof ocr.detectedLinksCount === "number" &&
-                  ocr.detectedLinksCount > 0
-                    ? ` Rozpoznano widoczne linki (${ocr.detectedLinksCount}) — możesz je poprawić w polu treści przed analizą.`
-                    : ""}
                 </p>
               </div>
             )}
@@ -1065,20 +1048,14 @@ export function MailAnalyzer() {
                 role="alert"
                 data-testid="ocr-error-notice"
               >
-                <AlertTriangle size={17} aria-hidden="true" />
+                <AlertTriangle size={15} aria-hidden="true" />
                 <p>{ocr.message}</p>
               </div>
             )}
-
-            <p className="mail-ocr-limit">
-              Ograniczenia zrzutu: OCR widzi wyłącznie tekst widoczny na
-              obrazku — nie sprawdza ukrytych adresów docelowych pod przyciskami
-              (np. „Zaloguj się”) ani zawartości załączników.
-            </p>
           </div>
 
-          <label>
-            Przykładowa wiadomość (opcjonalnie)
+          <label className="mail-field">
+            <span>Przykładowa wiadomość <em className="mail-field-opt">(opcjonalnie)</em></span>
             <select
               value={sample}
               onChange={(e) => selectSample(e.target.value)}
@@ -1094,9 +1071,11 @@ export function MailAnalyzer() {
           </label>
 
           <div className="mail-sender-grid">
-            <label>
-              {FIELD_LABELS.displayName}{" "}
-              <span className="mail-field-opt">(opcjonalnie)</span>
+            <label className="mail-field">
+              <span>
+                {FIELD_LABELS.displayName}{" "}
+                <em className="mail-field-opt">(opcjonalnie)</em>
+              </span>
               <input
                 type="text"
                 value={mail.displayName}
@@ -1105,20 +1084,20 @@ export function MailAnalyzer() {
                 data-testid="input-display-name"
               />
             </label>
-            <label>
-              {FIELD_LABELS.emailAddress}
+            <label className="mail-field">
+              <span>{FIELD_LABELS.emailAddress}</span>
               <input
                 type="text"
                 value={mail.emailAddress}
                 onChange={(e) => updateField("emailAddress", e.target.value)}
-                placeholder="np. adres@firma.pl lub Nazwa <adres>"
+                placeholder="np. adres@firma.pl"
                 data-testid="input-email-address"
               />
             </label>
           </div>
 
-          <label>
-            {FIELD_LABELS.subject}
+          <label className="mail-field">
+            <span>{FIELD_LABELS.subject}</span>
             <input
               type="text"
               value={mail.subject}
@@ -1128,61 +1107,68 @@ export function MailAnalyzer() {
             />
           </label>
 
-          <label>
-            {FIELD_LABELS.body}
+          <label className="mail-field">
+            <span>{FIELD_LABELS.body}</span>
             <textarea
-              rows={6}
+              rows={5}
               value={mail.body}
               onChange={(e) => updateField("body", e.target.value)}
-              placeholder="Wklej treść wiadomości oraz widoczne adresy linków…"
+              placeholder="Wklej treść wiadomości oraz widoczne linki…"
               data-testid="input-body"
             />
           </label>
 
-          {/* Informacja i akceptacja polityki prywatności przed analizą */}
+          {/* Kompaktowy przełącznik trybu lokalnego */}
+          <div className="mail-mode-row">
+            <div className="mail-mode-copy" id={localModeLabelId}>
+              <Lock size={14} aria-hidden="true" />
+              <span>
+                <strong>Tryb tylko lokalny</strong>
+                <small> — bez wysyłania treści na serwer</small>
+              </span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={mode === "local"}
+              aria-labelledby={localModeLabelId}
+              className={`mail-switch${mode === "local" ? " is-on" : ""}`}
+              onClick={toggleLocalMode}
+              data-testid="switch-local-mode"
+            >
+              <span className="mail-switch-thumb" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Jednowierszowa zgoda na politykę prywatności */}
           <div
-            className={`mail-privacy-box${privacyAccepted ? " is-accepted" : ""}`}
+            className={`mail-privacy-row${privacyAccepted ? " is-accepted" : ""}`}
             data-testid="privacy-notice"
           >
-            <div className="mail-privacy-summary">
-              <Lock size={17} aria-hidden="true" />
-              <p>
-                <strong>Polityka prywatności:</strong> Nie pobieramy żadnych
-                danych osobowych i nigdzie ich nie zapisujemy.{" "}
-                {mode === "local"
-                  ? "W trybie lokalnym wszystko zostaje wyłącznie w Twojej przeglądarce."
-                  : "Treść wiadomości i zrzut ekranu są przetwarzane wyłącznie jednorazowo na potrzeby analizy i nigdy nie są nigdzie zapisywane."}
-              </p>
-            </div>
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={privacyAccepted}
+              className={`mail-privacy-check-btn${privacyAccepted ? " is-accepted" : ""}`}
+              onClick={() => setPrivacyAccepted((prev) => !prev)}
+              data-testid="button-accept-privacy"
+            >
+              <span className="mail-privacy-box-icon" aria-hidden="true">
+                {privacyAccepted && <Check size={13} strokeWidth={3} />}
+              </span>
+              <span>
+                Akceptuję politykę prywatności <small>(dane nie są zapisywane)</small>
+              </span>
+            </button>
 
-            <div className="mail-privacy-consent-row">
-              <button
-                type="button"
-                role="checkbox"
-                aria-checked={privacyAccepted}
-                className={`mail-privacy-accept-btn${privacyAccepted ? " is-accepted" : ""}`}
-                onClick={() => setPrivacyAccepted((prev) => !prev)}
-                data-testid="button-accept-privacy"
-              >
-                <span className="mail-privacy-check" aria-hidden="true">
-                  {privacyAccepted && <CheckCircle2 size={15} />}
-                </span>
-                <span>
-                  {privacyAccepted
-                    ? "Zaakceptowano politykę prywatności"
-                    : "Akceptuję politykę prywatności"}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className="mail-link-button"
-                onClick={() => setPrivacyModalOpen(true)}
-                data-testid="button-open-privacy-policy"
-              >
-                Zobacz zasady
-              </button>
-            </div>
+            <button
+              type="button"
+              className="mail-text-link"
+              onClick={() => setPrivacyModalOpen(true)}
+              data-testid="button-open-privacy-policy"
+            >
+              Zasady
+            </button>
           </div>
 
           <div className="mail-form-actions">
@@ -1203,12 +1189,12 @@ export function MailAnalyzer() {
             >
               {model?.kind === "pending" ? (
                 <>
-                  <LoaderCircle size={18} className="mail-spin" aria-hidden="true" />{" "}
+                  <LoaderCircle size={16} className="mail-spin" aria-hidden="true" />{" "}
                   Analizuję…
                 </>
               ) : (
                 <>
-                  <ScanSearch size={18} aria-hidden="true" /> Analizuj maila
+                  <ScanSearch size={16} aria-hidden="true" /> Analizuj maila
                 </>
               )}
             </Button>
@@ -1219,19 +1205,7 @@ export function MailAnalyzer() {
               onClick={clearAll}
               data-testid="button-clear-mail"
             >
-              <Trash2 size={16} aria-hidden="true" /> Wyczyść
-            </Button>
-
-            <Button
-              type="button"
-              variant="secondary"
-              size="small"
-              disabled
-              aria-disabled="true"
-              title="Integracja ze skrzynką pocztową będzie dostępna w kolejnym etapie"
-              data-testid="button-connect-inbox-soon"
-            >
-              Wkrótce: połącz skrzynkę
+              <Trash2 size={15} aria-hidden="true" /> Wyczyść
             </Button>
           </div>
         </form>
@@ -1255,13 +1229,11 @@ export function MailAnalyzer() {
             />
           ) : (
             <div className="mail-empty" data-testid="mail-report-empty">
-              <Mail size={42} aria-hidden="true" />
-              <h3>Tu zobaczysz wynik analizy</h3>
+              <Mail size={36} aria-hidden="true" />
+              <h3>Wynik pojawi się tutaj</h3>
               <p>
-                Wklej treść wiadomości lub odczytaj ją ze zrzutu ekranu, popraw
-                pola w razie potrzeby i kliknij „Analizuj maila”. Zobaczysz
-                surowy wynik modelu, poziom ryzyka, podświetlone przesłanki oraz
-                wskazówki, co zrobić dalej.
+                Wklej wiadomość, wybierz przykład lub wgraj zrzut ekranu, a potem
+                kliknij „Analizuj maila”.
               </p>
             </div>
           )}
@@ -1283,12 +1255,13 @@ export function MailAnalyzer() {
               innych danych osobowych.
             </li>
             <li>
-              Treść wklejonej wiadomości oraz zrzuty ekranu nie są nigdzie
-              zapisywane, archiwizowane ani przekazywane podmiotom trzecim.
+              Treść wklejonej wiadomości oraz zrzuty ekranu są przetwarzane
+              wyłącznie jednorazowo na potrzeby analizy i nie są archiwizowane ani
+              przekazywane podmiotom trzecim.
             </li>
             <li>
-              Analiza działa wyłącznie doraźnie na Twoje żądanie — po zamknięciu
-              lub wyczyszczeniu formularza dane znikają.
+              W trybie tylko lokalnym wszystko odbywa się w Twojej przeglądarce —
+              po wyczyszczeniu formularza lub zamknięciu karty dane znikają.
             </li>
           </ul>
         </div>
