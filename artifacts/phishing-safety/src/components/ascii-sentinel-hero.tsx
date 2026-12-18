@@ -180,12 +180,12 @@ export function AsciiSentinelHero() {
 
       ctx.clearRect(0, 0, width, height);
 
-      ctx.fillStyle = isLightMode
-        ? 'rgba(0, 0, 0, 0.24)'
-        : 'rgba(255, 255, 255, 0.045)';
-      for (let r = 0; r < ROWS; r += 2) {
-        for (let c = 0; c < COLS; c += 2) {
-          ctx.fillRect(c * cellW + cellW * 0.45, r * cellH + cellH * 0.45, 1, 1);
+      if (!isLightMode) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+        for (let r = 0; r < ROWS; r += 2) {
+          for (let c = 0; c < COLS; c += 2) {
+            ctx.fillRect(c * cellW + cellW * 0.45, r * cellH + cellH * 0.45, 1, 1);
+          }
         }
       }
 
