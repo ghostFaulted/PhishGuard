@@ -408,7 +408,7 @@
   "Firefox: wczytaj dodatek jednym kliknięciem": "Firefox: load a temporary add-on",
   "Na stronie about:debugging kliknij „Wczytaj tymczasowy dodatek...” i wskaż pobrany plik phishguard-extension-firefox.zip lub manifest.json.": "On about:debugging, select “Load Temporary Add-on…” and choose phishguard-extension-firefox.zip or the manifest.json file.",
   "Przypnij ikonę i odśwież Gmaila lub Outlooka (F5)": "Pin the icon and refresh Gmail or Outlook (F5)",
-  "Przypnij ikonę PhishGuard do paska przeglądarki i odśwież kartę poczty. Przy zwykłych mailach zobaczysz plakietkę „N”, a przy podejrzanych — baner ostrzegawczy.": "Pin the PhishGuard icon to the browser toolbar and refresh your email tab. Ordinary email shows an “N” badge; suspicious messages show a warning banner.",
+  "Przypnij ikonę PhishGuard do paska przeglądarki i odśwież kartę poczty. Przy zwykłych mailach zobaczysz plakietkę „N”, a przy podejrzanych — baner ostrzegawczy.": "Pin PhishGuard to the browser toolbar and refresh your email tab. Low-risk messages show a LOW badge in English (N in Polish); suspicious messages show a warning banner.",
   "Film instruktażowy instalacji wtyczki PhishGuard w systemie Windows": "Instructional video of the PhishGuard plugin installation on Windows",
   "Zainstaluj wtyczkę PhishGuard w Apple Safari na macOS lub wybierz gotową paczkę dla Chrome, Edge albo Firefox na Macu.": "Install the PhishGuard plugin in Apple Safari on macOS or select a ready-to-use package for Chrome, Edge or Firefox on Mac.",
   "Pobierz dla Safari (macOS)": "Download for Safari (macOS)",
@@ -438,7 +438,7 @@
   "Włącz przełącznik „Tryb dewelopera”, kliknij „Załaduj rozpakowane” i wskaż rozpakowany katalog zawierający plik manifest.json.": "Enable Developer mode, select “Load unpacked” and choose the extracted folder containing manifest.json.",
   "Firefox: wczytaj dodatek tymczasowo": "Firefox: load the addendum temporarily",
   "Na stronie about:debugging kliknij „Wczytaj tymczasowy dodatek...” i wskaż pobrany plik phishguard-extension-firefox.zip lub rozpakowany plik manifest.json.": "On about:debugging, select “Load Temporary Add-on…” and select the downloaded ZIP or manifest.json.",
-  "Przypnij ikonę PhishGuard do paska narzędzi przeglądarki i odśwież kartę poczty. Przy zwykłych mailach zobaczysz plakietkę „N”, a przy podejrzanych — baner ostrzegawczy.": "Attach the PhishGuard icon to the browser toolbar and refresh the email card. With regular emails, you will see the “N” tag and the “Warning banner” on suspects.",
+  "Przypnij ikonę PhishGuard do paska narzędzi przeglądarki i odśwież kartę poczty. Przy zwykłych mailach zobaczysz plakietkę „N”, a przy podejrzanych — baner ostrzegawczy.": "Pin PhishGuard to the browser toolbar and refresh your email tab. Low-risk messages show a LOW badge in English (N in Polish); suspicious messages show a warning banner.",
   "Film instruktażowy instalacji wtyczki PhishGuard w systemie Linux": "Instructional video of the PhishGuard plugin installation in Linux",
   "Nie udało się pobrać paczki. Spróbuj ponownie za chwilę.": "Failed to download the package. Try again in a moment.",
   "Nie udało się skopiować automatycznie. Zaznacz ręcznie {0}.": "Failed to copy automatically. Select {0} manually.",
@@ -814,5 +814,6 @@
   "InPost — oficjalna domena": "InPost — official domain",
   "Rozliczenia": "Billing",
   "Klub zakupowy": "Shopping club",
-  "Adres nadawcy": "Sender address"
+  "Adres nadawcy": "Sender address",
+  "Rozszerzenie domyślnie działa po angielsku. Przełącz język przyciskiem EN/PL w panelu lub ustawieniach.": "The extension defaults to English. Use the EN/PL button in the popup or settings to switch languages."
 }
