@@ -1,3 +1,4 @@
+import { tr, language, locale } from "../lib/i18n";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import {
@@ -25,7 +26,7 @@ import {
 } from '@/lib/certificate-issuance';
 
 const COMPANY_NAME = 'PhishGuard';
-const COURSE_TITLE = 'Kurs rozpoznawania phishingu i bezpiecznej obsługi poczty e-mail';
+const COURSE_TITLE = tr("Kurs rozpoznawania phishingu i bezpiecznej obsługi poczty e-mail");
 
 function buildLinkedInCertUrl(
   certCode: string,
@@ -47,7 +48,7 @@ function buildLinkedInCertUrl(
 }
 
 function formatPolishDate(date: Date): string {
-  return new Intl.DateTimeFormat('pl-PL', {
+  return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -220,7 +221,7 @@ function renderCertificateDataUrl(
   ctx.fillText(COMPANY_NAME, leftX + 64, 111);
 
   // Top-right pill inside left column
-  const pillText = `CYBERBEZPIECZEŃSTWO · ${new Date().getFullYear()}`;
+  const pillText = tr("CYBERBEZPIECZEŃSTWO · {0}", (new Date().getFullYear()));
   ctx.font = '600 16px "JetBrains Mono", ui-monospace, monospace';
   const pillW = ctx.measureText(pillText).width + 36;
   const pillX = leftX + leftMaxWidth - pillW;
@@ -239,7 +240,7 @@ function renderCertificateDataUrl(
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#2dff72';
   ctx.font = '700 18px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('CERTYFIKAT UKOŃCZENIA KURSU', leftX, 206);
+  ctx.fillText(tr("CERTYFIKAT UKOŃCZENIA KURSU"), leftX, 206);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 48px "Chakra Petch", "Plus Jakarta Sans", sans-serif';
@@ -248,7 +249,7 @@ function renderCertificateDataUrl(
   // 6. Recipient block
   ctx.fillStyle = '#ffffff';
   ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Niniejszym potwierdza się, że', leftX, 342);
+  ctx.fillText(tr("Niniejszym potwierdza się, że"), leftX, 342);
 
   let nameFontSize = 62;
   ctx.font = `700 ${nameFontSize}px "Chakra Petch", "Plus Jakarta Sans", sans-serif`;
@@ -269,11 +270,11 @@ function renderCertificateDataUrl(
   // 7. Confirmation paragraph
   ctx.fillStyle = '#d3ded7';
   ctx.font = '400 23px "Plus Jakarta Sans", sans-serif';
-  const confirmationBody = `${confirmationLead} ${courseTitle} organizowany przez firmę ${COMPANY_NAME}, potwierdzając umiejętność rozpoznawania podejrzanych nadawców, fałszywych linków oraz prób wyłudzenia danych.`;
+  const confirmationBody = tr("{0} {1} organizowany przez firmę {2}, potwierdzając umiejętność rozpoznawania podejrzanych nadawców, fałszywych linków oraz prób wyłudzenia danych.", (confirmationLead), (courseTitle), (COMPANY_NAME));
   const afterParagraphY = drawWrappedText(ctx, confirmationBody, leftX, 506, leftMaxWidth, 36);
 
   // 8. Three skill tags (matching .cert-tags)
-  const tags = ['Wykrywanie phishingu', 'Bezpieczeństwo e-mail', 'Higiena cyfrowa'];
+  const tags = [tr("Wykrywanie phishingu"), tr("Bezpieczeństwo e-mail"), tr("Higiena cyfrowa")];
   let tagX = leftX;
   const tagY = Math.max(afterParagraphY + 26, 650);
   ctx.font = '600 17px "JetBrains Mono", ui-monospace, monospace';
@@ -306,7 +307,7 @@ function renderCertificateDataUrl(
   ctx.fillStyle = '#98a8a0';
   ctx.font = '600 15px "JetBrains Mono", ui-monospace, monospace';
   ctx.fillText('WYSTAWCA', leftX, metaTopY + 42);
-  ctx.fillText('DATA UKOŃCZENIA', leftX + 260, metaTopY + 42);
+  ctx.fillText(tr("DATA UKOŃCZENIA"), leftX + 260, metaTopY + 42);
   ctx.fillText('NUMER CERTYFIKATU', leftX + 580, metaTopY + 42);
 
   ctx.fillStyle = '#ffffff';
@@ -348,8 +349,8 @@ function renderCertificateDataUrl(
     ctx.textBaseline = 'middle';
     ctx.fillText(label, cx, pillCenterY + 1);
   };
-  drawOrbitPill('BEZPIECZNA POCZTA', cy - 184);
-  drawOrbitPill('UKOŃCZONO', cy + 184);
+  drawOrbitPill(tr("BEZPIECZNA POCZTA"), cy - 184);
+  drawOrbitPill(tr("UKOŃCZONO"), cy + 184);
 
   // Hexagon badge
   const drawHex = (radius: number) => {
@@ -474,10 +475,10 @@ function openPrintIframeWithDataUrl(dataUrl: string, recipientName: string) {
 
   doc.open();
   doc.write(`<!doctype html>
-<html lang="pl">
+<html lang="${language}">
   <head>
     <meta charset="utf-8" />
-    <title>Certyfikat PhishGuard — ${recipientName.replace(/[<>&"]/g, '')}</title>
+    <title>${tr("Certyfikat PhishGuard")} — ${recipientName.replace(/[<>&"]/g, '')}</title>
     <style>
       @page { size: landscape; margin: 8mm; }
       html, body {
@@ -571,7 +572,7 @@ function printCertificateOnly(
 export function CertificateSection({
   courseTitle = COURSE_TITLE,
   description,
-  confirmationLead = 'pomyślnie ukończył(a)',
+  confirmationLead = tr("pomyślnie ukończył(a)"),
   runKey,
 }: CertificateSectionProps = {}) {
   const storageRunKey = runKey ?? 'default';
@@ -624,7 +625,7 @@ export function CertificateSection({
   const previewName =
     isFormLocked && issuedName
       ? issuedName
-      : draftName || issuedName || 'Imię i nazwisko';
+      : draftName || issuedName || tr("Imię i nazwisko");
   const previewCertCode =
     !isPreviewDraft && issuedCertCode ? issuedCertCode : 'DO WYSTAWIENIA';
 
@@ -635,7 +636,7 @@ export function CertificateSection({
     const candidate = collapseNameWhitespace(nameInput);
     if (!candidate) {
       setValidationError(
-        'Wpisz imię i nazwisko przed wystawieniem certyfikatu.',
+        tr("Wpisz imię i nazwisko przed wystawieniem certyfikatu."),
       );
       return;
     }
@@ -662,7 +663,7 @@ export function CertificateSection({
     if (!check.allowed) {
       setValidationError(
         check.message ??
-          'Nie można zapisać tej zmiany. Dozwolona jest wyłącznie poprawka własnych danych.',
+          tr("Nie można zapisać tej zmiany. Dozwolona jest wyłącznie poprawka własnych danych."),
       );
       return;
     }
@@ -753,10 +754,10 @@ export function CertificateSection({
             <Award size={22} />
           </span>
           <div>
-            <h3>Personalizuj swój certyfikat</h3>
+            <h3>{tr("Personalizuj swój certyfikat")}</h3>
             <p>
               {description ??
-                `Wpisz imię i nazwisko i wystaw certyfikat ukończenia kursu ${COMPANY_NAME}, aby odblokować pobieranie PNG, PDF oraz dodanie do LinkedIn.`}
+                tr("Wpisz imię i nazwisko i wystaw certyfikat ukończenia kursu {0}, aby odblokować pobieranie PNG, PDF oraz dodanie do LinkedIn.", (COMPANY_NAME))}
             </p>
           </div>
         </div>
@@ -767,11 +768,8 @@ export function CertificateSection({
             data-testid="certificate-spelling-reminder"
           >
             <Info size={18} aria-hidden="true" />
-            <span>
-              Sprawdź dokładnie pisownię imienia i nazwiska przed kliknięciem{' '}
-              <strong>Wystaw certyfikat</strong> — po wystawieniu przysługuje
-              tylko jedna korekta (np. poprawa literówki).
-            </span>
+            <span>{tr("Sprawdź dokładnie pisownię imienia i nazwiska przed kliknięciem")}{' '}
+              <strong>{tr("Wystaw certyfikat")}</strong>{tr(" — po wystawieniu przysługuje tylko jedna korekta (np. poprawa literówki).")}</span>
           </div>
         )}
 
@@ -781,20 +779,14 @@ export function CertificateSection({
             data-testid="certificate-correction-reminder"
           >
             <AlertTriangle size={18} aria-hidden="true" />
-            <span>
-              Wprowadzasz jedyną dostępną korektę dla tego podejścia. Możesz
-              poprawić literówkę, polskie znaki, kolejność lub brakujący człon —
-              po zapisaniu dane zostaną trwale zablokowane.
-            </span>
+            <span>{tr("Wprowadzasz jedyną dostępną korektę dla tego podejścia. Możesz poprawić literówkę, polskie znaki, kolejność lub brakujący człon — po zapisaniu dane zostaną trwale zablokowane.")}</span>
           </div>
         )}
 
         <form className="cert-form" onSubmit={handleSubmit}>
           <div className="cert-field">
             <div className="cert-field-label-row">
-              <label htmlFor="certificate-full-name">
-                Imię i nazwisko na certyfikacie
-              </label>
+              <label htmlFor="certificate-full-name">{tr("Imię i nazwisko na certyfikacie")}</label>
               {isFormLocked && (
                 <span
                   className={`cert-lock-badge${isPermanentlyLocked ? ' is-final' : ''}`}
@@ -802,8 +794,8 @@ export function CertificateSection({
                 >
                   <Lock size={13} aria-hidden="true" />
                   {isPermanentlyLocked
-                    ? 'Zablokowane na stałe'
-                    : 'Wystawiono · pozostała 1 korekta'}
+                    ? tr("Zablokowane na stałe")
+                    : tr("Wystawiono · pozostała 1 korekta")}
                 </span>
               )}
             </div>
@@ -815,7 +807,7 @@ export function CertificateSection({
                 setNameInput(event.target.value);
                 if (validationError) setValidationError(null);
               }}
-              placeholder="Np. Jan Nowak"
+              placeholder={tr("Np. Jan Nowak")}
               autoComplete="name"
               maxLength={80}
               disabled={isFormLocked}
@@ -843,9 +835,7 @@ export function CertificateSection({
                 disabled={!draftName}
                 data-testid="button-generate-certificate"
               >
-                <Sparkles size={18} />
-                Wystaw certyfikat
-              </Button>
+                <Sparkles size={18} />{tr("Wystaw certyfikat")}</Button>
             )}
 
             {isEditingCorrection && (
@@ -855,17 +845,13 @@ export function CertificateSection({
                   disabled={!draftName}
                   data-testid="button-save-certificate-correction"
                 >
-                  <CheckCircle2 size={18} />
-                  Zapisz poprawkę
-                </Button>
+                  <CheckCircle2 size={18} />{tr("Zapisz poprawkę")}</Button>
                 <Button
                   type="button"
                   variant="quiet"
                   onClick={handleCancelCorrection}
                   data-testid="button-cancel-certificate-correction"
-                >
-                  Anuluj
-                </Button>
+                >{tr("Anuluj")}</Button>
               </>
             )}
 
@@ -877,9 +863,7 @@ export function CertificateSection({
                 onClick={handleStartCorrection}
                 data-testid="button-edit-certificate-name"
               >
-                <Pencil size={17} />
-                Popraw dane (pozostała 1 zmiana)
-              </Button>
+                <Pencil size={17} />{tr("Popraw dane (pozostała 1 zmiana)")}</Button>
             )}
 
             <Button
@@ -889,9 +873,7 @@ export function CertificateSection({
               onClick={handleDownloadPng}
               data-testid="button-download-certificate"
             >
-              <Download size={18} />
-              Pobierz PNG
-            </Button>
+              <Download size={18} />{tr("Pobierz PNG")}</Button>
             <Button
               type="button"
               variant="secondary"
@@ -899,9 +881,7 @@ export function CertificateSection({
               onClick={handlePrintPdf}
               data-testid="button-print-certificate"
             >
-              <Printer size={18} />
-              Drukuj / PDF
-            </Button>
+              <Printer size={18} />{tr("Drukuj / PDF")}</Button>
             {hasIssued && linkedInUrl ? (
               <a
                 href={linkedInUrl}
@@ -912,9 +892,7 @@ export function CertificateSection({
               >
                 <span className="linkedin-mark" aria-hidden="true">
                   in
-                </span>
-                Dodaj do LinkedIn
-                <ExternalLink size={15} aria-hidden="true" />
+                </span>{tr("Dodaj do LinkedIn")}<ExternalLink size={15} aria-hidden="true" />
               </a>
             ) : (
               <button
@@ -925,9 +903,7 @@ export function CertificateSection({
               >
                 <span className="linkedin-mark" aria-hidden="true">
                   in
-                </span>
-                Dodaj do LinkedIn
-                <ExternalLink size={15} aria-hidden="true" />
+                </span>{tr("Dodaj do LinkedIn")}<ExternalLink size={15} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -942,31 +918,18 @@ export function CertificateSection({
           {!hasIssued ? (
             <>
               <Lock size={18} aria-hidden="true" />
-              <span>
-                Pobieranie PNG, zapis do PDF i dodanie do LinkedIn odblokują się
-                po wpisaniu imienia i nazwiska oraz kliknięciu „Wystaw
-                certyfikat”.
-              </span>
+              <span>{tr("Pobieranie PNG, zapis do PDF i dodanie do LinkedIn odblokują się po wpisaniu imienia i nazwiska oraz kliknięciu „Wystaw certyfikat”.")}</span>
             </>
           ) : isPermanentlyLocked ? (
             <>
               <Lock size={18} aria-hidden="true" />
-              <span>
-                Certyfikat wystawiony ostatecznie dla:{' '}
-                <strong>{issuedName}</strong>. Limit korekt (1/1) został
-                wykorzystany — możesz pobierać ten certyfikat dowolną liczbę
-                razy. Aby wystawić certyfikat na inne dane, ukończ nową
-                symulację.
-              </span>
+              <span>{tr("Certyfikat wystawiony ostatecznie dla:")}{' '}
+                <strong>{issuedName}</strong>{tr(". Limit korekt (1/1) został wykorzystany — możesz pobierać ten certyfikat dowolną liczbę razy. Aby wystawić certyfikat na inne dane, ukończ nową symulację.")}</span>
             </>
           ) : (
             <>
               <CheckCircle2 size={18} aria-hidden="true" />
-              <span>
-                Certyfikat wystawiony dla: <strong>{issuedName}</strong>. Możesz
-                pobierać go dowolną liczbę razy jako PNG, PDF lub dodać do
-                LinkedIn. W razie literówki przysługuje 1 jednorazowa korekta.
-              </span>
+              <span>{tr("Certyfikat wystawiony dla: ")}<strong>{issuedName}</strong>{tr(". Możesz pobierać go dowolną liczbę razy jako PNG, PDF lub dodać do LinkedIn. W razie literówki przysługuje 1 jednorazowa korekta.")}</span>
             </>
           )}
         </div>
@@ -978,24 +941,24 @@ export function CertificateSection({
       >
         <span className="cert-preview-pill">
           {!hasIssued
-            ? 'Podgląd roboczy'
+            ? tr("Podgląd roboczy")
             : isEditingCorrection
-              ? 'Podgląd poprawki'
+              ? tr("Podgląd poprawki")
               : 'Certyfikat wystawiony'}
         </span>
         <span className="cert-preview-caption">
           {!hasIssued
-            ? 'Podgląd aktualizuje się na żywo — kliknij „Wystaw certyfikat”, aby zatwierdzić dane i odblokować eksport.'
+            ? tr("Podgląd aktualizuje się na żywo — kliknij „Wystaw certyfikat”, aby zatwierdzić dane i odblokować eksport.")
             : isEditingCorrection
-              ? `Pobierane pliki i link LinkedIn dotyczą aktualnie wystawionego certyfikatu (${issuedName}) do czasu zapisania poprawki.`
-              : `Wszystkie eksporty (PNG, PDF, LinkedIn) zostaną wygenerowane dla: ${issuedName}.`}
+              ? tr("Pobierane pliki i link LinkedIn dotyczą aktualnie wystawionego certyfikatu ({0}) do czasu zapisania poprawki.", (issuedName))
+              : tr("Wszystkie eksporty (PNG, PDF, LinkedIn) zostaną wygenerowane dla: {0}.", (issuedName))}
         </span>
       </div>
 
       <article
         ref={sheetRef}
         className="cert-sheet"
-        aria-label={`Certyfikat ukończenia kursu ${COMPANY_NAME} dla ${previewName}`}
+        aria-label={tr("Certyfikat ukończenia kursu {0} dla {1}", (COMPANY_NAME), (previewName))}
         data-testid="certificate-preview"
       >
         <div className="cert-sheet-grid" aria-hidden="true" />
@@ -1010,44 +973,42 @@ export function CertificateSection({
                 </span>
                 <span className="cert-company-name">{COMPANY_NAME}</span>
               </div>
-              <span className="cert-pill">CYBERBEZPIECZEŃSTWO · 2026</span>
+              <span className="cert-pill">{tr("CYBERBEZPIECZEŃSTWO · 2026")}</span>
             </div>
 
             <div className="cert-headline">
-              <span className="cert-kicker">CERTYFIKAT UKOŃCZENIA KURSU</span>
-              <h3>Potwierdzenie zdobytych kompetencji</h3>
+              <span className="cert-kicker">{tr("CERTYFIKAT UKOŃCZENIA KURSU")}</span>
+              <h3>{tr("Potwierdzenie zdobytych kompetencji")}</h3>
             </div>
 
             <div className="cert-recipient-block">
-              <span className="cert-recipient-label">Niniejszym potwierdza się, że</span>
+              <span className="cert-recipient-label">{tr("Niniejszym potwierdza się, że")}</span>
               <div className="cert-recipient-name" data-testid="certificate-recipient-name">
                 {previewName}
               </div>
             </div>
 
             <p className="cert-confirmation-text">
-              {confirmationLead} <strong>{courseTitle}</strong> organizowany przez firmę{' '}
-              <strong>{COMPANY_NAME}</strong>, potwierdzając umiejętność rozpoznawania podejrzanych
-              nadawców, fałszywych linków oraz prób wyłudzenia danych.
-            </p>
+              {confirmationLead} <strong>{courseTitle}</strong>{tr(" organizowany przez firmę")}{' '}
+              <strong>{COMPANY_NAME}</strong>{tr(", potwierdzając umiejętność rozpoznawania podejrzanych nadawców, fałszywych linków oraz prób wyłudzenia danych.")}</p>
 
-            <div className="cert-tags" aria-label="Zakres szkolenia">
-              <span>Wykrywanie phishingu</span>
-              <span>Bezpieczeństwo e-mail</span>
-              <span>Higiena cyfrowa</span>
+            <div className="cert-tags" aria-label={tr("Zakres szkolenia")}>
+              <span>{tr("Wykrywanie phishingu")}</span>
+              <span>{tr("Bezpieczeństwo e-mail")}</span>
+              <span>{tr("Higiena cyfrowa")}</span>
             </div>
 
             <div className="cert-meta-row">
               <div>
-                <span>Wystawca</span>
+                <span>{tr("Wystawca")}</span>
                 <strong>{COMPANY_NAME}</strong>
               </div>
               <div>
-                <span>Data ukończenia</span>
+                <span>{tr("Data ukończenia")}</span>
                 <strong>{issueDate}</strong>
               </div>
               <div>
-                <span>Numer certyfikatu</span>
+                <span>{tr("Numer certyfikatu")}</span>
                 <strong className="cert-code" data-testid="certificate-code">
                   {previewCertCode}
                 </strong>
@@ -1057,8 +1018,8 @@ export function CertificateSection({
 
           <div className="cert-seal-column" aria-hidden="true">
             <div className="cert-orbit">
-              <span className="cert-orbit-tag cert-orbit-tag-top">BEZPIECZNA POCZTA</span>
-              <span className="cert-orbit-tag cert-orbit-tag-bottom">UKOŃCZONO</span>
+              <span className="cert-orbit-tag cert-orbit-tag-top">{tr("BEZPIECZNA POCZTA")}</span>
+              <span className="cert-orbit-tag cert-orbit-tag-bottom">{tr("UKOŃCZONO")}</span>
               <div className="cert-hex-badge">
                 <div className="cert-hex-inner">
                   <ShieldCheck size={34} strokeWidth={2.2} />

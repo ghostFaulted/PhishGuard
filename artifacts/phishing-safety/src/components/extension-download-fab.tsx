@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Download, Laptop, LoaderCircle, Monitor, Puzzle, ShieldCheck, Terminal } from 'lucide-react';
 import { Modal } from '@/components/phishguard-ui';
@@ -40,22 +41,22 @@ const PLATFORM_CONFIGS: Record<PlatformId, PlatformConfig> = {
     id: 'windows',
     label: 'Windows',
     eyebrow: 'Windows · Chrome, Microsoft Edge i Firefox',
-    lead: 'Sprawdzaj podejrzane wiadomości lokalnie w Gmailu i Outlooku w swojej przeglądarce na Windows.',
+    lead: tr("Sprawdzaj podejrzane wiadomości lokalnie w Gmailu i Outlooku w swojej przeglądarce na Windows."),
     downloads: [
       {
         id: 'win-chromium',
-        label: 'Pobierz dla Chrome i Edge',
+        label: tr("Pobierz dla Chrome i Edge"),
         filename: 'phishguard-extension.zip',
         variant: 'primary',
       },
       {
         id: 'win-firefox',
-        label: 'Pobierz dla Firefox',
+        label: tr("Pobierz dla Firefox"),
         filename: 'phishguard-extension-firefox.zip',
         variant: 'secondary',
       },
     ],
-    copyHeading: 'Adres strony rozszerzeń',
+    copyHeading: tr("Adres strony rozszerzeń"),
     copyTargets: [
       { id: 'chrome', label: 'Google Chrome', value: 'chrome://extensions' },
       { id: 'edge', label: 'Microsoft Edge', value: 'edge://extensions' },
@@ -63,38 +64,38 @@ const PLATFORM_CONFIGS: Record<PlatformId, PlatformConfig> = {
     ],
     steps: [
       {
-        title: 'Pobierz i rozpakuj archiwum',
-        detail: 'Kliknij prawym przyciskiem myszy na pobrany plik ZIP i wybierz „Wyodrębnij wszystkie...” do stałego folderu (np. w Dokumentach).',
+        title: tr("Pobierz i rozpakuj archiwum"),
+        detail: tr("Kliknij prawym przyciskiem myszy na pobrany plik ZIP i wybierz „Wyodrębnij wszystkie...” do stałego folderu (np. w Dokumentach)."),
       },
       {
-        title: 'Otwórz stronę rozszerzeń',
-        detail: 'Skopiuj adres dla Chrome, Edge lub Firefox powyżej i wklej go w pasek adresu nowej karty (Ctrl+V, potem Enter).',
+        title: tr("Otwórz stronę rozszerzeń"),
+        detail: tr("Skopiuj adres dla Chrome, Edge lub Firefox powyżej i wklej go w pasek adresu nowej karty (Ctrl+V, potem Enter)."),
       },
       {
-        title: 'Chrome / Edge: włącz „Tryb dewelopera” i załaduj folder',
-        detail: 'Włącz przełącznik „Tryb dewelopera”, kliknij „Załaduj rozpakowane” i wskaż rozpakowany folder z plikiem manifest.json.',
+        title: tr("Chrome / Edge: włącz „Tryb dewelopera” i załaduj folder"),
+        detail: tr("Włącz przełącznik „Tryb dewelopera”, kliknij „Załaduj rozpakowane” i wskaż rozpakowany folder z plikiem manifest.json."),
       },
       {
-        title: 'Firefox: wczytaj dodatek jednym kliknięciem',
-        detail: 'Na stronie about:debugging kliknij „Wczytaj tymczasowy dodatek...” i wskaż pobrany plik phishguard-extension-firefox.zip lub manifest.json.',
+        title: tr("Firefox: wczytaj dodatek jednym kliknięciem"),
+        detail: tr("Na stronie about:debugging kliknij „Wczytaj tymczasowy dodatek...” i wskaż pobrany plik phishguard-extension-firefox.zip lub manifest.json."),
       },
       {
-        title: 'Przypnij ikonę i odśwież Gmaila lub Outlooka (F5)',
-        detail: 'Przypnij ikonę PhishGuard do paska przeglądarki i odśwież kartę poczty. Przy zwykłych mailach zobaczysz plakietkę „N”, a przy podejrzanych — baner ostrzegawczy.',
+        title: tr("Przypnij ikonę i odśwież Gmaila lub Outlooka (F5)"),
+        detail: tr("Przypnij ikonę PhishGuard do paska przeglądarki i odśwież kartę poczty. Przy zwykłych mailach zobaczysz plakietkę „N”, a przy podejrzanych — baner ostrzegawczy."),
       },
     ],
     videoFile: 'phishguard-install-windows.mp4',
-    videoAriaLabel: 'Film instruktażowy instalacji wtyczki PhishGuard w systemie Windows',
+    videoAriaLabel: tr("Film instruktażowy instalacji wtyczki PhishGuard w systemie Windows"),
   },
   apple: {
     id: 'apple',
     label: 'Apple',
     eyebrow: 'Apple macOS · Safari (oraz Chrome, Edge, Firefox)',
-    lead: 'Zainstaluj wtyczkę PhishGuard w Apple Safari na macOS lub wybierz gotową paczkę dla Chrome, Edge albo Firefox na Macu.',
+    lead: tr("Zainstaluj wtyczkę PhishGuard w Apple Safari na macOS lub wybierz gotową paczkę dla Chrome, Edge albo Firefox na Macu."),
     downloads: [
       {
         id: 'apple-safari',
-        label: 'Pobierz dla Safari (macOS)',
+        label: tr("Pobierz dla Safari (macOS)"),
         filename: 'phishguard-extension-safari.zip',
         variant: 'primary',
       },
@@ -111,11 +112,11 @@ const PLATFORM_CONFIGS: Record<PlatformId, PlatformConfig> = {
         variant: 'secondary',
       },
     ],
-    copyHeading: 'Przydatne skróty i adresy dla macOS',
+    copyHeading: tr("Przydatne skróty i adresy dla macOS"),
     copyTargets: [
       {
         id: 'safari-cmd',
-        label: 'Safari — konwerter Xcode (opcjonalnie w Terminalu)',
+        label: tr("Safari — konwerter Xcode (opcjonalnie w Terminalu)"),
         value: 'xcrun safari-web-extension-converter ./web-extension --app-name "PhishGuard"',
       },
       {
@@ -126,79 +127,79 @@ const PLATFORM_CONFIGS: Record<PlatformId, PlatformConfig> = {
     ],
     steps: [
       {
-        title: 'Pobierz i rozpakuj phishguard-extension-safari.zip',
-        detail: 'W Finderze otwórz folder Pobrane i kliknij dwukrotnie pobrany plik ZIP — macOS automatycznie go rozpakuje.',
+        title: tr("Pobierz i rozpakuj phishguard-extension-safari.zip"),
+        detail: tr("W Finderze otwórz folder Pobrane i kliknij dwukrotnie pobrany plik ZIP — macOS automatycznie go rozpakuje."),
       },
       {
-        title: 'Uruchom plik zainstaluj-w-safari.command',
-        detail: 'Kliknij dwukrotnie zainstaluj-w-safari.command (wymaga bezpłatnego Xcode z App Store). Jeśli macOS zapyta o zgodę, kliknij prawym przyciskiem → Otwórz.',
+        title: tr("Uruchom plik zainstaluj-w-safari.command"),
+        detail: tr("Kliknij dwukrotnie zainstaluj-w-safari.command (wymaga bezpłatnego Xcode z App Store). Jeśli macOS zapyta o zgodę, kliknij prawym przyciskiem → Otwórz."),
       },
       {
-        title: 'Kliknij Uruchom (▶) w oknie Xcode',
-        detail: 'W otwartym oknie Xcode kliknij przycisk trójkąta ▶ w lewym górnym rogu, aby zbudować i zarejestrować rozszerzenie PhishGuard w Safari.',
+        title: tr("Kliknij Uruchom (▶) w oknie Xcode"),
+        detail: tr("W otwartym oknie Xcode kliknij przycisk trójkąta ▶ w lewym górnym rogu, aby zbudować i zarejestrować rozszerzenie PhishGuard w Safari."),
       },
       {
-        title: 'Włącz rozszerzenie w ustawieniach Safari',
-        detail: 'Otwórz Safari → Ustawienia → Zaawansowane → zaznacz „Pokazuj funkcje dla deweloperów stron”, w menu Deweloper wybierz „Zezwól na niepodpisane rozszerzenia”, a następnie w Ustawienia → Rozszerzenia zaznacz PhishGuard.',
+        title: tr("Włącz rozszerzenie w ustawieniach Safari"),
+        detail: tr("Otwórz Safari → Ustawienia → Zaawansowane → zaznacz „Pokazuj funkcje dla deweloperów stron”, w menu Deweloper wybierz „Zezwól na niepodpisane rozszerzenia”, a następnie w Ustawienia → Rozszerzenia zaznacz PhishGuard."),
       },
       {
-        title: 'Odśwież Gmaila lub Outlooka (⌘R)',
-        detail: 'Zezwól rozszerzeniu na dostęp do mail.google.com lub Outlooka i odśwież kartę poczty, aby zobaczyć status i ostrzeżenia PhishGuard.',
+        title: tr("Odśwież Gmaila lub Outlooka (⌘R)"),
+        detail: tr("Zezwól rozszerzeniu na dostęp do mail.google.com lub Outlooka i odśwież kartę poczty, aby zobaczyć status i ostrzeżenia PhishGuard."),
       },
     ],
     videoFile: 'phishguard-install-apple.mp4',
-    videoAriaLabel: 'Film instruktażowy instalacji wtyczki PhishGuard w Apple Safari na macOS',
+    videoAriaLabel: tr("Film instruktażowy instalacji wtyczki PhishGuard w Apple Safari na macOS"),
   },
   linux: {
     id: 'linux',
     label: 'Linux',
     eyebrow: 'Linux · Chrome, Chromium, Brave, Edge i Firefox',
-    lead: 'Sprawdzaj podejrzane wiadomości lokalnie w Gmailu i Outlooku w przeglądarkach opartych na Chromium lub w Firefoxie na systemie Linux.',
+    lead: tr("Sprawdzaj podejrzane wiadomości lokalnie w Gmailu i Outlooku w przeglądarkach opartych na Chromium lub w Firefoxie na systemie Linux."),
     downloads: [
       {
         id: 'linux-chromium',
-        label: 'Pobierz dla Chrome / Chromium / Brave / Edge',
+        label: tr("Pobierz dla Chrome / Chromium / Brave / Edge"),
         filename: 'phishguard-extension.zip',
         variant: 'primary',
       },
       {
         id: 'linux-firefox',
-        label: 'Pobierz dla Firefox (Linux)',
+        label: tr("Pobierz dla Firefox (Linux)"),
         filename: 'phishguard-extension-firefox.zip',
         variant: 'secondary',
       },
     ],
-    copyHeading: 'Adres strony rozszerzeń i rozpakowanie',
+    copyHeading: tr("Adres strony rozszerzeń i rozpakowanie"),
     copyTargets: [
       { id: 'linux-chrome', label: 'Chrome / Chromium / Brave', value: 'chrome://extensions' },
       { id: 'linux-edge', label: 'Microsoft Edge (Linux)', value: 'edge://extensions' },
       { id: 'linux-firefox', label: 'Mozilla Firefox (Linux)', value: 'about:debugging#/runtime/this-firefox' },
-      { id: 'linux-unzip', label: 'Rozpakowanie w terminalu', value: 'unzip ~/Pobrane/phishguard-extension.zip -d ~/phishguard-extension' },
+      { id: 'linux-unzip', label: tr("Rozpakowanie w terminalu"), value: 'unzip ~/Pobrane/phishguard-extension.zip -d ~/phishguard-extension' },
     ],
     steps: [
       {
-        title: 'Pobierz i rozpakuj archiwum ZIP',
-        detail: 'W menedżerze plików kliknij prawym przyciskiem pobrany plik ZIP i wybierz „Wypakuj tutaj” lub użyj polecenia unzip powyżej, aby zapisać folder na stałe (np. ~/phishguard-extension).',
+        title: tr("Pobierz i rozpakuj archiwum ZIP"),
+        detail: tr("W menedżerze plików kliknij prawym przyciskiem pobrany plik ZIP i wybierz „Wypakuj tutaj” lub użyj polecenia unzip powyżej, aby zapisać folder na stałe (np. ~/phishguard-extension)."),
       },
       {
-        title: 'Otwórz stronę rozszerzeń w przeglądarce',
-        detail: 'Skopiuj adres dla Chrome/Chromium, Edge lub Firefox powyżej i wklej go w pasek adresu nowej karty (Ctrl+V, Enter).',
+        title: tr("Otwórz stronę rozszerzeń w przeglądarce"),
+        detail: tr("Skopiuj adres dla Chrome/Chromium, Edge lub Firefox powyżej i wklej go w pasek adresu nowej karty (Ctrl+V, Enter)."),
       },
       {
-        title: 'Chrome / Chromium / Brave / Edge: włącz „Tryb dewelopera” i załaduj katalog',
-        detail: 'Włącz przełącznik „Tryb dewelopera”, kliknij „Załaduj rozpakowane” i wskaż rozpakowany katalog zawierający plik manifest.json.',
+        title: tr("Chrome / Chromium / Brave / Edge: włącz „Tryb dewelopera” i załaduj katalog"),
+        detail: tr("Włącz przełącznik „Tryb dewelopera”, kliknij „Załaduj rozpakowane” i wskaż rozpakowany katalog zawierający plik manifest.json."),
       },
       {
-        title: 'Firefox: wczytaj dodatek tymczasowo',
-        detail: 'Na stronie about:debugging kliknij „Wczytaj tymczasowy dodatek...” i wskaż pobrany plik phishguard-extension-firefox.zip lub rozpakowany plik manifest.json.',
+        title: tr("Firefox: wczytaj dodatek tymczasowo"),
+        detail: tr("Na stronie about:debugging kliknij „Wczytaj tymczasowy dodatek...” i wskaż pobrany plik phishguard-extension-firefox.zip lub rozpakowany plik manifest.json."),
       },
       {
-        title: 'Przypnij ikonę i odśwież Gmaila lub Outlooka (F5)',
-        detail: 'Przypnij ikonę PhishGuard do paska narzędzi przeglądarki i odśwież kartę poczty. Przy zwykłych mailach zobaczysz plakietkę „N”, a przy podejrzanych — baner ostrzegawczy.',
+        title: tr("Przypnij ikonę i odśwież Gmaila lub Outlooka (F5)"),
+        detail: tr("Przypnij ikonę PhishGuard do paska narzędzi przeglądarki i odśwież kartę poczty. Przy zwykłych mailach zobaczysz plakietkę „N”, a przy podejrzanych — baner ostrzegawczy."),
       },
     ],
     videoFile: 'phishguard-install-linux.mp4',
-    videoAriaLabel: 'Film instruktażowy instalacji wtyczki PhishGuard w systemie Linux',
+    videoAriaLabel: tr("Film instruktażowy instalacji wtyczki PhishGuard w systemie Linux"),
   },
 };
 
@@ -285,7 +286,7 @@ export function ExtensionDownloadFab() {
       document.body.removeChild(link);
       window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
     } catch {
-      setDownloadError('Nie udało się pobrać paczki. Spróbuj ponownie za chwilę.');
+      setDownloadError(tr("Nie udało się pobrać paczki. Spróbuj ponownie za chwilę."));
     } finally {
       setDownloadingId(null);
     }
@@ -302,7 +303,7 @@ export function ExtensionDownloadFab() {
       setCopyStatusMessage(`Skopiowano ${target.value} dla ${target.label}.`);
     } else {
       setCopiedId(null);
-      setCopyStatusMessage(`Nie udało się skopiować automatycznie. Zaznacz ręcznie ${target.value}.`);
+      setCopyStatusMessage(tr("Nie udało się skopiować automatycznie. Zaznacz ręcznie {0}.", (target.value)));
     }
 
     resetTimerRef.current = window.setTimeout(() => {
@@ -322,31 +323,29 @@ export function ExtensionDownloadFab() {
           type="button"
           className="extension-fab"
           onClick={() => setOpen(true)}
-          aria-label="Pobierz wtyczkę PhishGuard do Chrome, Edge, Firefox i Safari"
+          aria-label={tr("Pobierz wtyczkę PhishGuard do Chrome, Edge, Firefox i Safari")}
           aria-haspopup="dialog"
           aria-expanded={open}
-          title="Pobierz wtyczkę PhishGuard"
+          title={tr("Pobierz wtyczkę PhishGuard")}
           data-testid="button-extension-fab"
         >
           <Puzzle size={24} strokeWidth={2.1} aria-hidden="true" />
         </button>
-        <span className="extension-fab-tooltip" aria-hidden="true">
-          Wtyczka do poczty
-        </span>
+        <span className="extension-fab-tooltip" aria-hidden="true">{tr("Wtyczka do poczty")}</span>
       </div>
 
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Wtyczka PhishGuard do poczty"
+        title={tr("Wtyczka PhishGuard do poczty")}
         className="extension-modal-panel"
-        closeLabel="Zamknij"
+        closeLabel={tr("Zamknij")}
       >
         <div className="extension-modal-body" data-testid="extension-install-modal">
           <div
             className="extension-platform-tabs"
             role="tablist"
-            aria-label="Wybierz system operacyjny"
+            aria-label={tr("Wybierz system operacyjny")}
           >
             <button
               type="button"
@@ -402,9 +401,7 @@ export function ExtensionDownloadFab() {
             >
               {downloadingId === primaryDownload.id ? (
                 <>
-                  <LoaderCircle size={18} className="detector-spinner" aria-hidden="true" />
-                  Przygotowywanie paczki...
-                </>
+                  <LoaderCircle size={18} className="detector-spinner" aria-hidden="true" />{tr("Przygotowywanie paczki...")}</>
               ) : (
                 <>
                   <Download size={18} aria-hidden="true" />
@@ -426,9 +423,7 @@ export function ExtensionDownloadFab() {
                   >
                     {downloadingId === option.id ? (
                       <>
-                        <LoaderCircle size={16} className="detector-spinner" aria-hidden="true" />
-                        Pobieranie...
-                      </>
+                        <LoaderCircle size={16} className="detector-spinner" aria-hidden="true" />{tr("Pobieranie...")}</>
                     ) : (
                       <>
                         <Download size={16} aria-hidden="true" />
@@ -467,14 +462,10 @@ export function ExtensionDownloadFab() {
                     >
                       {isCopied ? (
                         <>
-                          <Check size={15} aria-hidden="true" />
-                          Skopiowano
-                        </>
+                          <Check size={15} aria-hidden="true" />{tr("Skopiowano")}</>
                       ) : (
                         <>
-                          <Copy size={15} aria-hidden="true" />
-                          Kopiuj
-                        </>
+                          <Copy size={15} aria-hidden="true" />{tr("Kopiuj")}</>
                       )}
                     </button>
                   </div>
@@ -487,7 +478,7 @@ export function ExtensionDownloadFab() {
           </section>
 
           <section className="extension-section" aria-labelledby="extension-steps-heading">
-            <h3 id="extension-steps-heading">Instrukcja instalacji krok po kroku</h3>
+            <h3 id="extension-steps-heading">{tr("Instrukcja instalacji krok po kroku")}</h3>
             <ol className="extension-steps">
               {config.steps.map((step, index) => (
                 <li key={step.title} className="extension-step">
@@ -505,7 +496,7 @@ export function ExtensionDownloadFab() {
 
           {guideVideoUrl && (
             <section className="extension-section" aria-labelledby="extension-video-heading">
-              <h3 id="extension-video-heading">Film instruktażowy ({config.label})</h3>
+              <h3 id="extension-video-heading">{tr("Film instruktażowy (")}{config.label})</h3>
               <div className="extension-video-card">
                 <video
                   key={platform}
@@ -516,9 +507,7 @@ export function ExtensionDownloadFab() {
                   preload="metadata"
                   aria-label={config.videoAriaLabel}
                   data-testid="video-extension-install-guide"
-                >
-                  Twoja przeglądarka nie obsługuje odtwarzania wideo MP4.
-                </video>
+                >{tr("Twoja przeglądarka nie obsługuje odtwarzania wideo MP4.")}</video>
               </div>
             </section>
           )}
@@ -526,10 +515,8 @@ export function ExtensionDownloadFab() {
           <div className="extension-privacy" data-testid="extension-privacy-note">
             <ShieldCheck size={19} aria-hidden="true" />
             <div>
-              <strong>Pełna prywatność — działanie lokalne</strong>
-              <p>
-                Rozszerzenie analizuje wyłącznie aktualnie otwartą wiadomość lokalnie w przeglądarce. Nie łączy kont pocztowych (brak OAuth i API) i nie wysyła treści e-maili na żadne serwery.
-              </p>
+              <strong>{tr("Pełna prywatność — działanie lokalne")}</strong>
+              <p>{tr("Rozszerzenie analizuje wyłącznie aktualnie otwartą wiadomość lokalnie w przeglądarce. Nie łączy kont pocztowych (brak OAuth i API) i nie wysyła treści e-maili na żadne serwery.")}</p>
             </div>
           </div>
         </div>

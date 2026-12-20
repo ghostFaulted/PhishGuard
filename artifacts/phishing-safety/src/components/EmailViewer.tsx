@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 import { useEffect, useState } from 'react';
 import {
   Archive,
@@ -135,11 +136,11 @@ function renderWithHighlight(value: string, flagPart?: string, highlight?: boole
 }
 
 const ACTION_STATUS_LABELS: Record<GmailActionType, string> = {
-  report: 'Zgłoszono wiadomość',
-  archive: 'Zaakceptowano jako bezpieczną',
-  delete: 'Usunięto wiadomość',
-  verify: 'Zweryfikowano innym kanałem',
-  'click-link': 'Kliknięto link w wiadomości',
+  report: tr("Zgłoszono wiadomość"),
+  archive: tr("Zaakceptowano jako bezpieczną"),
+  delete: tr("Usunięto wiadomość"),
+  verify: tr("Zweryfikowano innym kanałem"),
+  'click-link': tr("Kliknięto link w wiadomości"),
 };
 
 export function EmailViewer({
@@ -231,10 +232,10 @@ export function EmailViewer({
     if (mode === 'tutorial') {
       const label =
         action === 'report'
-          ? '„Zgłoś” zgłasza podejrzaną wiadomość.'
+          ? tr("„Zgłoś” zgłasza podejrzaną wiadomość.")
           : action === 'archive'
-            ? '„Zaakceptuj” oznacza wiadomość jako bezpieczną.'
-            : 'W ćwiczeniach ten przycisk usuwa wiadomość.';
+            ? tr("„Zaakceptuj” oznacza wiadomość jako bezpieczną.")
+            : tr("W ćwiczeniach ten przycisk usuwa wiadomość.");
       setTutorialToolbarHint(label);
       return;
     }
@@ -270,20 +271,19 @@ export function EmailViewer({
       data-testid="zone-verify"
     >
       <PhoneCall size={18} aria-hidden="true" />
-      <span>Weryfikuj kontakt</span>
+      <span>{tr("Weryfikuj kontakt")}</span>
     </button>;
 
   const verificationResult = hasTool('verification') && verifyOpen && (
       <aside aria-live="polite" className="gmail-verify-drawer" data-testid="verify-details">
         <div className="gmail-verify-head">
           <strong>
-            <PhoneCall size={15} aria-hidden="true" /> Weryfikacja kontaktu
-          </strong>
+            <PhoneCall size={15} aria-hidden="true" />{tr(" Weryfikacja kontaktu")}</strong>
           <button
             type="button"
             className="gmail-drawer-close"
             onClick={() => setVerifyOpen(false)}
-            aria-label="Zamknij panel weryfikacji"
+            aria-label={tr("Zamknij panel weryfikacji")}
           >
             <X size={15} aria-hidden="true" />
           </button>
@@ -306,22 +306,22 @@ export function EmailViewer({
   return (
     <div className={frameClasses} data-testid={`email-viewer-${email.id}`}>
       {hasTool('folders') && (
-      <aside className="gmail-sidebar" aria-label="Foldery poczty">
+      <aside className="gmail-sidebar" aria-label={tr("Foldery poczty")}>
         <div className={`gmail-folder${activeFolder === 'inbox' ? ' is-active' : ''}`}>
           <Inbox size={16} aria-hidden="true" />
-          <span>Odebrane</span>
+          <span>{tr("Odebrane")}</span>
           {activeFolder === 'inbox' && selectedAction !== 'delete' && (
             <span className="gmail-folder-count">1</span>
           )}
         </div>
         <div className={`gmail-folder${activeFolder === 'spam' ? ' is-active is-spam' : ''}`}>
           <ShieldAlert size={16} aria-hidden="true" />
-          <span>Spam / Zgłoszone</span>
+          <span>{tr("Spam / Zgłoszone")}</span>
           {activeFolder === 'spam' && <span className="gmail-folder-count">1</span>}
         </div>
         <div className={`gmail-folder${activeFolder === 'archive' ? ' is-active' : ''}`}>
           <Archive size={16} aria-hidden="true" />
-          <span>Archiwum</span>
+          <span>{tr("Archiwum")}</span>
           {activeFolder === 'archive' && <span className="gmail-folder-count">1</span>}
         </div>
       </aside>
@@ -329,13 +329,13 @@ export function EmailViewer({
 
       <div className="gmail-main">
         {hasTool('actions') && toolbarActions.length > 0 && (
-        <div className="gmail-toolbar" role="toolbar" aria-label="Akcje wiadomości">
+        <div className="gmail-toolbar" role="toolbar" aria-label={tr("Akcje wiadomości")}>
           <div className="gmail-toolbar-actions">
             {toolbarActions.map((action) => {
               const actionContent = {
-                archive: { label: 'Zaakceptuj', icon: <ShieldCheck size={16} aria-hidden="true" />, className: '' },
-                report: { label: 'Zgłoś', icon: <ShieldAlert size={16} aria-hidden="true" />, className: ' is-report' },
-                delete: { label: 'Usuń', icon: <Trash2 size={16} aria-hidden="true" />, className: '' },
+                archive: { label: tr("Zaakceptuj"), icon: <ShieldCheck size={16} aria-hidden="true" />, className: '' },
+                report: { label: tr("Zgłoś"), icon: <ShieldAlert size={16} aria-hidden="true" />, className: ' is-report' },
+                delete: { label: tr("Usuń"), icon: <Trash2 size={16} aria-hidden="true" />, className: '' },
               } as const;
               const content = actionContent[action];
               const targetClass = action === 'report' && isTarget('report') ? ' is-coachmark-target' : '';
@@ -412,10 +412,10 @@ export function EmailViewer({
                     className={`gmail-sender-toggle${isTarget('sender') ? ' is-coachmark-target' : ''}${activatedZones.sender ? ' is-inspected' : ''}${showRedFlags && email.senderFlagPart ? ' is-flagged' : ''}`}
                     onClick={handleSenderToggle}
                     aria-expanded={showSenderDetails}
-                    aria-label="Pokaż szczegóły nadawcy"
+                    aria-label={tr("Pokaż szczegóły nadawcy")}
                     data-testid="zone-sender"
                   >
-                    <span>do mnie</span>
+                    <span>{tr("do mnie")}</span>
                     <ChevronDown
                       size={15}
                       aria-hidden="true"
@@ -432,7 +432,7 @@ export function EmailViewer({
                 >
                   <dl className="gmail-meta-list">
                     <div>
-                      <dt>od:</dt>
+                      <dt>{tr("od:")}</dt>
                       <dd>
                         {email.senderName}{' '}
                         &lt;
@@ -445,7 +445,7 @@ export function EmailViewer({
                       </dd>
                     </div>
                     <div>
-                      <dt>do:</dt>
+                      <dt>{tr("do:")}</dt>
                       <dd>{email.recipient}</dd>
                     </div>
                     {(email.replyTo || training) && (
@@ -461,7 +461,7 @@ export function EmailViewer({
                       </div>
                     )}
                     <div>
-                      <dt>data:</dt>
+                      <dt>{tr("data:")}</dt>
                       <dd>{email.date}</dd>
                     </div>
                   </dl>
@@ -491,8 +491,7 @@ export function EmailViewer({
                 <div className="gmail-voice-card" data-testid="voice-note">
                   <div className="gmail-voice-top">
                     <div className="gmail-voice-info">
-                      <strong>{email.voiceNote.title}</strong> · {email.voiceNote.durationLabel} · Wiadomość głosowa
-                    </div>
+                      <strong>{email.voiceNote.title}</strong> · {email.voiceNote.durationLabel}{tr(" · Wiadomość głosowa")}</div>
                     <div className="gmail-waveform" aria-hidden="true">
                       <span /><span /><span /><span /><span />
                     </div>
@@ -500,8 +499,7 @@ export function EmailViewer({
 
                   <div className="gmail-transcript" data-testid="voice-transcript">
                     <div className="gmail-transcript-label">
-                      <Volume2 size={13} aria-hidden="true" /> Transkrypcja
-                    </div>
+                      <Volume2 size={13} aria-hidden="true" />{tr(" Transkrypcja")}</div>
                     <p>{email.voiceNote.transcript}</p>
                   </div>
                 </div>
@@ -557,7 +555,7 @@ export function EmailViewer({
                           </span>
                           <span className="gmail-attachment-text">
                             <strong>{attachment.displayName}</strong>
-                            <span>{attachment.size}{!training && ' · Podgląd metadanych'}</span>
+                            <span>{attachment.size}{!training && tr(" · Podgląd metadanych")}</span>
                           </span>
                         </button>
 
@@ -568,7 +566,7 @@ export function EmailViewer({
                           >
                             {training ? attachment.explanation : (
                               <div className="gmail-attachment-realname">
-                                <strong>Pełna nazwa pliku: </strong>
+                                <strong>{tr("Pełna nazwa pliku: ")}</strong>
                                 {renderWithHighlight(attachment.realName, highlightPart, revealHints && attachment.isSuspicious)}
                               </div>
                             )}
@@ -612,7 +610,7 @@ export function EmailViewer({
             ) : (
               <div className="gmail-url-status-placeholder">
                 <Lock size={13} aria-hidden="true" />
-                <span>Najedź lub stuknij link, aby zobaczyć prawdziwy adres URL.</span>
+                <span>{tr("Najedź lub stuknij link, aby zobaczyć prawdziwy adres URL.")}</span>
               </div>
             )}
           </div>
@@ -620,7 +618,7 @@ export function EmailViewer({
       </div>
 
       {!training && (hasTool('verification') || (hasTool('glossary') && onOpenGlossary)) && (
-      <aside className="gmail-right-rail" aria-label="Narzędzia pomocnicze">
+      <aside className="gmail-right-rail" aria-label={tr("Narzędzia pomocnicze")}>
         {verifyButton}
 
         {hasTool('glossary') && onOpenGlossary && (
@@ -631,7 +629,7 @@ export function EmailViewer({
             data-testid="gmail-open-glossary"
           >
             <BookOpen size={18} aria-hidden="true" />
-            <span>Słowniczek</span>
+            <span>{tr("Słowniczek")}</span>
           </button>
         )}
       </aside>

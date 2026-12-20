@@ -1,3 +1,4 @@
+import { tr, trDisplay } from "../lib/i18n";
 import React from "react";
 import type {
   MailAnalysis,
@@ -18,10 +19,10 @@ import {
 } from "lucide-react";
 
 export const FIELD_LABELS: Record<MailField, string> = {
-  displayName: "Nazwa nadawcy",
-  emailAddress: "Adres nadawcy",
-  subject: "Temat",
-  body: "Treść wiadomości",
+  displayName: tr("Nazwa nadawcy"),
+  emailAddress: tr("Adres nadawcy"),
+  subject: tr("Temat"),
+  body: tr("Treść wiadomości"),
 };
 
 export type Scores = {
@@ -50,22 +51,22 @@ const VERDICT_COPY: Record<
   { label: string; headline: string; summary: string }
 > = {
   low: {
-    label: "Niskie ryzyko",
-    headline: "Wiadomość wygląda bezpiecznie",
+    label: tr("Niskie ryzyko"),
+    headline: tr("Wiadomość wygląda bezpiecznie"),
     summary:
-      "Nie wykryliśmy wyraźnych oznak phishingu, jednak zawsze sprawdź, czy spodziewałeś się tej wiadomości.",
+      tr("Nie wykryliśmy wyraźnych oznak phishingu, jednak zawsze sprawdź, czy spodziewałeś się tej wiadomości."),
   },
   medium: {
-    label: "Średnie ryzyko",
-    headline: "Wiadomość budzi wątpliwości",
+    label: tr("Średnie ryzyko"),
+    headline: tr("Wiadomość budzi wątpliwości"),
     summary:
-      "Zauważyliśmy elementy wymagające ostrożności — zanim klikniesz lub odpowiesz, zweryfikuj nadawcę.",
+      tr("Zauważyliśmy elementy wymagające ostrożności — zanim klikniesz lub odpowiesz, zweryfikuj nadawcę."),
   },
   high: {
-    label: "Wysokie ryzyko",
-    headline: "Prawdopodobna próba oszustwa",
+    label: tr("Wysokie ryzyko"),
+    headline: tr("Prawdopodobna próba oszustwa"),
     summary:
-      "Ta wiadomość ma wyraźne cechy phishingu. Nie klikaj linków, nie pobieraj załączników i nie podawaj danych.",
+      tr("Ta wiadomość ma wyraźne cechy phishingu. Nie klikaj linków, nie pobieraj załączników i nie podawaj danych."),
   },
 };
 
@@ -74,7 +75,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function parseModel(data: unknown): ModelData {
-  if (!isRecord(data)) throw new Error("Nieprawidłowa odpowiedź modelu.");
+  if (!isRecord(data)) throw new Error(tr("Nieprawidłowa odpowiedź modelu."));
   const rawScores = isRecord(data.scores) ? data.scores : data;
   const legitimate = rawScores.legitimate;
   const spam = rawScores.spam;
@@ -87,7 +88,7 @@ export function parseModel(data: unknown): ModelData {
       (v) => Number.isFinite(v) && v >= 0 && v <= 1,
     )
   ) {
-    throw new Error("Nieprawidłowe wyniki modelu.");
+    throw new Error(tr("Nieprawidłowe wyniki modelu."));
   }
   return {
     scores: { legitimate, spam, fraud },
@@ -116,32 +117,32 @@ export function describeAiAssessment(
   if (modelFraudLevel === "high" || scores.fraud >= 0.8) {
     return {
       tone: "high",
-      label: "Wysokie ryzyko oszustwa",
+      label: tr("Wysokie ryzyko oszustwa"),
       summary:
-        "Model AI ocenił język i treść tej wiadomości jako bardzo zbliżone do prób phishingu.",
+        tr("Model AI ocenił język i treść tej wiadomości jako bardzo zbliżone do prób phishingu."),
     };
   }
   if (modelFraudLevel === "medium" || scores.fraud >= 0.55) {
     return {
       tone: "medium",
-      label: "Podejrzany styl treści",
+      label: tr("Podejrzany styl treści"),
       summary:
-        "Model AI dostrzegł w treści cechy mogące wskazywać na próbę wyłudzenia.",
+        tr("Model AI dostrzegł w treści cechy mogące wskazywać na próbę wyłudzenia."),
     };
   }
   if (scores.spam >= 0.55) {
     return {
       tone: "medium",
-      label: "Treść przypomina spam",
+      label: tr("Treść przypomina spam"),
       summary:
-        "Model AI sklasyfikował treść głównie jako niechcianą wiadomość reklamową (spam).",
+        tr("Model AI sklasyfikował treść głównie jako niechcianą wiadomość reklamową (spam)."),
     };
   }
   return {
     tone: "low",
-    label: "Treść wygląda naturalnie",
+    label: tr("Treść wygląda naturalnie"),
     summary:
-      "Model AI nie wykrył w samej treści wyraźnych cech phishingu ani spamu.",
+      tr("Model AI nie wykrył w samej treści wyraźnych cech phishingu ani spamu."),
   };
 }
 
@@ -192,7 +193,7 @@ export function Report({
       ? [
           {
             key: "fraud",
-            label: "Oszustwo (phishing)",
+            label: tr("Oszustwo (phishing)"),
             percent: formatScorePercent(model.data.scores.fraud),
             testId: "ai-score-fraud",
           },
@@ -204,7 +205,7 @@ export function Report({
           },
           {
             key: "legitimate",
-            label: "Wiarygodna treść",
+            label: tr("Wiarygodna treść"),
             percent: formatScorePercent(model.data.scores.legitimate),
             testId: "ai-score-legitimate",
           },
@@ -239,7 +240,7 @@ export function Report({
         <div
           className="mail-risk-bar"
           role="progressbar"
-          aria-label={`Wskaźnik ryzyka: ${verdict.label}`}
+          aria-label={tr("Wskaźnik ryzyka: {0}", (verdict.label))}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={riskPercent}
@@ -264,7 +265,7 @@ export function Report({
                 className="mail-spin"
                 aria-hidden="true"
               />
-              <span>Trwa dodatkowa analiza treści AI…</span>
+              <span>{tr("Trwa dodatkowa analiza treści AI…")}</span>
             </div>
           )}
 
@@ -274,7 +275,7 @@ export function Report({
               data-testid="model-status-error"
             >
               <AlertTriangle size={15} aria-hidden="true" />
-              <span>{model.message}</span>
+              <span>{trDisplay(model.message)}</span>
               {onRetryModel && (
                 <button
                   type="button"
@@ -282,8 +283,7 @@ export function Report({
                   onClick={onRetryModel}
                   data-testid="button-retry-model"
                 >
-                  <RefreshCw size={13} aria-hidden="true" /> Ponów
-                </button>
+                  <RefreshCw size={13} aria-hidden="true" />{tr(" Ponów")}</button>
               )}
             </div>
           )}
@@ -296,14 +296,14 @@ export function Report({
               <Lock size={14} aria-hidden="true" />
               <span>
                 {model.reason === "empty_body"
-                  ? "Ocena na podstawie nadawcy i tematu (brak treści)."
-                  : "Sprawdzono wyłącznie lokalnie w przeglądarce."}
+                  ? tr("Ocena na podstawie nadawcy i tematu (brak treści).")
+                  : tr("Sprawdzono wyłącznie lokalnie w przeglądarce.")}
               </span>
             </div>
           )}
 
           {model.kind === "ready" && (
-            <span className="sr-only">Analiza treści AI zakończona.</span>
+            <span className="sr-only">{tr("Analiza treści AI zakończona.")}</span>
           )}
         </div>
       </section>
@@ -318,14 +318,12 @@ export function Report({
           <div className="mail-ai-head">
             <div className="mail-ai-title-group">
               <h3 id="ai-analysis-heading">
-                <Sparkles size={17} aria-hidden="true" /> Analiza treści AI
-              </h3>
+                <Sparkles size={17} aria-hidden="true" />{tr(" Analiza treści AI")}</h3>
               <span
                 className="mail-ai-done-badge"
                 data-testid="model-status-ready"
               >
-                <CheckCircle2 size={12} aria-hidden="true" /> Zakończono
-              </span>
+                <CheckCircle2 size={12} aria-hidden="true" />{tr(" Zakończono")}</span>
             </div>
             <span
               className={`mail-ai-verdict-pill is-${aiAssessment.tone}`}
@@ -376,10 +374,7 @@ export function Report({
               data-testid="model-truncated-notice"
             >
               <Info size={14} aria-hidden="true" />
-              <span>
-                Wiadomość była bardzo długa — AI oceniło jej początek, a reguły
-                cały tekst.
-              </span>
+              <span>{tr("Wiadomość była bardzo długa — AI oceniło jej początek, a reguły cały tekst.")}</span>
             </div>
           )}
         </section>
@@ -393,19 +388,15 @@ export function Report({
       >
         <div className="mail-section-head">
           <h3 id="signals-heading">
-            <ShieldAlert size={18} aria-hidden="true" /> Wykryte sygnały (
-            {warningCount})
+            <ShieldAlert size={18} aria-hidden="true" />{tr(" Wykryte sygnały (")}{warningCount})
           </h3>
           {report.signals.length > 0 && (
-            <span className="mail-section-hint">Kliknij, aby podświetlić</span>
+            <span className="mail-section-hint">{tr("Kliknij, aby podświetlić")}</span>
           )}
         </div>
 
         {warningCount === 0 ? (
-          <p className="mail-empty-signals" data-testid="no-signals-note">
-            Nie wykryliśmy podejrzanych wzorców w adresie nadawcy, linkach ani
-            treści wiadomości.
-          </p>
+          <p className="mail-empty-signals" data-testid="no-signals-note">{tr("Nie wykryliśmy podejrzanych wzorców w adresie nadawcy, linkach ani treści wiadomości.")}</p>
         ) : (
           <ul className="mail-signal-list">
             {showAiOnlyWarning && (
@@ -415,20 +406,16 @@ export function Report({
                   data-testid="signal-item-ai-wording"
                 >
                   <div className="mail-signal-top">
-                    <strong>Podejrzany charakter treści</strong>
+                    <strong>{tr("Podejrzany charakter treści")}</strong>
                     <span
                       className={`mail-severity-tag is-${report.risk.modelFraudLevel}`}
                     >
                       {report.risk.modelFraudLevel === "high"
-                        ? "Mocny sygnał"
-                        : "Ostrożność"}
+                        ? tr("Mocny sygnał")
+                        : tr("Ostrożność")}
                     </span>
                   </div>
-                  <p>
-                    Analiza językowa wykryła sformułowania typowe dla wiadomości
-                    oszukańczych, mimo braku oczywistych błędów w linkach czy
-                    adresie nadawcy.
-                  </p>
+                  <p>{tr("Analiza językowa wykryła sformułowania typowe dla wiadomości oszukańczych, mimo braku oczywistych błędów w linkach czy adresie nadawcy.")}</p>
                 </div>
               </li>
             )}
@@ -445,16 +432,16 @@ export function Report({
                     data-testid={`signal-item-${signal.id}`}
                   >
                     <div className="mail-signal-top">
-                      <strong>{signal.title}</strong>
+                      <strong>{trDisplay(signal.title)}</strong>
                       <span
                         className={`mail-severity-tag is-${signal.severity}`}
                       >
                         {signal.evidence === "strong-indicator"
-                          ? "Mocny sygnał"
-                          : "Ostrożność"}
+                          ? tr("Mocny sygnał")
+                          : tr("Ostrożność")}
                       </span>
                     </div>
-                    <p>{signal.explanation}</p>
+                    <p>{trDisplay(signal.explanation)}</p>
                     {signal.highlights.length > 0 && (
                       <div className="mail-signal-fragments">
                         {signal.highlights.map((h, index) => (
@@ -478,7 +465,7 @@ export function Report({
       {/* 4. Krótkie zastrzeżenie */}
       <p className="mail-note" role="note" data-testid="safety-disclaimer">
         <ShieldCheck size={15} aria-hidden="true" />
-        <span>Wynik jest wskazówką, nie gwarancją bezpieczeństwa.</span>
+        <span>{tr("Wynik jest wskazówką, nie gwarancją bezpieczeństwa.")}</span>
       </p>
     </div>
   );

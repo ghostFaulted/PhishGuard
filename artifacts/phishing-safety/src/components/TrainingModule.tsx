@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -402,8 +403,8 @@ export function TrainingModule() {
           value={progressPercent}
           label={
             isSummary
-              ? 'Szkolenie ukończone'
-              : `Postęp szkolenia: krok ${progress.stepIndex + 1} z ${totalSteps}`
+              ? tr("Szkolenie ukończone")
+              : tr("Postęp szkolenia: krok {0} z {1}", (progress.stepIndex + 1), (totalSteps))
           }
         />
       </div>
@@ -453,31 +454,28 @@ export function TrainingModule() {
               >
                 <div className="training-feedback-head">
                   <span className={`training-feedback-badge is-${activeFeedback.tone}`}>
-                    {activeFeedback.tone === 'recommended' ? '✓ Poprawna reakcja' : '✕ Zmień decyzję'}
+                    {activeFeedback.tone === 'recommended' ? '✓ Poprawna reakcja' : tr("✕ Zmień decyzję")}
                   </span>
                   {stepDone && (
                     <span className="training-feedback-badge">
-                      {isSafeExample ? 'Bezpieczna wiadomość' : 'Zagrożenie'}
+                      {isSafeExample ? tr("Bezpieczna wiadomość") : tr("Zagrożenie")}
                     </span>
                   )}
                 </div>
                 <strong className="training-feedback-title">{activeFeedback.verdictTitle}</strong>
                 <p className="training-feedback-explanation">{activeFeedback.explanation}</p>
                 <p className="training-feedback-explanation">
-                  <strong>Zasada:</strong> {TRAINING_SUMMARY_LINES[progress.stepIndex]}
+                  <strong>{tr("Zasada:")}</strong> {TRAINING_SUMMARY_LINES[progress.stepIndex]}
                 </p>
               </div>
             )}
 
             <div className="training-footer-nav">
               {currentStep.kind === 'action' && !stepDone && (
-                <span className="training-nav-hint" data-testid="training-nav-hint">
-                  Wybierz u góry „Zaakceptuj” lub „Zgłoś”.
-                </span>
+                <span className="training-nav-hint" data-testid="training-nav-hint">{tr("Wybierz u góry „Zaakceptuj” lub „Zgłoś”.")}</span>
               )}
               {requiredAttachmentCount > 0 && (
-                <span className="training-nav-hint" data-testid="training-nav-hint">
-                  Załącznik: {inspectedAttachmentCount}/{requiredAttachmentCount}
+                <span className="training-nav-hint" data-testid="training-nav-hint">{tr("Załącznik: ")}{inspectedAttachmentCount}/{requiredAttachmentCount}
                 </span>
               )}
 
@@ -489,9 +487,7 @@ export function TrainingModule() {
                   disabled={progress.stepIndex === 0}
                   data-testid="button-training-back"
                 >
-                  <ArrowLeft size={16} aria-hidden="true" />
-                  Wstecz
-                </Button>
+                  <ArrowLeft size={16} aria-hidden="true" />{tr("Wstecz")}</Button>
 
                 {progress.stepIndex < totalSteps - 1 ? (
                   <Button
@@ -499,9 +495,7 @@ export function TrainingModule() {
                     onClick={() => goToStep(progress.stepIndex + 1)}
                     disabled={!stepDone}
                     data-testid="button-training-next"
-                  >
-                    Dalej
-                    <ArrowRight size={16} aria-hidden="true" />
+                  >{tr("Dalej")}<ArrowRight size={16} aria-hidden="true" />
                   </Button>
                 ) : (
                   <Button
@@ -509,9 +503,7 @@ export function TrainingModule() {
                     onClick={goToSummary}
                     disabled={!stepDone}
                     data-testid="button-training-finish"
-                  >
-                    Podsumowanie
-                    <ArrowRight size={16} aria-hidden="true" />
+                  >{tr("Podsumowanie")}<ArrowRight size={16} aria-hidden="true" />
                   </Button>
                 )}
               </div>
@@ -519,7 +511,7 @@ export function TrainingModule() {
           </>
         ) : (
           <div className="training-summary-card" data-testid="training-summary">
-            <h2 className="training-summary-title">Wyćwiczone techniki obrony</h2>
+            <h2 className="training-summary-title">{tr("Wyćwiczone techniki obrony")}</h2>
             <ul className="training-summary-list">
               {TRAINING_SUMMARY_LINES.map((line, idx) => (
                 <li key={idx}>
@@ -530,17 +522,14 @@ export function TrainingModule() {
             </ul>
 
             <div className="training-summary-actions">
-              <Button href="/symulacja" data-testid="link-go-to-simulation">
-                Przejdź do Testu <ArrowRight size={18} aria-hidden="true" />
+              <Button href="/symulacja" data-testid="link-go-to-simulation">{tr("Przejdź do Testu ")}<ArrowRight size={18} aria-hidden="true" />
               </Button>
               <Button
                 variant="secondary"
                 onClick={handleRestart}
                 data-testid="button-restart-training"
               >
-                <RotateCcw size={16} aria-hidden="true" />
-                Powtórz szkolenie
-              </Button>
+                <RotateCcw size={16} aria-hidden="true" />{tr("Powtórz szkolenie")}</Button>
             </div>
           </div>
         )}

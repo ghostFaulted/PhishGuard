@@ -40,8 +40,8 @@ test("shows AI analysis summary and score breakdown even when local rules also d
 
   assert.match(html, /data-testid="ai-analysis-summary"/);
   assert.match(html, /data-testid="model-status-ready"/);
-  assert.match(html, /Zakończono/);
-  assert.match(html, /Wysokie ryzyko oszustwa/);
+  assert.match(html, /Completed/);
+  assert.match(html, /High risk of fraud/);
   assert.match(html, /data-testid="ai-score-fraud"[^>]*>[\s\S]*?87%/);
   assert.match(html, /data-testid="ai-score-spam"[^>]*>[\s\S]*?8%/);
   assert.match(html, /data-testid="ai-score-legitimate"[^>]*>[\s\S]*?5%/);
@@ -73,10 +73,10 @@ test("shows AI analysis summary and truncation notice when message was truncated
   );
 
   assert.match(html, /data-testid="ai-analysis-summary"/);
-  assert.match(html, /Treść wygląda naturalnie/);
+  assert.match(html, /The content looks natural/);
   assert.match(html, /data-testid="ai-score-legitimate"[^>]*>[\s\S]*?90%/);
   assert.match(html, /data-testid="model-truncated-notice"/);
-  assert.match(html, /AI oceniło jej początek/);
+  assert.match(html, /AI assessed the beginning/);
 });
 
 test("shows AI-only warning alongside AI summary when local rules found no signals but AI flagged fraud", () => {
@@ -126,7 +126,7 @@ test("preserves error state with retry button and hides AI summary when model fa
   );
 
   assert.match(html, /data-testid="model-status-error"/);
-  assert.match(html, /Analiza AI przekroczyła limit czasu/);
+  assert.match(html, /AI analysis exceeded the time limit/);
   assert.match(html, /data-testid="button-retry-model"/);
   assert.doesNotMatch(html, /data-testid="ai-analysis-summary"/);
 });
@@ -149,7 +149,7 @@ test("preserves local-only and empty-body notices and hides AI summary", () => {
   );
 
   assert.match(localHtml, /data-testid="model-status-local"/);
-  assert.match(localHtml, /Sprawdzono wyłącznie lokalnie w przeglądarce/);
+  assert.match(localHtml, /Only checked locally in the browser/);
   assert.doesNotMatch(localHtml, /data-testid="ai-analysis-summary"/);
 
   const emptyBodyHtml = renderToStaticMarkup(
@@ -161,7 +161,7 @@ test("preserves local-only and empty-body notices and hides AI summary", () => {
     }),
   );
 
-  assert.match(emptyBodyHtml, /Ocena na podstawie nadawcy i tematu/);
+  assert.match(emptyBodyHtml, /Assessment based on sender and subject/);
   assert.doesNotMatch(emptyBodyHtml, /data-testid="ai-analysis-summary"/);
 });
 
@@ -183,7 +183,7 @@ test("shows pending indicator and hides AI summary while AI analysis is running"
   );
 
   assert.match(html, /data-testid="model-status-pending"/);
-  assert.match(html, /Trwa dodatkowa analiza treści AI/);
+  assert.match(html, /Additional AI content analysis is underway/);
   assert.doesNotMatch(html, /data-testid="ai-analysis-summary"/);
 });
 

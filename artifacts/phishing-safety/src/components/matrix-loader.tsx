@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 import { useEffect, useRef, useState } from 'react';
 import { Eye, ShieldCheck } from 'lucide-react';
 
@@ -148,7 +149,7 @@ export function MatrixLoader() {
       className={`matrix-loader${phase === 'fading' ? ' is-fading' : ''}`}
       role="status"
       aria-live="polite"
-      aria-label="Ładowanie strony PhishGuard"
+      aria-label={tr("Ładowanie strony PhishGuard")}
       data-testid="matrix-loader"
     >
       <canvas ref={canvasRef} className="matrix-loader-canvas" aria-hidden="true" />
@@ -160,13 +161,13 @@ export function MatrixLoader() {
           </span>
           <div>
             <strong>PhishGuard</strong>
-            <span>CYBERBEZPIECZEŃSTWO POCZTY</span>
+            <span>{tr("CYBERBEZPIECZEŃSTWO POCZTY")}</span>
           </div>
         </div>
 
         <div className="matrix-loader-status">
           <ShieldCheck size={17} aria-hidden="true" />
-          <span>Inicjalizacja środowiska ochrony... {progress}%</span>
+          <span>{tr("Inicjalizacja środowiska ochrony... ")}{progress}%</span>
         </div>
 
         <div className="matrix-loader-bar" aria-hidden="true">
@@ -178,9 +179,7 @@ export function MatrixLoader() {
           className="matrix-loader-skip"
           onClick={() => setPhase('done')}
           data-testid="button-skip-loader"
-        >
-          Pomiń animację
-        </button>
+        >{tr("Pomiń animację")}</button>
       </div>
     </div>
   );
