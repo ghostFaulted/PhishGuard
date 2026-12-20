@@ -12,3 +12,5 @@ export {
   formatSimulationScenariosCsv,
   type ExportSimulationScenariosCsvResult,
 } from "./export-simulation-scenarios-csv";
+
+export { localizeSimulationScenario, type SimulationLocale } from "./simulation-locales";
