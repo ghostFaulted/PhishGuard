@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,32 +12,34 @@
         <div class="brand-mark" aria-hidden="true">P</div>
         <div>
           <h1>PhishGuard</h1>
-          <p>Lokalna kontrola poczty</p>
+          <p data-i18n="Lokalna kontrola poczty">Local email checks</p>
         </div>
+        <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch to Polish" title="Switch to Polish" aria-pressed="false">EN</button>
       </header>
 
       <section id="status" class="status status-neutral" aria-live="polite">
-        <p class="provider" id="provider">Sprawdzam bieżącą kartę…</p>
-        <h2 id="risk-title">Odczytuję wynik</h2>
+        <p class="provider" id="provider" data-i18n="Sprawdzam bieżącą kartę…">Checking the current tab…</p>
+        <h2 id="risk-title" data-i18n="Odczytuję wynik">Loading result</h2>
         <p id="risk-score" class="score"></p>
       </section>
 
       <section class="reasons" aria-labelledby="reasons-title">
-        <h2 id="reasons-title">Co warto wiedzieć</h2>
-        <ul id="reason-list"><li>Wynik pojawi się po rozpoznaniu otwartej wiadomości.</li></ul>
+        <h2 id="reasons-title" data-i18n="Co warto wiedzieć">What to know</h2>
+        <ul id="reason-list"><li data-i18n="Wynik pojawi się po rozpoznaniu otwartej wiadomości.">The result will appear once an open email is recognized.</li></ul>
       </section>
 
       <section class="next-steps" aria-labelledby="next-title">
-        <h2 id="next-title">Co zrobić teraz</h2>
-        <p id="recommendation">Nie klikaj, dopóki PhishGuard nie sprawdzi widocznej wiadomości.</p>
+        <h2 id="next-title" data-i18n="Co zrobić teraz">What to do now</h2>
+        <p id="recommendation" data-i18n="Nie klikaj, dopóki PhishGuard nie sprawdzi widocznej wiadomości.">Do not click until PhishGuard checks the visible message.</p>
       </section>
 
-      <nav class="actions" aria-label="Działania PhishGuard">
-        <a class="primary-action" href="https://project-ideas-landing-page.replit.app/#training" target="_blank" rel="noopener noreferrer">Otwórz szkolenie PhishGuard</a>
-        <button id="open-options" type="button">Ustawienia i prywatność</button>
+      <nav class="actions" aria-label="PhishGuard actions" data-i18n-aria="Działania PhishGuard">
+        <a class="primary-action" href="https://project-ideas-landing-page.replit.app/#training" target="_blank" rel="noopener noreferrer" data-i18n="Otwórz szkolenie PhishGuard">Open PhishGuard training</a>
+        <button id="open-options" type="button" data-i18n="Ustawienia i prywatność">Settings and privacy</button>
       </nav>
-      <p class="privacy-note">Treść wiadomości jest analizowana lokalnie i nie jest zapisywana.</p>
+      <p class="privacy-note" data-i18n="Treść wiadomości jest analizowana lokalnie i nie jest zapisywana.">Message content is analyzed locally and is not stored.</p>
     </main>
+    <script src="i18n.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

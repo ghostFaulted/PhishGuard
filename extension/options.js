@@ -1,5 +1,8 @@
 "use strict";
 
+const i18n = globalThis.PGI18n;
+let language = "en";
+const t = (key, ...values) => i18n.t(language, key, ...values);
 const defaults = {
   enabled: true,
   sensitivity: "standard",
@@ -10,7 +13,7 @@ const form = document.getElementById("settings-form");
 const status = document.getElementById("save-status");
 
 function showStatus(message, isError = false) {
-  status.textContent = message;
+  status.textContent = i18n.display(language, message);
   status.classList.toggle("is-error", isError);
 }
 
@@ -28,6 +31,11 @@ function normalizeDomain(value) {
   }
   return candidate.replace(/\.$/, "");
 }
+
+i18n.bindLanguageToggle(document, chrome, next => {
+  language = next;
+  status.textContent = "";
+}, lang => showStatus(i18n.t(lang, "Nie udało się zapisać języka."), true));
 
 chrome.storage.local.get(defaults, (settings) => {
   if (chrome.runtime.lastError) {

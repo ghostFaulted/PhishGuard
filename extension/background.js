@@ -1,24 +1,30 @@
 "use strict";
 
+if (typeof importScripts === "function" && !globalThis.PGI18n) importScripts("i18n.js");
+const i18n = globalThis.PGI18n;
+let language = "en";
+const t = key => i18n.t(language, key);
+
 const tabStates = new Map();
 const DEFAULT_SETTINGS = {
   enabled: true,
   sensitivity: "standard",
   trustedDomains: [],
   notifications: true,
+  language: "en",
 };
 
 function setBadge(tabId, state) {
   const level = state?.risk?.level;
-  const badge = level === "high" ? "WYS" : level === "medium" ? "ŚR" : level === "low" ? "N" : "";
+  const badge = level === "high" ? t("WYS") : level === "medium" ? t("ŚR") : level === "low" ? t("N") : "";
   const color = level === "high" ? "#a51f2d" : level === "medium" ? "#a65b00" : "#17734f";
   chrome.action.setBadgeText({ tabId, text: badge });
   if (badge) chrome.action.setBadgeBackgroundColor({ tabId, color });
   chrome.action.setTitle({
     tabId,
     title: level
-      ? `PhishGuard: ryzyko ${level === "high" ? "wysokie" : level === "medium" ? "średnie" : "niskie"}`
-      : "PhishGuard — brak rozpoznanej wiadomości",
+      ? t(level === "high" ? "PhishGuard: wysokie ryzyko" : level === "medium" ? "PhishGuard: średnie ryzyko" : "PhishGuard: niskie ryzyko")
+      : t("PhishGuard — brak rozpoznanej wiadomości"),
   });
 }
 
@@ -43,25 +49,31 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       : null,
   };
   tabStates.set(tabId, state);
-  setBadge(tabId, state);
-
   const highRiskStarted = state.risk?.level === "high" && previous?.risk?.level !== "high";
-  if (highRiskStarted) {
-    chrome.storage.local.get(DEFAULT_SETTINGS, (settings) => {
-      if (chrome.runtime.lastError || settings.notifications === false || settings.enabled === false) return;
+  chrome.storage.local.get(DEFAULT_SETTINGS, (settings) => {
+      const storageError = chrome.runtime.lastError;
+      if (!storageError) language = i18n.language(settings.language);
+      if (!tabStates.has(tabId)) return;
+      setBadge(tabId, tabStates.get(tabId));
+      if (storageError || !highRiskStarted || tabStates.get(tabId)?.risk?.level !== "high" || settings.notifications === false || settings.enabled === false) return;
       chrome.notifications.create(`phishguard-high-${tabId}`, {
         type: "basic",
         iconUrl: chrome.runtime.getURL("icons/icon128.png"),
-        title: "PhishGuard: wysokie ryzyko",
-        message: "Wiadomość zawiera mocne sygnały ostrzegawcze. Nie otwieraj linków ani załączników.",
+        title: t("PhishGuard: wysokie ryzyko"),
+        message: t("Wiadomość zawiera mocne sygnały ostrzegawcze. Nie otwieraj linków ani załączników."),
         priority: 1,
       }, () => {
         void chrome.runtime.lastError;
       });
-    });
-  }
+  });
   sendResponse?.({ ok: true });
   return false;
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !changes.language) return;
+  language = i18n.language(changes.language.newValue);
+  for (const [tabId, state] of tabStates) setBadge(tabId, state);
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
@@ -71,7 +83,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 function clearTabState(tabId) {
   tabStates.delete(tabId);
   chrome.action.setBadgeText({ tabId, text: "" });
-  chrome.action.setTitle({ tabId, title: "PhishGuard — otwórz wiadomość, aby ją sprawdzić" });
+  chrome.action.setTitle({ tabId, title: t("PhishGuard — otwórz wiadomość, aby ją sprawdzić") });
 }
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {

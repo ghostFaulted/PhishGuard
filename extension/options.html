@@ -1,62 +1,64 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ustawienia PhishGuard</title>
+    <title data-i18n="Ustawienia PhishGuard">PhishGuard settings</title>
     <link rel="stylesheet" href="options.css">
   </head>
   <body>
     <main class="settings">
-      <header>
-        <p class="eyebrow">PhishGuard · rozszerzenie poczty</p>
-        <h1>Ustawienia</h1>
-        <p class="intro">Wybierz, jak rozszerzenie ma sprawdzać widoczne wiadomości w Gmailu i Outlooku.</p>
+      <header class="settings-header">
+        <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch to Polish" title="Switch to Polish" aria-pressed="false">EN</button>
+        <p class="eyebrow" data-i18n="PhishGuard · rozszerzenie poczty">PhishGuard · email extension</p>
+        <h1 data-i18n="Ustawienia">Settings</h1>
+        <p class="intro" data-i18n="Wybierz, jak rozszerzenie ma sprawdzać widoczne wiadomości w Gmailu i Outlooku.">Choose how the extension checks visible emails in Gmail and Outlook.</p>
       </header>
 
       <form id="settings-form">
         <fieldset>
-          <legend>Działanie</legend>
+          <legend data-i18n="Działanie">Behavior</legend>
           <label class="toggle-row">
-            <span><strong>Włącz lokalną analizę</strong><small>Wyłączenie usuwa ostrzeżenia i zatrzymuje sprawdzanie.</small></span>
+            <span><strong data-i18n="Włącz lokalną analizę">Enable local analysis</strong><small data-i18n="Wyłączenie usuwa ostrzeżenia i zatrzymuje sprawdzanie.">Disabling removes warnings and stops checks.</small></span>
             <input id="enabled" name="enabled" type="checkbox">
           </label>
           <label class="toggle-row">
-            <span><strong>Powiadomienia systemowe</strong><small>Powiadom tylko po wykryciu wysokiego ryzyka.</small></span>
+            <span><strong data-i18n="Powiadomienia systemowe">System notifications</strong><small data-i18n="Powiadom tylko po wykryciu wysokiego ryzyka.">Notify only when high risk is detected.</small></span>
             <input id="notifications" name="notifications" type="checkbox">
           </label>
         </fieldset>
 
         <fieldset>
-          <legend>Czułość</legend>
-          <label for="sensitivity">Próg ostrzeżeń</label>
+          <legend data-i18n="Czułość">Sensitivity</legend>
+          <label for="sensitivity" data-i18n="Próg ostrzeżeń">Warning threshold</label>
           <select id="sensitivity" name="sensitivity">
-            <option value="low">Niższa — mniej ostrzeżeń</option>
-            <option value="standard">Standardowa — domyślna</option>
-            <option value="high">Wyższa — więcej ostrzeżeń</option>
+            <option value="low" data-i18n="Niższa — mniej ostrzeżeń">Lower — fewer warnings</option>
+            <option value="standard" data-i18n="Standardowa — domyślna">Standard — default</option>
+            <option value="high" data-i18n="Wyższa — więcej ostrzeżeń">Higher — more warnings</option>
           </select>
-          <p class="hint">Czułość zmienia próg oceny, nie reguły analizatora PhishGuard.</p>
+          <p class="hint" data-i18n="Czułość zmienia próg oceny, nie reguły analizatora PhishGuard.">Sensitivity changes the warning threshold, not the PhishGuard analysis rules.</p>
         </fieldset>
 
         <fieldset>
-          <legend>Zaufane domeny</legend>
-          <label for="trusted-domains">Jedna domena w wierszu</label>
+          <legend data-i18n="Zaufane domeny">Trusted domains</legend>
+          <label for="trusted-domains" data-i18n="Jedna domena w wierszu">One domain per line</label>
           <textarea id="trusted-domains" name="trustedDomains" rows="5" spellcheck="false" placeholder="example.com&#10;firma.pl"></textarea>
-          <p class="hint">Sygnały przypisane do tej domeny i jej subdomen nie podnoszą wyniku. Inne przesłanki nadal są sprawdzane.</p>
+          <p class="hint" data-i18n="Sygnały przypisane do tej domeny i jej subdomen nie podnoszą wyniku. Inne przesłanki nadal są sprawdzane.">Signals associated with this domain and its subdomains do not raise the score. Other indicators are still checked.</p>
         </fieldset>
 
         <section class="privacy" aria-labelledby="privacy-title">
-          <h2 id="privacy-title">Prywatność i ograniczenia</h2>
-          <p>Analiza działa w przeglądarce. Treść wiadomości, nadawca, temat, linki i nazwy załączników nie są wysyłane ani zapisywane w ustawieniach. Rozszerzenie nie łączy się z kontem pocztowym ani nie używa API Gmaila lub Outlooka.</p>
-          <p>Sprawdzane są tylko widoczne, otwarte wiadomości i nazwy widocznych załączników. Zawartość plików i zamknięte wiadomości nie są odczytywane. Zmiany interfejsów poczty mogą czasowo uniemożliwić rozpoznanie wiadomości.</p>
+          <h2 id="privacy-title" data-i18n="Prywatność i ograniczenia">Privacy and limitations</h2>
+          <p data-i18n="Analiza działa w przeglądarce. Treść wiadomości, nadawca, temat, linki i nazwy załączników nie są wysyłane ani zapisywane w ustawieniach. Rozszerzenie nie łączy się z kontem pocztowym ani nie używa API Gmaila lub Outlooka.">Analysis runs in your browser. Message content, sender, subject, links and attachment names are neither sent nor stored in settings. The extension does not connect to your mail account or use Gmail or Outlook APIs.</p>
+          <p data-i18n="Sprawdzane są tylko widoczne, otwarte wiadomości i nazwy widocznych załączników. Zawartość plików i zamknięte wiadomości nie są odczytywane. Zmiany interfejsów poczty mogą czasowo uniemożliwić rozpoznanie wiadomości.">Only visible, open messages and visible attachment names are checked. File contents and closed messages are not read. Changes to email interfaces may temporarily prevent message recognition.</p>
         </section>
 
         <div class="form-actions">
-          <button class="save-button" type="submit">Zapisz ustawienia</button>
+          <button class="save-button" type="submit" data-i18n="Zapisz ustawienia">Save settings</button>
           <p id="save-status" role="status" aria-live="polite"></p>
         </div>
       </form>
     </main>
+    <script src="i18n.js"></script>
     <script src="options.js"></script>
   </body>
 </html>
