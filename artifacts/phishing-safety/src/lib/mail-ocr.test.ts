@@ -187,7 +187,7 @@ test("runServerOcrWithFallback automatically falls back to browser OCR on 503 an
     assert.equal(browserCalled, true);
     assert.equal(result, browserResult);
     assert.ok(
-      progressUpdates.some((u) => u.label.includes("przeglądarce")),
+      progressUpdates.some((u) => u.label.includes("browser")),
       "should report browser OCR fallback status",
     );
   }

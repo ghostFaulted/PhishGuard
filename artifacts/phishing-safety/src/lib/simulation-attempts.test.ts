@@ -195,9 +195,15 @@ test('formatNextAttemptUnlock formats Polish relative and day/time output', () =
   const laterToday = new Date(2026, 11, 18, 15, 30, 0).getTime();
   const tomorrow = new Date(2026, 11, 19, 10, 0, 0).getTime();
 
-  const todayFormatted = formatNextAttemptUnlock(laterToday, now);
+  const todayFormatted = formatNextAttemptUnlock(laterToday, now, "pl");
   assert.match(todayFormatted, /^dzisiaj o 15:30 \(za 5 godz\. 30 min\)$/);
 
-  const tomorrowFormatted = formatNextAttemptUnlock(tomorrow, now);
+  const tomorrowFormatted = formatNextAttemptUnlock(tomorrow, now, "pl");
   assert.match(tomorrowFormatted, /^jutro o 10:00 \(za 24 godz\.\)$/);
+});
+
+test('formatNextAttemptUnlock defaults to English', () => {
+  const now = new Date(2026, 11, 18, 10, 0, 0).getTime();
+  const later = new Date(2026, 11, 18, 15, 30, 0).getTime();
+  assert.equal(formatNextAttemptUnlock(later, now), 'today at 15:30 (in 5h 30m)');
 });
