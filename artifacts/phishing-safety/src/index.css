@@ -1630,3 +1630,6 @@ html.light body {
     transition-duration: .01ms !important;
   }
 }
+
+.language-toggle { font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+@media (max-width: 380px) { .nav-actions { gap: 5px; } .nav-actions .icon-button { width: 35px; height: 35px; } }
