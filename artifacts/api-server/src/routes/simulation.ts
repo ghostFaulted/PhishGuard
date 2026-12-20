@@ -6,7 +6,12 @@ import {
   EvaluateSimulationSessionResponse,
   GetSimulationSessionResponse,
 } from "@workspace/api-zod";
-import { db, simulationScenariosTable, type SimulationScenario } from "@workspace/db";
+import {
+  db,
+  localizeSimulationScenario,
+  simulationScenariosTable,
+  type SimulationScenario,
+} from "@workspace/db";
 
 export const DEFAULT_SESSION_COUNT = 10;
 const MIN_SESSION_COUNT = 2;
@@ -330,6 +335,8 @@ function toPlayableScenario(record: SimulationScenario) {
 
 router.get("/simulation/session", async (req, res): Promise<void> => {
   disableCaching(res);
+  res.vary("Accept-Language");
+  const locale = req.acceptsLanguages("en", "pl") === "pl" ? "pl" : "en";
   const requestedCount = parseSessionCount(req.query.count);
   if (requestedCount === null) {
     res.status(400).json({ error: "invalid_count" });
@@ -363,7 +370,9 @@ router.get("/simulation/session", async (req, res): Promise<void> => {
   res.json(
     GetSimulationSessionResponse.parse({
       status: "ready",
-      scenarios: selected.map(toPlayableScenario),
+      scenarios: selected.map((record) =>
+        toPlayableScenario(localizeSimulationScenario(record, locale)),
+      ),
       availableSafe,
       availableSuspicious,
     }),
@@ -372,6 +381,8 @@ router.get("/simulation/session", async (req, res): Promise<void> => {
 
 router.post("/simulation/evaluate", async (req, res): Promise<void> => {
   disableCaching(res);
+  res.vary("Accept-Language");
+  const locale = req.acceptsLanguages("en", "pl") === "pl" ? "pl" : "en";
   const parsed = EvaluateSimulationSessionBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "invalid_request" });
@@ -402,7 +413,7 @@ router.post("/simulation/evaluate", async (req, res): Promise<void> => {
   }
 
   const items = parsed.data.answers.map((answer) => {
-    const record = byId.get(answer.scenarioId)!;
+    const record = localizeSimulationScenario(byId.get(answer.scenarioId)!, locale);
     const verdict = record.verdict as ScenarioVerdict;
     const isCorrect = verdict === answer.decision;
 

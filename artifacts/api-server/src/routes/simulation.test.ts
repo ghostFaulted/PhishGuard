@@ -187,9 +187,12 @@ test("10-email session enforces 3/4/3 difficulty and 5/5 verdict balance with de
     // 1. Development mode: deterministic, identical 10 scenarios in identical order
     process.env.NODE_ENV = "development";
     const devRes1 = await fetch(`${origin}/api/simulation/session`);
-    const devRes2 = await fetch(`${origin}/api/simulation/session`);
+    const devRes2 = await fetch(`${origin}/api/simulation/session`, { headers: { "Accept-Language": "en" } });
+    const polishRes = await fetch(`${origin}/api/simulation/session`, { headers: { "Accept-Language": "pl" } });
     assert.equal(devRes1.status, 200);
     assert.equal(devRes2.status, 200);
+    assert.equal(polishRes.status, 200);
+    assert.match(polishRes.headers.get("Vary") ?? "", /Accept-Language/i);
 
     const devData1 = (await devRes1.json()) as {
       status: string;
@@ -200,7 +203,11 @@ test("10-email session enforces 3/4/3 difficulty and 5/5 verdict balance with de
       scenarios: Array<{ id: string; difficulty: string }>;
     };
 
+    const polishData = (await polishRes.json()) as typeof devData1;
     assert.equal(devData1.status, "ready");
+    assert.deepEqual(devData1.scenarios, devData2.scenarios);
+    assert.deepEqual(polishData.scenarios.map((s) => s.id), devData1.scenarios.map((s) => s.id));
+    assert.notDeepEqual(polishData.scenarios, devData1.scenarios);
     assert.equal(devData1.scenarios.length, 10);
     assert.deepEqual(
       devData1.scenarios.map((s) => s.id),
@@ -225,6 +232,16 @@ test("10-email session enforces 3/4/3 difficulty and 5/5 verdict balance with de
     assert.equal(devEval.items.filter((i) => i.difficulty === "advanced").length, 3);
     assert.equal(devEval.items.filter((i) => i.verdict === "safe").length, 5);
     assert.equal(devEval.items.filter((i) => i.verdict === "suspicious").length, 5);
+
+    const polishEvalRes = await fetch(`${origin}/api/simulation/evaluate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept-Language": "pl" },
+      body: JSON.stringify({ answers: devData1.scenarios.map((s) => ({ scenarioId: s.id, decision: "safe" })) }),
+    });
+    assert.equal(polishEvalRes.status, 200);
+    const polishEval = (await polishEvalRes.json()) as typeof devEval;
+    assert.deepEqual(polishEval.items.map((item) => item.verdict), devEval.items.map((item) => item.verdict));
+    assert.notDeepEqual(polishEval.items, devEval.items);
 
     // 2. Production mode: randomized draws preserving exact 3/4/3 difficulty and 5/5 verdict balance
     process.env.NODE_ENV = "production";
