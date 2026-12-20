@@ -512,6 +512,7 @@ export function ExtensionDownloadFab() {
             </section>
           )}
 
+          <p className="extension-language-note">{tr("Rozszerzenie domyślnie działa po angielsku. Przełącz język przyciskiem EN/PL w panelu lub ustawieniach.")}</p>
           <div className="extension-privacy" data-testid="extension-privacy-note">
             <ShieldCheck size={19} aria-hidden="true" />
             <div>
