@@ -1,3 +1,4 @@
+import { language } from "../lib/i18n";
 import { Card, CardContent } from '@/components/ui/card';
 import { AlertCircle } from 'lucide-react';
 
@@ -9,12 +10,12 @@ export default function NotFound() {
           <div className="flex mb-4 gap-2">
             <AlertCircle className="h-8 w-8 text-red-500" />
             <h1 className="text-2xl font-bold text-gray-900">
-              404 Page Not Found
+              {language === "pl" ? "404 Nie znaleziono strony" : "404 Page Not Found"}
             </h1>
           </div>
 
           <p className="mt-4 text-sm text-gray-600">
-            Did you forget to add the page to the router?
+            {language === "pl" ? "Ta strona nie istnieje." : "This page does not exist."}
           </p>
         </CardContent>
       </Card>
