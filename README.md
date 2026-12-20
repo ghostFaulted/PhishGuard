@@ -79,4 +79,4 @@ for the original Polish wording. An English overlay covers the 89 seed
 scenarios without inserting duplicate records or changing their grading,
 identifiers, URLs or evidence. Custom or subsequently edited Polish content
 falls back to its original wording until a corresponding translation is added.
-The downloaded browser extension is the original Polish workshop artifact.
+The downloaded extension also defaults to English. Its EN/PL control in the popup and settings changes the popup, warnings, badges and notifications. The extension stores its own language preference locally, independently of the website. Browser-managed extension metadata follows the browser locale.
