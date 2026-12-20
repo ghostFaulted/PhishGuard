@@ -679,7 +679,7 @@ test("prioritizes dedicated message body over calendar card role=document and in
 
 test("background SPA URL change requests reanalysis instead of wiping a freshly set badge", () => {
   const backgroundPath = path.resolve(import.meta.dirname, "../background.js");
-  const code = fs.readFileSync(backgroundPath, "utf8");
+  const code = fs.readFileSync(path.resolve(import.meta.dirname, "../i18n.js"), "utf8") + fs.readFileSync(backgroundPath, "utf8");
 
   let onMessageListener: ((msg: unknown, sender: unknown, sendResponse: (res?: unknown) => void) => unknown) | null = null;
   let onUpdatedListener: ((tabId: number, changeInfo: Record<string, unknown>) => void) | null = null;
@@ -705,6 +705,7 @@ test("background SPA URL change requests reanalysis instead of wiping a freshly 
       setTitle() {},
     },
     storage: {
+      onChanged: { addListener() {} },
       local: {
         get(_defaults: unknown, cb: (settings: Record<string, unknown>) => void) {
           cb({ enabled: true, notifications: false });
@@ -733,7 +734,7 @@ test("background SPA URL change requests reanalysis instead of wiping a freshly 
   vm.runInNewContext(code, { chrome: chromeMock, Map, Number, Array });
   assert.ok(onMessageListener && onUpdatedListener);
 
-  // 1. Content script reports a high-risk message -> badge set to WYS.
+  // 1. Content script reports a high-risk message -> badge set to HIGH.
   onMessageListener(
     {
       type: "PHISHGUARD_ANALYSIS_UPDATE",
@@ -746,11 +747,11 @@ test("background SPA URL change requests reanalysis instead of wiping a freshly 
     { tab: { id: 7 } },
     () => {},
   );
-  assert.equal(badgeTexts.at(-1)?.text, "WYS");
+  assert.equal(badgeTexts.at(-1)?.text, "HIGH");
 
   // 2. SPA URL change arrives while content script is active -> badge stays intact and reanalysis is requested.
   onUpdatedListener(7, { url: "https://outlook.office.com/mail/inbox/id/AAQk123" });
-  assert.equal(badgeTexts.at(-1)?.text, "WYS");
+  assert.equal(badgeTexts.at(-1)?.text, "HIGH");
   assert.equal(sentTabMessages.at(-1)?.tabId, 7);
   assert.equal((sentTabMessages.at(-1)?.message as { type?: string })?.type, "PHISHGUARD_REANALYZE");
 
@@ -773,14 +774,14 @@ test("background SPA URL change requests reanalysis instead of wiping a freshly 
     { tab: { id: 7 } },
     () => {},
   );
-  assert.equal(badgeTexts.at(-1)?.text, "ŚR");
+  assert.equal(badgeTexts.at(-1)?.text, "MED");
   onUpdatedListener(7, { status: "loading" });
   assert.equal(badgeTexts.at(-1)?.text, "");
 });
 
 test("content script handles Extension context invalidated without throwing and disconnects observer", () => {
   const contentPath = path.resolve(import.meta.dirname, "../content.js");
-  const code = fs.readFileSync(contentPath, "utf8");
+  const code = fs.readFileSync(path.resolve(import.meta.dirname, "../i18n.js"), "utf8") + fs.readFileSync(contentPath, "utf8");
 
   let scheduledCallback: (() => void) | null = null;
   let disconnected = false;
