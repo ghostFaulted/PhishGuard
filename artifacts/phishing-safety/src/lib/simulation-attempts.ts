@@ -1,3 +1,4 @@
+import { language, type Language } from "./i18n";
 export const MAX_SIMULATION_ATTEMPTS_PER_DAY = 2;
 export const SIMULATION_ATTEMPT_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const SIMULATION_ATTEMPTS_STORAGE_KEY = 'phishguard:simulation-attempts';
@@ -144,6 +145,7 @@ function isSameLocalDay(a: Date, b: Date): boolean {
 export function formatNextAttemptUnlock(
   nextAvailableAt: number,
   nowMs: number = Date.now(),
+  displayLanguage: Language = language,
 ): string {
   const target = new Date(nextAvailableAt);
   const now = new Date(nowMs);
@@ -153,7 +155,8 @@ export function formatNextAttemptUnlock(
     now.getDate() + 1,
   );
 
-  const timeFormatter = new Intl.DateTimeFormat('pl-PL', {
+  const locale = displayLanguage === 'pl' ? 'pl-PL' : 'en-GB';
+  const timeFormatter = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -161,32 +164,32 @@ export function formatNextAttemptUnlock(
 
   let whenText: string;
   if (isSameLocalDay(target, now)) {
-    whenText = `dzisiaj o ${timeText}`;
+    whenText = displayLanguage === "en" ? `today at ${timeText}` : `dzisiaj o ${timeText}`;
   } else if (isSameLocalDay(target, tomorrow)) {
-    whenText = `jutro o ${timeText}`;
+    whenText = displayLanguage === "en" ? `tomorrow at ${timeText}` : `jutro o ${timeText}`;
   } else {
-    const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
+    const dateFormatter = new Intl.DateTimeFormat(locale, {
       day: '2-digit',
       month: '2-digit',
     });
-    whenText = `${dateFormatter.format(target)} o ${timeText}`;
+    whenText = displayLanguage === "en" ? `${dateFormatter.format(target)} at ${timeText}` : `${dateFormatter.format(target)} o ${timeText}`;
   }
 
   const diffMs = Math.max(0, nextAvailableAt - nowMs);
   const totalMinutes = Math.ceil(diffMs / 60_000);
   if (totalMinutes <= 1) {
-    return `${whenText} (za mniej niż minutę)`;
+    return displayLanguage === "en" ? `${whenText} (in less than a minute)` : `${whenText} (za mniej niż minutę)`;
   }
 
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   let relativeText: string;
   if (hours > 0 && minutes > 0) {
-    relativeText = `za ${hours} godz. ${minutes} min`;
+    relativeText = displayLanguage === "en" ? `in ${hours}h ${minutes}m` : `za ${hours} godz. ${minutes} min`;
   } else if (hours > 0) {
-    relativeText = `za ${hours} godz.`;
+    relativeText = displayLanguage === "en" ? `in ${hours}h` : `za ${hours} godz.`;
   } else {
-    relativeText = `za ${minutes} min`;
+    relativeText = displayLanguage === "en" ? `in ${minutes}m` : `za ${minutes} min`;
   }
 
   return `${whenText} (${relativeText})`;

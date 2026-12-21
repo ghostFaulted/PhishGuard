@@ -1,3 +1,4 @@
+import { tr, language, languageHeaders } from "../lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -63,29 +64,29 @@ type SimulationActionKey =
   | 'click-link';
 
 const ACTION_LABELS: Record<SimulationActionKey, string> = {
-  'inspect-sender': 'Sprawdzono nadawcę',
-  'inspect-link': 'Podejrzano adres linku',
-  'inspect-attachment': 'Sprawdzono załącznik',
-  accept: 'Zaakceptowano (bezpieczna)',
-  report: 'Zgłoszono phishing (podejrzana)',
-  'click-link': 'Kliknięto link (symulacja)',
+  'inspect-sender': tr("Sprawdzono nadawcę"),
+  'inspect-link': tr("Podejrzano adres linku"),
+  'inspect-attachment': tr("Sprawdzono załącznik"),
+  accept: tr("Zaakceptowano (bezpieczna)"),
+  report: tr("Zgłoszono phishing (podejrzana)"),
+  'click-link': tr("Kliknięto link (symulacja)"),
 };
 
 const FOLDER_LABELS: Record<MailFolder, string> = {
-  inbox: 'Odebrane',
-  accepted: 'Zaakceptowane',
-  reported: 'Zgłoszone',
+  inbox: tr("Odebrane"),
+  accepted: tr("Zaakceptowane"),
+  reported: tr("Zgłoszone"),
 };
 
 const DIFFICULTY_LABELS: Record<SimulationPlayableScenario['difficulty'], string> = {
-  beginner: 'Podstawowy',
-  intermediate: 'Średniozaawansowany',
-  advanced: 'Zaawansowany',
+  beginner: tr("Podstawowy"),
+  intermediate: tr("Średniozaawansowany"),
+  advanced: tr("Zaawansowany"),
 };
 
 const VERDICT_LABELS: Record<SimulationAnswerInputDecision, string> = {
-  safe: 'Bezpieczna',
-  suspicious: 'Podejrzana (phishing)',
+  safe: tr("Bezpieczna"),
+  suspicious: tr("Podejrzana (phishing)"),
 };
 
 function folderToDecision(folder: MailFolder): SimulationAnswerInputDecision | null {
@@ -108,15 +109,15 @@ function getSnippet(body: string): string {
 
 function getScoreSummaryMessage(scorePercent: number): string {
   if (scorePercent === 100) {
-    return 'Świetna robota! Wszystkie wiadomości w skrzynce zostały właściwie ocenione.';
+    return tr("Świetna robota! Wszystkie wiadomości w skrzynce zostały właściwie ocenione.");
   }
   if (scorePercent >= 75) {
-    return 'Bardzo dobry wynik. Sprawdź poniżej pojedyncze sygnały, które mogły umknąć podczas przeglądania poczty.';
+    return tr("Bardzo dobry wynik. Sprawdź poniżej pojedyncze sygnały, które mogły umknąć podczas przeglądania poczty.");
   }
   if (scorePercent >= 50) {
-    return 'Niezły początek — część zagrożeń udało się wyłapać, ale kilka wiadomości wymagało dokładniejszej weryfikacji.';
+    return tr("Niezły początek — część zagrożeń udało się wyłapać, ale kilka wiadomości wymagało dokładniejszej weryfikacji.");
   }
-  return 'Wartościowy trening. Przejrzyj poniższe wyjaśnienia i uruchom kolejny test, zwracając uwagę na adres nadawcy i linki.';
+  return tr("Wartościowy trening. Przejrzyj poniższe wyjaśnienia i uruchom kolejny test, zwracając uwagę na adres nadawcy i linki.");
 }
 
 export function SimulationModule() {
@@ -190,8 +191,9 @@ export function SimulationModule() {
   const sessionQuery = useGetSimulationSession(
     { count: DEFAULT_SESSION_SIZE },
     {
+      request: { headers: languageHeaders },
       query: {
-        queryKey: ['simulation-session', sessionSeed],
+        queryKey: ['simulation-session', language, sessionSeed],
         enabled: !isBlockedByLimit,
         staleTime: Infinity,
         gcTime: 0,
@@ -201,7 +203,7 @@ export function SimulationModule() {
     },
   );
 
-  const evaluateMutation = useEvaluateSimulationSession();
+  const evaluateMutation = useEvaluateSimulationSession({ request: { headers: languageHeaders } });
 
   const scenarios = useMemo(
     () => (sessionQuery.data?.status === 'ready' ? sessionQuery.data.scenarios : []),
@@ -392,7 +394,7 @@ export function SimulationModule() {
       scrollToStage();
     } catch {
       setEvaluationError(
-        'Nie udało się ocenić skrzynki. Sprawdź połączenie i spróbuj ponownie.',
+        tr("Nie udało się ocenić skrzynki. Sprawdź połączenie i spróbuj ponownie."),
       );
     }
   }, [allTriaged, evaluateMutation, getFolder, scenarios, scrollToStage]);
@@ -436,31 +438,21 @@ export function SimulationModule() {
             <span className="sim-state-icon is-limit" aria-hidden="true">
               <Clock size={24} />
             </span>
-            <span className="sim-attempts-badge is-exhausted" data-testid="simulation-attempts-pill">
-              Pozostałe próby: {attemptStatus.remainingAttempts}/{attemptStatus.maxAttempts}
+            <span className="sim-attempts-badge is-exhausted" data-testid="simulation-attempts-pill">{tr("Pozostałe próby: ")}{attemptStatus.remainingAttempts}/{attemptStatus.maxAttempts}
             </span>
           </div>
-          <h3>Wykorzystano dzienny limit prób</h3>
-          <p>
-            W ciągu ostatnich 24 godzin ukończono już wszystkie {attemptStatus.maxAttempts} dostępne
-            sesje testu skrzynki. Limit ogranicza wielokrotne powtarzanie testu na chybił trafił i
-            pomaga zachować wiarygodność certyfikatu.
-          </p>
+          <h3>{tr("Wykorzystano dzienny limit prób")}</h3>
+          <p>{tr("W ciągu ostatnich 24 godzin ukończono już wszystkie ")}{attemptStatus.maxAttempts}{tr(" dostępne sesje testu skrzynki. Limit ogranicza wielokrotne powtarzanie testu na chybił trafił i pomaga zachować wiarygodność certyfikatu.")}</p>
           {nextUnlockLabel && (
             <div className="sim-limit-unlock" data-testid="simulation-next-unlock">
               <Clock size={16} aria-hidden="true" />
-              <span>
-                Kolejna próba odblokuje się: <strong>{nextUnlockLabel}</strong>
+              <span>{tr("Kolejna próba odblokuje się: ")}<strong>{nextUnlockLabel}</strong>
               </span>
             </div>
           )}
           <div className="sim-state-actions">
-            <Button href="/szkolenie" data-testid="link-limit-training">
-              Przejdź do szkolenia
-            </Button>
-            <Button href="/sprawdz-maila" variant="secondary">
-              Sprawdź podejrzanego maila
-            </Button>
+            <Button href="/szkolenie" data-testid="link-limit-training">{tr("Przejdź do szkolenia")}</Button>
+            <Button href="/sprawdz-maila" variant="secondary">{tr("Sprawdź podejrzanego maila")}</Button>
           </div>
         </div>
       </div>
@@ -475,11 +467,8 @@ export function SimulationModule() {
           <span className="sim-state-icon is-loading" aria-hidden="true">
             <Loader2 size={24} />
           </span>
-          <h3>Uruchamiam skrzynkę symulacyjną</h3>
-          <p>
-            Łączę z fikcyjną pocztą i przygotowuję wiadomości bezpieczne oraz podejrzane do
-            bieżącej obsługi.
-          </p>
+          <h3>{tr("Uruchamiam skrzynkę symulacyjną")}</h3>
+          <p>{tr("Łączę z fikcyjną pocztą i przygotowuję wiadomości bezpieczne oraz podejrzane do bieżącej obsługi.")}</p>
         </div>
       </div>
     );
@@ -493,15 +482,11 @@ export function SimulationModule() {
           <span className="sim-state-icon is-error" aria-hidden="true">
             <AlertCircle size={24} />
           </span>
-          <h3>Nie udało się otworzyć testu</h3>
-          <p>
-            Wystąpił problem podczas pobierania wiadomości z serwera. Spróbuj ponownie za chwilę.
-          </p>
+          <h3>{tr("Nie udało się otworzyć testu")}</h3>
+          <p>{tr("Wystąpił problem podczas pobierania wiadomości z serwera. Spróbuj ponownie za chwilę.")}</p>
           <div className="sim-state-actions">
             <Button onClick={handleStartNewSession} data-testid="button-retry-simulation">
-              <RefreshCw size={17} aria-hidden="true" />
-              Spróbuj ponownie
-            </Button>
+              <RefreshCw size={17} aria-hidden="true" />{tr("Spróbuj ponownie")}</Button>
           </div>
         </div>
       </div>
@@ -516,20 +501,12 @@ export function SimulationModule() {
           <span className="sim-state-icon" aria-hidden="true">
             <Inbox size={24} />
           </span>
-          <h3>Brak wystarczającej liczby aktywnych scenariuszy</h3>
-          <p>
-            Aby uruchomić skrzynkę symulacyjną, w bibliotece musi być aktywna co najmniej jedna
-            wiadomość bezpieczna i jedna podejrzana. Dostępne: {sessionQuery.data.availableSafe}{' '}
-            bezpiecznych, {sessionQuery.data.availableSuspicious} podejrzanych.
-          </p>
+          <h3>{tr("Brak wystarczającej liczby aktywnych scenariuszy")}</h3>
+          <p>{tr("Aby uruchomić skrzynkę symulacyjną, w bibliotece musi być aktywna co najmniej jedna wiadomość bezpieczna i jedna podejrzana. Dostępne: ")}{sessionQuery.data.availableSafe}{' '}{tr("bezpiecznych, ")}{sessionQuery.data.availableSuspicious}{tr(" podejrzanych.")}</p>
           <div className="sim-state-actions">
             <Button onClick={handleStartNewSession} data-testid="button-recheck-scenarios">
-              <RefreshCw size={17} aria-hidden="true" />
-              Sprawdź ponownie
-            </Button>
-            <Button href="/szkolenie" variant="secondary">
-              Wróć do szkolenia
-            </Button>
+              <RefreshCw size={17} aria-hidden="true" />{tr("Sprawdź ponownie")}</Button>
+            <Button href="/szkolenie" variant="secondary">{tr("Wróć do szkolenia")}</Button>
           </div>
         </div>
       </div>
@@ -607,11 +584,8 @@ export function SimulationModule() {
         <section className="sim-summary-hero" aria-labelledby="sim-score-heading">
           <div className="sim-summary-main">
             <div className="eyebrow">
-              <span className="eyebrow-dot" />
-              Raport po obsłudze skrzynki
-            </div>
-            <h2 id="sim-score-heading" data-testid="simulation-score-heading">
-              Trafne decyzje: {evaluationResult.correctCount} z {evaluationResult.total} (
+              <span className="eyebrow-dot" />{tr("Raport po obsłudze skrzynki")}</div>
+            <h2 id="sim-score-heading" data-testid="simulation-score-heading">{tr("Trafne decyzje: ")}{evaluationResult.correctCount}{tr(" z ")}{evaluationResult.total} (
               {evaluationResult.scorePercent}%)
             </h2>
             <p className="sim-summary-lead">
@@ -619,7 +593,7 @@ export function SimulationModule() {
             </p>
             <div
               className="sim-difficulty-breakdown"
-              aria-label="Wyniki według poziomu trudności"
+              aria-label={tr("Wyniki według poziomu trudności")}
               data-testid="simulation-difficulty-breakdown"
             >
               {difficultyBreakdown.map((entry) => (
@@ -644,12 +618,8 @@ export function SimulationModule() {
                 disabled={attemptStatus.isLimitReached}
                 data-testid="button-restart-simulation"
               >
-                <RotateCcw size={17} aria-hidden="true" />
-                Nowa sesja skrzynki
-              </Button>
-              <Button href="/szkolenie" variant="secondary">
-                Powtórz szkolenie
-              </Button>
+                <RotateCcw size={17} aria-hidden="true" />{tr("Nowa sesja skrzynki")}</Button>
+              <Button href="/szkolenie" variant="secondary">{tr("Powtórz szkolenie")}</Button>
             </div>
             <p
               className={`sim-attempts-caption${attemptStatus.isLimitReached ? ' is-exhausted' : ''}`}
@@ -657,15 +627,9 @@ export function SimulationModule() {
             >
               <Clock size={14} aria-hidden="true" />
               {attemptStatus.isLimitReached ? (
-                <span>
-                  Wykorzystano limit {attemptStatus.maxAttempts}/{attemptStatus.maxAttempts} prób
-                  w ciągu 24 godz.
-                  {nextUnlockLabel ? ` Kolejna próba: ${nextUnlockLabel}.` : ''} Nadal możesz
-                  przejrzeć wyniki i odebrać certyfikat.
-                </span>
+                <span>{tr("Wykorzystano limit ")}{attemptStatus.maxAttempts}/{attemptStatus.maxAttempts}{tr(" prób w ciągu 24 godz.")}{nextUnlockLabel ? tr(" Kolejna próba: {0}.", (nextUnlockLabel)) : ''}{tr(" Nadal możesz przejrzeć wyniki i odebrać certyfikat.")}</span>
               ) : (
-                <span>
-                  Pozostałe próby (24h):{' '}
+                <span>{tr("Pozostałe próby (24h):")}{' '}
                   <strong>
                     {attemptStatus.remainingAttempts}/{attemptStatus.maxAttempts}
                   </strong>
@@ -677,11 +641,8 @@ export function SimulationModule() {
 
         <section className="sim-review-section" aria-labelledby="sim-review-heading">
           <div className="sim-section-head">
-            <h3 id="sim-review-heading">Przegląd ocenionych wiadomości</h3>
-            <p>
-              Wybierz wiadomość z listy po lewej, aby porównać oryginalną treść z oceną, swoimi
-              działaniami i wskazówkami.
-            </p>
+            <h3 id="sim-review-heading">{tr("Przegląd ocenionych wiadomości")}</h3>
+            <p>{tr("Wybierz wiadomość z listy po lewej, aby porównać oryginalną treść z oceną, swoimi działaniami i wskazówkami.")}</p>
           </div>
 
           <div
@@ -689,8 +650,8 @@ export function SimulationModule() {
             data-testid="simulation-review-inbox"
           >
             {/* Left Filterable List Pane */}
-            <aside className="sim-review-list-pane" aria-label="Lista ocenionych wiadomości">
-              <div className="sim-review-filters" role="tablist" aria-label="Filtruj wiadomości">
+            <aside className="sim-review-list-pane" aria-label={tr("Lista ocenionych wiadomości")}>
+              <div className="sim-review-filters" role="tablist" aria-label={tr("Filtruj wiadomości")}>
                 <button
                   type="button"
                   role="tab"
@@ -699,7 +660,7 @@ export function SimulationModule() {
                   onClick={() => handleChangeReviewFilter('all')}
                   data-testid="review-filter-all"
                 >
-                  <span>Wszystkie</span>
+                  <span>{tr("Wszystkie")}</span>
                   <span className="sim-filter-count">{evaluationResult.items.length}</span>
                 </button>
                 <button
@@ -710,7 +671,7 @@ export function SimulationModule() {
                   onClick={() => handleChangeReviewFilter('incorrect')}
                   data-testid="review-filter-incorrect"
                 >
-                  <span>Błędne</span>
+                  <span>{tr("Błędne")}</span>
                   <span className="sim-filter-count">{incorrectCount}</span>
                 </button>
                 <button
@@ -721,7 +682,7 @@ export function SimulationModule() {
                   onClick={() => handleChangeReviewFilter('correct')}
                   data-testid="review-filter-correct"
                 >
-                  <span>Trafne</span>
+                  <span>{tr("Trafne")}</span>
                   <span className="sim-filter-count">{correctCount}</span>
                 </button>
               </div>
@@ -731,27 +692,25 @@ export function SimulationModule() {
                   <CheckCircle2 size={26} aria-hidden="true" />
                   <strong>
                     {reviewFilter === 'incorrect'
-                      ? 'Brak błędnych decyzji!'
-                      : 'Brak wiadomości w tym filtrze'}
+                      ? tr("Brak błędnych decyzji!")
+                      : tr("Brak wiadomości w tym filtrze")}
                   </strong>
                   <p>
                     {reviewFilter === 'incorrect'
-                      ? 'Wszystkie wiadomości zostały ocenione trafnie.'
-                      : 'Przełącz filtr na Wszystkie, aby przejrzeć pełną listę.'}
+                      ? tr("Wszystkie wiadomości zostały ocenione trafnie.")
+                      : tr("Przełącz filtr na Wszystkie, aby przejrzeć pełną listę.")}
                   </p>
                   <Button
                     size="small"
                     variant="secondary"
                     onClick={() => handleChangeReviewFilter('all')}
-                  >
-                    Pokaż wszystkie
-                  </Button>
+                  >{tr("Pokaż wszystkie")}</Button>
                 </div>
               ) : (
                 <div
                   className="sim-review-list-items"
                   role="listbox"
-                  aria-label="Ocenione wiadomości"
+                  aria-label={tr("Ocenione wiadomości")}
                 >
                   {filteredItems.map(({ item, originalIndex }) => {
                     const isSelected = selectedItem?.scenarioId === item.scenarioId;
@@ -775,7 +734,7 @@ export function SimulationModule() {
                               ) : (
                                 <XCircle size={13} aria-hidden="true" />
                               )}
-                              {item.isCorrect ? 'Trafna' : 'Błędna'}
+                              {item.isCorrect ? tr("Trafna") : tr("Błędna")}
                             </span>
                             <span className="sim-row-diff">
                               {DIFFICULTY_LABELS[item.difficulty]}
@@ -787,10 +746,9 @@ export function SimulationModule() {
                         <div className="sim-review-row-subject">{item.subject}</div>
                         <div className="sim-review-row-verdict">
                           {item.isCorrect ? (
-                            <span>Ocena: {VERDICT_LABELS[item.verdict]}</span>
+                            <span>{tr("Ocena: ")}{VERDICT_LABELS[item.verdict]}</span>
                           ) : (
-                            <span>
-                              Twoja: {VERDICT_LABELS[item.playerDecision]} · Prawidłowa:{' '}
+                            <span>{tr("Twoja: ")}{VERDICT_LABELS[item.playerDecision]}{tr(" · Prawidłowa:")}{' '}
                               {VERDICT_LABELS[item.verdict]}
                             </span>
                           )}
@@ -805,14 +763,14 @@ export function SimulationModule() {
             {/* Right Reading + Feedback Pane */}
             <section
               className="sim-review-reading-pane"
-              aria-label="Podgląd wiadomości i ocena"
+              aria-label={tr("Podgląd wiadomości i ocena")}
               data-testid="review-reading-pane"
             >
               {!selectedItem ? (
                 <div className="mail-reading-empty">
                   <Inbox size={32} aria-hidden="true" />
-                  <h4>Wybierz wiadomość do przeglądu</h4>
-                  <p>Kliknij dowolną pozycję na liście, aby zobaczyć oryginalny e-mail i wyjaśnienie.</p>
+                  <h4>{tr("Wybierz wiadomość do przeglądu")}</h4>
+                  <p>{tr("Kliknij dowolną pozycję na liście, aby zobaczyć oryginalny e-mail i wyjaśnienie.")}</p>
                 </div>
               ) : (
                 <>
@@ -824,9 +782,7 @@ export function SimulationModule() {
                         onClick={() => setReviewMobileOpen(false)}
                         data-testid="review-mobile-back"
                       >
-                        <ArrowLeft size={16} aria-hidden="true" />
-                        Lista
-                      </button>
+                        <ArrowLeft size={16} aria-hidden="true" />{tr("Lista")}</button>
 
                       <div className="sim-review-nav">
                         <button
@@ -835,10 +791,10 @@ export function SimulationModule() {
                           onClick={() => prevEntry && setReviewSelectedId(prevEntry.item.scenarioId)}
                           disabled={!prevEntry}
                           data-testid="review-prev"
-                          aria-label="Poprzednia wiadomość"
+                          aria-label={tr("Poprzednia wiadomość")}
                         >
                           <ChevronLeft size={15} aria-hidden="true" />
-                          <span>Poprzednia</span>
+                          <span>{tr("Poprzednia")}</span>
                         </button>
                         <span className="sim-review-pos" data-testid="review-position">
                           {activePosition + 1} / {filteredItems.length}
@@ -849,9 +805,9 @@ export function SimulationModule() {
                           onClick={() => nextEntry && setReviewSelectedId(nextEntry.item.scenarioId)}
                           disabled={!nextEntry}
                           data-testid="review-next"
-                          aria-label="Następna wiadomość"
+                          aria-label={tr("Następna wiadomość")}
                         >
-                          <span>Następna</span>
+                          <span>{tr("Następna")}</span>
                           <ChevronRight size={15} aria-hidden="true" />
                         </button>
                       </div>
@@ -860,14 +816,10 @@ export function SimulationModule() {
                     <div className="sim-review-outcome">
                       {selectedItem.isCorrect ? (
                         <span className="sim-outcome-pill is-correct">
-                          <CheckCircle2 size={15} aria-hidden="true" />
-                          Trafna decyzja
-                        </span>
+                          <CheckCircle2 size={15} aria-hidden="true" />{tr("Trafna decyzja")}</span>
                       ) : (
                         <span className="sim-outcome-pill is-incorrect">
-                          <XCircle size={15} aria-hidden="true" />
-                          Błędna decyzja
-                        </span>
+                          <XCircle size={15} aria-hidden="true" />{tr("Błędna decyzja")}</span>
                       )}
                     </div>
                   </div>
@@ -876,12 +828,11 @@ export function SimulationModule() {
                     {/* Original Email Snapshot */}
                     <article
                       className="sim-review-email-card"
-                      aria-label="Oryginalna wiadomość e-mail"
+                      aria-label={tr("Oryginalna wiadomość e-mail")}
                       data-testid="review-original-email"
                     >
                       <div className="sim-review-email-meta">
-                        <span className="sim-review-index">
-                          Wiadomość {selectedOriginalIndex + 1} z {evaluationResult.total} ·{' '}
+                        <span className="sim-review-index">{tr("Wiadomość ")}{selectedOriginalIndex + 1}{tr(" z ")}{evaluationResult.total} ·{' '}
                           {selectedItem.category} · {DIFFICULTY_LABELS[selectedItem.difficulty]}
                         </span>
                         <h4>{selectedItem.subject}</h4>
@@ -900,8 +851,7 @@ export function SimulationModule() {
                               <span className="sim-mono">&lt;{selectedItem.senderEmail}&gt;</span>
                               {originalScenario?.recipient && (
                                 <span className="sim-review-recipient">
-                                  {' '}
-                                  · Do: {originalScenario.recipient}
+                                  {' '}{tr("· Do: ")}{originalScenario.recipient}
                                 </span>
                               )}
                             </div>
@@ -953,13 +903,13 @@ export function SimulationModule() {
                     <div className="sim-review-feedback" data-testid="review-feedback-panel">
                       <div className="sim-verdict-compare">
                         <div className="sim-verdict-box">
-                          <span>Twoja decyzja ({FOLDER_LABELS[selectedFinalFolder]}):</span>
+                          <span>{tr("Twoja decyzja (")}{FOLDER_LABELS[selectedFinalFolder]}):</span>
                           <Badge variant={selectedItem.playerDecision}>
                             {VERDICT_LABELS[selectedItem.playerDecision]}
                           </Badge>
                         </div>
                         <div className="sim-verdict-box">
-                          <span>Prawidłowa ocena:</span>
+                          <span>{tr("Prawidłowa ocena:")}</span>
                           <Badge variant={selectedItem.verdict}>
                             {VERDICT_LABELS[selectedItem.verdict]}
                           </Badge>
@@ -967,7 +917,7 @@ export function SimulationModule() {
                       </div>
 
                       <div className="sim-review-block">
-                        <h5>Twoje działania</h5>
+                        <h5>{tr("Twoje działania")}</h5>
                         {selectedActions.length > 0 ? (
                           <div className="sim-action-chips">
                             {selectedActions.map((actionKey) => (
@@ -980,29 +930,26 @@ export function SimulationModule() {
                             ))}
                           </div>
                         ) : (
-                          <p className="sim-muted-note">Brak dodatkowych akcji przed oceną.</p>
+                          <p className="sim-muted-note">{tr("Brak dodatkowych akcji przed oceną.")}</p>
                         )}
                         {clickedSuspiciousLink && (
                           <p className="sim-warning-inline">
                             <AlertTriangle size={15} aria-hidden="true" />
-                            <span>
-                              W tej podejrzanej wiadomości wykonano symulowane kliknięcie linku — w
-                              prawdziwej poczcie groziłoby to przejściem na stronę wyłudzającą dane.
-                            </span>
+                            <span>{tr("W tej podejrzanej wiadomości wykonano symulowane kliknięcie linku — w prawdziwej poczcie groziłoby to przejściem na stronę wyłudzającą dane.")}</span>
                           </p>
                         )}
                       </div>
 
                       {selectedItem.senderExplanation && (
                         <div className="sim-review-block">
-                          <h5>Analiza nadawcy</h5>
+                          <h5>{tr("Analiza nadawcy")}</h5>
                           <p>{selectedItem.senderExplanation}</p>
                         </div>
                       )}
 
                       {selectedItem.links.length > 0 && (
                         <div className="sim-review-block">
-                          <h5>Linki w wiadomości (nieaktywne)</h5>
+                          <h5>{tr("Linki w wiadomości (nieaktywne)")}</h5>
                           <ul className="sim-meta-details-list">
                             {selectedItem.links.map((link, lIdx) => (
                               <li key={`${link.url}-${lIdx}`}>
@@ -1019,7 +966,7 @@ export function SimulationModule() {
 
                       {selectedItem.attachments.length > 0 && (
                         <div className="sim-review-block">
-                          <h5>Załączniki w wiadomości (nieaktywne)</h5>
+                          <h5>{tr("Załączniki w wiadomości (nieaktywne)")}</h5>
                           <ul className="sim-meta-details-list">
                             {selectedItem.attachments.map((att, aIdx) => (
                               <li key={`${att.realName}-${aIdx}`}>
@@ -1039,7 +986,7 @@ export function SimulationModule() {
                       {selectedItem.clues.length > 0 && (
                         <div className="sim-review-block">
                           <h5>
-                            {selectedItem.isCorrect ? 'Kluczowe sygnały' : 'Przeoczone sygnały'}
+                            {selectedItem.isCorrect ? tr("Kluczowe sygnały") : tr("Przeoczone sygnały")}
                           </h5>
                           <ul className="sim-clues-list">
                             {selectedItem.clues.map((clue, cIdx) => (
@@ -1053,7 +1000,7 @@ export function SimulationModule() {
 
                       {selectedItem.tips.length > 0 && (
                         <div className="sim-review-block">
-                          <h5>Wskazówki na przyszłość</h5>
+                          <h5>{tr("Wskazówki na przyszłość")}</h5>
                           <ul className="sim-tips-list">
                             {selectedItem.tips.map((tip, tIdx) => (
                               <li key={tIdx}>{tip}</li>
@@ -1087,17 +1034,12 @@ export function SimulationModule() {
                 <div className="sim-cert-locked" data-testid="simulation-certificate-locked">
                   <div className="sim-section-head">
                     <div className="eyebrow">
-                      <span className="eyebrow-dot" />
-                      Warunki uzyskania certyfikatu
-                    </div>
+                      <span className="eyebrow-dot" />{tr("Warunki uzyskania certyfikatu")}</div>
                     <h3 id="sim-cert-heading">
-                      <Lock size={20} aria-hidden="true" /> Certyfikat dostępny od{' '}
-                      {CERTIFICATE_PASS_PERCENT}% trafnych decyzji
-                    </h3>
-                    <p>
-                      Certyfikat przyznajemy po ocenieniu wszystkich {evaluationResult.total}{' '}
-                      wiadomości z wynikiem min. {requiredCorrect}/{evaluationResult.total} (
-                      {CERTIFICATE_PASS_PERCENT}%). Twój wynik: {evaluationResult.correctCount}/
+                      <Lock size={20} aria-hidden="true" />{tr(" Certyfikat dostępny od")}{' '}
+                      {CERTIFICATE_PASS_PERCENT}{tr("% trafnych decyzji")}</h3>
+                    <p>{tr("Certyfikat przyznajemy po ocenieniu wszystkich ")}{evaluationResult.total}{' '}{tr("wiadomości z wynikiem min. ")}{requiredCorrect}/{evaluationResult.total} (
+                      {CERTIFICATE_PASS_PERCENT}{tr("%). Twój wynik: ")}{evaluationResult.correctCount}/
                       {evaluationResult.total} ({evaluationResult.scorePercent}%).
                     </p>
                   </div>
@@ -1107,13 +1049,9 @@ export function SimulationModule() {
                       disabled={attemptStatus.isLimitReached}
                       data-testid="button-retry-for-certificate"
                     >
-                      <RotateCcw size={16} aria-hidden="true" />
-                      Spróbuj ponownie
-                    </Button>
+                      <RotateCcw size={16} aria-hidden="true" />{tr("Spróbuj ponownie")}</Button>
                     {attemptStatus.isLimitReached && (
-                      <Button href="/szkolenie" variant="secondary">
-                        Powtórz szkolenie
-                      </Button>
+                      <Button href="/szkolenie" variant="secondary">{tr("Powtórz szkolenie")}</Button>
                     )}
                   </div>
                   {attemptStatus.isLimitReached && (
@@ -1122,9 +1060,7 @@ export function SimulationModule() {
                       data-testid="simulation-cert-limit-notice"
                     >
                       <Clock size={14} aria-hidden="true" />
-                      <span>
-                        Wykorzystano limit {attemptStatus.maxAttempts} prób w ciągu 24 godz.
-                        {nextUnlockLabel ? ` Kolejna próba odblokuje się ${nextUnlockLabel}.` : ''}
+                      <span>{tr("Wykorzystano limit ")}{attemptStatus.maxAttempts}{tr(" prób w ciągu 24 godz.")}{nextUnlockLabel ? tr(" Kolejna próba odblokuje się {0}.", (nextUnlockLabel)) : ''}
                       </span>
                     </p>
                   )}
@@ -1136,26 +1072,18 @@ export function SimulationModule() {
               <>
                 <div className="sim-section-head">
                   <div className="eyebrow">
-                    <span className="eyebrow-dot" />
-                    Certyfikat ukończenia
-                  </div>
+                    <span className="eyebrow-dot" />{tr("Certyfikat ukończenia")}</div>
                   <h3 id="sim-cert-heading">
-                    <Award size={22} aria-hidden="true" /> Odbierz certyfikat ukończenia testu
-                  </h3>
-                  <p>
-                    Warunek spełniony: oceniono wszystkie {evaluationResult.total} wiadomości z
-                    wynikiem {evaluationResult.correctCount}/{evaluationResult.total} (
-                    {evaluationResult.scorePercent}%, próg: min. {CERTIFICATE_PASS_PERCENT}%).
-                    Wpisz imię i nazwisko i wystaw certyfikat, aby pobrać go jako PNG, zapisać jako
-                    PDF lub dodać do LinkedIn.
-                  </p>
+                    <Award size={22} aria-hidden="true" />{tr(" Odbierz certyfikat ukończenia testu")}</h3>
+                  <p>{tr("Warunek spełniony: oceniono wszystkie ")}{evaluationResult.total}{tr(" wiadomości z wynikiem ")}{evaluationResult.correctCount}/{evaluationResult.total} (
+                    {evaluationResult.scorePercent}{tr("%, próg: min. ")}{CERTIFICATE_PASS_PERCENT}{tr("%). Wpisz imię i nazwisko i wystaw certyfikat, aby pobrać go jako PNG, zapisać jako PDF lub dodać do LinkedIn.")}</p>
                 </div>
                 <CertificateSection
                   key={completionRunKey ?? 'simulation-run'}
                   runKey={completionRunKey ?? undefined}
-                  courseTitle="Praktyczny test skrzynki e-mail PhishGuard"
-                  description="Wpisz imię i nazwisko i kliknij „Wystaw certyfikat”, aby odblokować pobieranie PNG, zapis do PDF oraz dodanie do LinkedIn."
-                  confirmationLead="pomyślnie ukończył(a)"
+                  courseTitle={tr("Praktyczny test skrzynki e-mail PhishGuard")}
+                  description={tr("Wpisz imię i nazwisko i kliknij „Wystaw certyfikat”, aby odblokować pobieranie PNG, zapis do PDF oraz dodanie do LinkedIn.")}
+                  confirmationLead={tr("pomyślnie ukończył(a)")}
                 />
               </>
             );
@@ -1180,8 +1108,8 @@ export function SimulationModule() {
           <span className={`mail-live-dot${allArrived ? ' is-idle' : ''}`} aria-hidden="true" />
           <span data-testid="simulation-live-status">
             {allArrived
-              ? `Odebrano wszystkie (${arrivedCount}/${scenarios.length})`
-              : `Poczta na żywo · ${arrivedCount} z ${scenarios.length}`}
+              ? tr("Odebrano wszystkie ({0}/{1})", (arrivedCount), (scenarios.length))
+              : tr("Poczta na żywo · {0} z {1}", (arrivedCount), (scenarios.length))}
           </span>
           {!allArrived && folderCounts.inbox < MAX_INBOX_CONCURRENT && (
             <button
@@ -1190,9 +1118,7 @@ export function SimulationModule() {
               onClick={handlePullNextEmail}
               data-testid="button-pull-next-email"
             >
-              <RefreshCw size={13} aria-hidden="true" />
-              Odbierz teraz
-            </button>
+              <RefreshCw size={13} aria-hidden="true" />{tr("Odbierz teraz")}</button>
           )}
         </div>
 
@@ -1200,17 +1126,14 @@ export function SimulationModule() {
           <span
             className="mail-attempts-pill"
             data-testid="simulation-attempts-pill"
-            title="Limit ukończonych sesji testu w ciągu ostatnich 24 godzin"
+            title={tr("Limit ukończonych sesji testu w ciągu ostatnich 24 godzin")}
           >
-            <Clock size={13} aria-hidden="true" />
-            Pozostałe próby: {attemptStatus.remainingAttempts}/{attemptStatus.maxAttempts}
+            <Clock size={13} aria-hidden="true" />{tr("Pozostałe próby: ")}{attemptStatus.remainingAttempts}/{attemptStatus.maxAttempts}
           </span>
           <span className="mail-cert-pill" data-testid="simulation-cert-terms">
-            <Award size={13} aria-hidden="true" />
-            Certyfikat od {CERTIFICATE_PASS_PERCENT}% ({Math.ceil((scenarios.length * CERTIFICATE_PASS_PERCENT) / 100)}/{scenarios.length})
+            <Award size={13} aria-hidden="true" />{tr("Certyfikat od ")}{CERTIFICATE_PASS_PERCENT}% ({Math.ceil((scenarios.length * CERTIFICATE_PASS_PERCENT) / 100)}/{scenarios.length})
           </span>
-          <span className="mail-triage-counter" data-testid="simulation-confirmed-count">
-            Oceniono: {triagedCount} / {scenarios.length}
+          <span className="mail-triage-counter" data-testid="simulation-confirmed-count">{tr("Oceniono: ")}{triagedCount} / {scenarios.length}
           </span>
           <Button
             size="small"
@@ -1220,14 +1143,10 @@ export function SimulationModule() {
           >
             {evaluateMutation.isPending ? (
               <>
-                <Loader2 size={15} className="mail-spin" aria-hidden="true" />
-                Oceniam...
-              </>
+                <Loader2 size={15} className="mail-spin" aria-hidden="true" />{tr("Oceniam...")}</>
             ) : (
               <>
-                <MailCheck size={16} aria-hidden="true" />
-                Zakończ i sprawdź wynik
-              </>
+                <MailCheck size={16} aria-hidden="true" />{tr("Zakończ i sprawdź wynik")}</>
             )}
           </Button>
         </div>
@@ -1246,7 +1165,7 @@ export function SimulationModule() {
         data-testid="mail-workspace"
       >
         {/* Left Folders Sidebar — clean 1:1 binary mapping */}
-        <aside className="mail-sidebar" aria-label="Foldery skrzynki">
+        <aside className="mail-sidebar" aria-label={tr("Foldery skrzynki")}>
           <button
             type="button"
             className={`mail-folder-btn${activeFolder === 'inbox' ? ' is-active' : ''}`}
@@ -1257,7 +1176,7 @@ export function SimulationModule() {
             data-testid="folder-inbox"
           >
             <Inbox size={16} aria-hidden="true" />
-            <span>Odebrane</span>
+            <span>{tr("Odebrane")}</span>
             {folderCounts.inbox > 0 && (
               <span className="mail-folder-badge is-primary">{folderCounts.inbox}</span>
             )}
@@ -1273,7 +1192,7 @@ export function SimulationModule() {
             data-testid="folder-accepted"
           >
             <ShieldCheck size={16} aria-hidden="true" />
-            <span>Zaakceptowane</span>
+            <span>{tr("Zaakceptowane")}</span>
             {folderCounts.accepted > 0 && (
               <span className="mail-folder-badge is-safe">{folderCounts.accepted}</span>
             )}
@@ -1289,7 +1208,7 @@ export function SimulationModule() {
             data-testid="folder-reported"
           >
             <ShieldAlert size={16} aria-hidden="true" />
-            <span>Zgłoszone</span>
+            <span>{tr("Zgłoszone")}</span>
             {folderCounts.reported > 0 && (
               <span className="mail-folder-badge is-danger">{folderCounts.reported}</span>
             )}
@@ -1297,21 +1216,19 @@ export function SimulationModule() {
 
           <div className="mail-sidebar-legend">
             <p>
-              <strong>Dwie decyzje:</strong>
+              <strong>{tr("Dwie decyzje:")}</strong>
             </p>
             <p>
-              <strong>Zaakceptuj</strong> — bezpieczna.
-            </p>
+              <strong>{tr("Zaakceptuj")}</strong>{tr(" — bezpieczna.")}</p>
             <p>
-              <strong>Zgłoś</strong> — phishing lub spam.
-            </p>
+              <strong>{tr("Zgłoś")}</strong>{tr(" — phishing lub spam.")}</p>
           </div>
         </aside>
 
         {/* Middle Email List Pane */}
         <section
           className="mail-list-pane"
-          aria-label={`Lista wiadomości: ${FOLDER_LABELS[activeFolder]}`}
+          aria-label={tr("Lista wiadomości: {0}", (FOLDER_LABELS[activeFolder]))}
         >
           <div className="mail-list-head">
             <h3>{FOLDER_LABELS[activeFolder]}</h3>
@@ -1323,32 +1240,30 @@ export function SimulationModule() {
               {activeFolder === 'inbox' && allTriaged ? (
                 <>
                   <CheckCircle2 size={28} aria-hidden="true" />
-                  <strong>Skrzynka ogarnięta!</strong>
-                  <p>Wszystkie wiadomości zostały ocenione. Możesz zobaczyć raport.</p>
+                  <strong>{tr("Skrzynka ogarnięta!")}</strong>
+                  <p>{tr("Wszystkie wiadomości zostały ocenione. Możesz zobaczyć raport.")}</p>
                   <Button
                     size="small"
                     onClick={() => void handleFinishSession()}
                     disabled={evaluateMutation.isPending}
-                  >
-                    Sprawdź wynik
-                  </Button>
+                  >{tr("Sprawdź wynik")}</Button>
                 </>
               ) : activeFolder === 'inbox' && !allArrived ? (
                 <>
                   <Loader2 size={22} className="mail-spin" aria-hidden="true" />
-                  <strong>Pobieram kolejną wiadomość...</strong>
-                  <p>Za chwilę pojawi się w Odebranych.</p>
+                  <strong>{tr("Pobieram kolejną wiadomość...")}</strong>
+                  <p>{tr("Za chwilę pojawi się w Odebranych.")}</p>
                 </>
               ) : (
                 <>
                   <Inbox size={24} aria-hidden="true" />
-                  <strong>Brak wiadomości</strong>
-                  <p>Wiadomości przeniesione do tego folderu pojawią się tutaj.</p>
+                  <strong>{tr("Brak wiadomości")}</strong>
+                  <p>{tr("Wiadomości przeniesione do tego folderu pojawią się tutaj.")}</p>
                 </>
               )}
             </div>
           ) : (
-            <div className="mail-list-items" role="listbox" aria-label="Wiadomości">
+            <div className="mail-list-items" role="listbox" aria-label={tr("Wiadomości")}>
               {visibleEmails.map((sc) => {
                 const isSelected = sc.id === selectedId;
                 const isUnread = !readIds[sc.id];
@@ -1371,20 +1286,20 @@ export function SimulationModule() {
                     <div className="mail-row-top">
                       <span className="mail-row-sender">
                         {isUnread && (
-                          <span className="mail-unread-dot" aria-label="Nieprzeczytana" />
+                          <span className="mail-unread-dot" aria-label={tr("Nieprzeczytana")} />
                         )}
                         {sc.senderName}
                       </span>
-                      <span className="mail-row-time">{sc.receivedAt || 'Teraz'}</span>
+                      <span className="mail-row-time">{sc.receivedAt || tr("Teraz")}</span>
                     </div>
                     <div className="mail-row-subject">{sc.subject}</div>
                     <div className="mail-row-bottom">
                       <span className="mail-row-snippet">{getSnippet(sc.body)}</span>
                       {(sc.links.length > 0 || sc.attachments.length > 0) && (
                         <span className="mail-row-icons">
-                          {sc.links.length > 0 && <Link2 size={13} aria-label="Zawiera link" />}
+                          {sc.links.length > 0 && <Link2 size={13} aria-label={tr("Zawiera link")} />}
                           {sc.attachments.length > 0 && (
-                            <Paperclip size={13} aria-label="Zawiera załącznik" />
+                            <Paperclip size={13} aria-label={tr("Zawiera załącznik")} />
                           )}
                         </span>
                       )}
@@ -1397,28 +1312,23 @@ export function SimulationModule() {
         </section>
 
         {/* Right Reading Pane */}
-        <section className="mail-reading-pane" aria-label="Podgląd wiadomości">
+        <section className="mail-reading-pane" aria-label={tr("Podgląd wiadomości")}>
           {!selectedScenario ? (
             <div className="mail-reading-empty">
               <Inbox size={32} aria-hidden="true" />
-              <h4>Wybierz wiadomość z listy</h4>
-              <p>
-                Kliknij dowolnego maila po lewej, aby sprawdzić nadawcę, podejrzeć adresy linków i
-                wybrać decyzję.
-              </p>
+              <h4>{tr("Wybierz wiadomość z listy")}</h4>
+              <p>{tr("Kliknij dowolnego maila po lewej, aby sprawdzić nadawcę, podejrzeć adresy linków i wybrać decyzję.")}</p>
             </div>
           ) : (
             <>
               {/* Clean Binary Mail Action Toolbar */}
-              <div className="mail-reading-toolbar" role="toolbar" aria-label="Akcje dla wiadomości">
+              <div className="mail-reading-toolbar" role="toolbar" aria-label={tr("Akcje dla wiadomości")}>
                 <button
                   type="button"
                   className="mail-mobile-back"
                   onClick={() => setMobileReadingOpen(false)}
                 >
-                  <ArrowLeft size={16} aria-hidden="true" />
-                  Lista
-                </button>
+                  <ArrowLeft size={16} aria-hidden="true" />{tr("Lista")}</button>
 
                 <div className="mail-toolbar-group">
                   <button
@@ -1426,10 +1336,10 @@ export function SimulationModule() {
                     className={`mail-tool-btn is-safe${selectedFolder === 'accepted' ? ' is-active' : ''}`}
                     onClick={() => handleMoveEmail(selectedScenario.id, 'accepted', 'accept')}
                     data-testid="action-accept"
-                    title="Oznacz wiadomość jako bezpieczną"
+                    title={tr("Oznacz wiadomość jako bezpieczną")}
                   >
                     <ShieldCheck size={15} aria-hidden="true" />
-                    <span>Zaakceptuj</span>
+                    <span>{tr("Zaakceptuj")}</span>
                   </button>
 
                   <button
@@ -1437,10 +1347,10 @@ export function SimulationModule() {
                     className={`mail-tool-btn is-danger${selectedFolder === 'reported' ? ' is-active' : ''}`}
                     onClick={() => handleMoveEmail(selectedScenario.id, 'reported', 'report')}
                     data-testid="action-report"
-                    title="Zgłoś wiadomość jako podejrzaną lub próbę oszustwa"
+                    title={tr("Zgłoś wiadomość jako podejrzaną lub próbę oszustwa")}
                   >
                     <ShieldAlert size={15} aria-hidden="true" />
-                    <span>Zgłoś</span>
+                    <span>{tr("Zgłoś")}</span>
                   </button>
                 </div>
 
@@ -1453,7 +1363,7 @@ export function SimulationModule() {
                       data-testid="action-move-inbox"
                     >
                       <Inbox size={15} aria-hidden="true" />
-                      <span>Cofnij do Odebranych</span>
+                      <span>{tr("Cofnij do Odebranych")}</span>
                     </button>
                   </div>
                 )}
@@ -1479,7 +1389,7 @@ export function SimulationModule() {
                       <div className="mail-sender-top">
                         <strong>{selectedScenario.senderName}</strong>
                         <span className="mail-msg-date">
-                          {selectedScenario.receivedAt || 'Dzisiaj'}
+                          {selectedScenario.receivedAt || tr("Dzisiaj")}
                         </span>
                       </div>
                       <button
@@ -1492,7 +1402,7 @@ export function SimulationModule() {
                         aria-expanded={senderOpen}
                         data-testid="zone-sender"
                       >
-                        <span>do mnie</span>
+                        <span>{tr("do mnie")}</span>
                         <ChevronDown
                           size={14}
                           className={senderOpen ? 'is-rotated' : undefined}
@@ -1506,19 +1416,19 @@ export function SimulationModule() {
                     <div className="mail-sender-popover" data-testid="sender-details">
                       <dl className="mail-meta-dl">
                         <div>
-                          <dt>od:</dt>
+                          <dt>{tr("od:")}</dt>
                           <dd>
                             {selectedScenario.senderName}{' '}
                             <span className="sim-mono">&lt;{selectedScenario.senderEmail}&gt;</span>
                           </dd>
                         </div>
                         <div>
-                          <dt>do:</dt>
+                          <dt>{tr("do:")}</dt>
                           <dd>{selectedScenario.recipient || 'ja@skrzynka.example.invalid'}</dd>
                         </div>
                         <div>
-                          <dt>data:</dt>
-                          <dd>{selectedScenario.receivedAt || 'Dzisiaj'}</dd>
+                          <dt>{tr("data:")}</dt>
+                          <dd>{selectedScenario.receivedAt || tr("Dzisiaj")}</dd>
                         </div>
                       </dl>
                     </div>
@@ -1565,7 +1475,7 @@ export function SimulationModule() {
                                 prev.includes(idx) ? prev : [...prev, idx],
                               );
                               setClickNotice(
-                                'Symulowane kliknięcie linku — żaden prawdziwy adres nie został otwarty.',
+                                tr("Symulowane kliknięcie linku — żaden prawdziwy adres nie został otwarty."),
                               );
                               recordAction(selectedScenario.id, 'inspect-link');
                               recordAction(selectedScenario.id, 'click-link');
@@ -1586,7 +1496,7 @@ export function SimulationModule() {
                             data-testid={idx === 0 ? 'inspect-link-url' : `inspect-link-url-${idx}`}
                           >
                             <Eye size={13} aria-hidden="true" />
-                            <span>{isPinned ? 'Ukryj adres' : 'Podejrzyj adres'}</span>
+                            <span>{isPinned ? tr("Ukryj adres") : tr("Podejrzyj adres")}</span>
                           </button>
                         </div>
                       );
@@ -1624,13 +1534,13 @@ export function SimulationModule() {
                             </span>
                             <span className="mail-att-info">
                               <strong>{att.displayName}</strong>
-                              <span>{att.size} · Podgląd metadanych</span>
+                              <span>{att.size}{tr(" · Podgląd metadanych")}</span>
                             </span>
                           </button>
 
                           {isOpen && (
                             <div className="mail-att-meta" data-testid="attachment-details">
-                              <strong>Pełna nazwa pliku: </strong>
+                              <strong>{tr("Pełna nazwa pliku: ")}</strong>
                               <span className="sim-mono">{att.realName}</span>
                             </div>
                           )}

@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "PhishGuard — email protection"
+  },
+  "extensionDescription": {
+    "message": "Locally checks visible messages in Gmail and Outlook."
+  },
+  "extensionTitle": {
+    "message": "PhishGuard — current email"
+  }
+}

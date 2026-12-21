@@ -3,6 +3,9 @@
 
   const selectorsByProvider = globalThis.PHISHGUARD_MAIL_SELECTORS;
   const engine = globalThis.PhishGuardEngine;
+  const i18n = globalThis.PGI18n;
+  let language = "en";
+  const t = key => i18n.t(language, key);
   const BANNER_ID = "phishguard-warning";
   const LINK_CLASS = "phishguard-suspicious-link";
   const DEFAULT_SETTINGS = {
@@ -10,6 +13,7 @@
     sensitivity: "standard",
     trustedDomains: [],
     notifications: true,
+    language: "en",
   };
 
   let lastFingerprint = "";
@@ -88,12 +92,12 @@
     content.className = "pg-banner-content";
     const heading = document.createElement("strong");
     heading.textContent = report.risk.level === "high"
-      ? "PhishGuard: wysokie ryzyko"
-      : "PhishGuard: średnie ryzyko";
+      ? t("PhishGuard: wysokie ryzyko")
+      : t("PhishGuard: średnie ryzyko");
     const reasons = document.createElement("ul");
     report.risk.rationale.slice(0, 3).forEach((reason) => {
       const item = document.createElement("li");
-      item.textContent = reason;
+      item.textContent = i18n.display(language, reason);
       reasons.append(item);
     });
     content.append(heading, reasons);
@@ -101,8 +105,8 @@
     const dismiss = document.createElement("button");
     dismiss.type = "button";
     dismiss.className = "pg-dismiss";
-    dismiss.setAttribute("aria-label", "Zamknij ostrzeżenie PhishGuard dla tej wiadomości");
-    dismiss.textContent = "Zamknij";
+    dismiss.setAttribute("aria-label", t("Zamknij ostrzeżenie PhishGuard dla tej wiadomości"));
+    dismiss.textContent = t("Zamknij");
     dismiss.addEventListener("click", () => {
       isClosedForMessage = true;
       banner.remove();
@@ -143,6 +147,7 @@
   }
 
   function analyze(provider, config, settings) {
+    language = i18n.language(settings.language);
     if (!settings.enabled) {
       clearDecorations();
       lastFingerprint = "";
@@ -260,7 +265,7 @@
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === "local" && Object.keys(changes).some((key) =>
-      ["enabled", "sensitivity", "trustedDomains", "notifications"].includes(key),
+      ["enabled", "sensitivity", "trustedDomains", "notifications", "language"].includes(key),
     )) scheduleAnalysis();
   });
 

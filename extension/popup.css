@@ -173,3 +173,22 @@ p {
     padding: 12px;
   }
 }
+
+.language-toggle {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #9cafbb;
+  border-radius: 9px;
+  color: #173149;
+  cursor: pointer;
+  display: inline-flex;
+  font: 700 12px/1 Arial, sans-serif;
+  justify-content: center;
+  width: 42px;
+  height: 38px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.language-toggle:hover { background: #e6f4f3; }
+.language-toggle:focus-visible { outline: 2px solid #087b74; outline-offset: 3px; }
+.settings-header .language-toggle { float: right; margin-left: 12px; }

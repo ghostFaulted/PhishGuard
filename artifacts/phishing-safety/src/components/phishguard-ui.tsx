@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 import { useEffect, useId, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { AlertTriangle, Check, X } from 'lucide-react';
 import { Link } from 'wouter';
@@ -62,7 +63,7 @@ export function Modal({
   title,
   children,
   className = '',
-  closeLabel = 'Rozumiem',
+  closeLabel = tr("Rozumiem"),
   hideFooterButton = false,
 }: {
   open: boolean;
@@ -134,7 +135,7 @@ export function Modal({
       >
         <div className="modal-top">
           <h2 id={titleId}>{title}</h2>
-          <button className="icon-button modal-close" type="button" onClick={onClose} aria-label="Zamknij okno">
+          <button className="icon-button modal-close" type="button" onClick={onClose} aria-label={tr("Zamknij okno")}>
             <X size={19} />
           </button>
         </div>

@@ -1,3 +1,4 @@
+import { tr, language, selectLanguage, applyLanguageMetadata } from "./lib/i18n";
 import { type ReactNode, useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -40,6 +41,8 @@ function AppLayout({ children }: { children: ReactNode }) {
     return window.localStorage.getItem('phishguard-theme') !== 'light';
   });
 
+  useEffect(() => { applyLanguageMetadata(); }, []);
+
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
     document.documentElement.classList.toggle('light', !darkMode);
@@ -70,11 +73,11 @@ function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="page-shell" id="top">
       <header className="topbar">
-        <nav className="container nav-wrap" aria-label="Nawigacja główna">
+        <nav className="container nav-wrap" aria-label={tr("Nawigacja główna")}>
           <Link
             className="brand"
             href="/"
-            aria-label="PhishGuard — strona główna"
+            aria-label={tr("PhishGuard — strona główna")}
             data-testid="link-home"
             onClick={closeMenu}
           >
@@ -91,35 +94,29 @@ function AppLayout({ children }: { children: ReactNode }) {
               aria-current={location === '/szkolenie' ? 'page' : undefined}
               data-testid="link-training"
               onClick={closeMenu}
-            >
-              Szkolenie
-            </Link>
+            >{tr("Szkolenie")}</Link>
             <Link
               className="nav-link"
               href="/symulacja"
               aria-current={location === '/symulacja' ? 'page' : undefined}
               data-testid="link-simulation"
               onClick={closeMenu}
-            >
-              Test
-            </Link>
+            >{tr("Test")}</Link>
             <Link
               className="nav-link"
               href="/sprawdz-maila"
               aria-current={location === '/sprawdz-maila' ? 'page' : undefined}
               data-testid="link-check-email"
               onClick={closeMenu}
-            >
-              Sprawdź maila
-            </Link>
+            >{tr("Sprawdź maila")}</Link>
           </div>
 
           <div className="nav-actions">
             <Link
               className="icon-button"
               href="/"
-              aria-label="Wróć na stronę główną"
-              title="Strona główna"
+              aria-label={tr("Wróć na stronę główną")}
+              title={tr("Strona główna")}
               onClick={closeMenu}
               data-testid="link-home-icon"
             >
@@ -128,17 +125,28 @@ function AppLayout({ children }: { children: ReactNode }) {
             <button
               className="icon-button"
               type="button"
-              aria-label={darkMode ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}
-              title={darkMode ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}
+              aria-label={darkMode ? tr("Włącz jasny motyw") : tr("Włącz ciemny motyw")}
+              title={darkMode ? tr("Włącz jasny motyw") : tr("Włącz ciemny motyw")}
               onClick={toggleTheme}
               data-testid="button-toggle-theme"
             >
               {darkMode ? <Sun size={19} /> : <Moon size={19} />}
             </button>
             <button
+              className="icon-button language-toggle"
+              type="button"
+              aria-label={language === 'en' ? 'Switch to Polish (reloads the page)' : 'Zmień język na angielski (odświeża stronę)'}
+              title={language === 'en' ? 'Switch to Polish (reloads the page)' : 'Zmień język na angielski (odświeża stronę)'}
+              aria-pressed={language === 'pl'}
+              onClick={() => selectLanguage(language === 'en' ? 'pl' : 'en')}
+              data-testid="button-toggle-language"
+            >
+              <span aria-hidden="true">{language.toUpperCase()}</span>
+            </button>
+            <button
               className="icon-button menu-toggle"
               type="button"
-              aria-label={menuOpen ? 'Zamknij nawigację' : 'Otwórz nawigację'}
+              aria-label={menuOpen ? tr("Zamknij nawigację") : tr("Otwórz nawigację")}
               aria-expanded={menuOpen}
               aria-controls="primary-navigation"
               onClick={() => setMenuOpen(!menuOpen)}
@@ -160,7 +168,7 @@ function AppLayout({ children }: { children: ReactNode }) {
               data-testid="button-go-back"
             >
               <ArrowLeft size={16} aria-hidden="true" />
-              <span>Wróć</span>
+              <span>{tr("Wróć")}</span>
             </button>
           </div>
         )}
@@ -170,41 +178,30 @@ function AppLayout({ children }: { children: ReactNode }) {
       <footer className="footer">
         <div className="container footer-row">
           <div className="footer-links">
-            <Button size="small" variant="quiet" onClick={() => setModalOpen(true)}>
-              O projekcie
-            </Button>
+            <Button size="small" variant="quiet" onClick={() => setModalOpen(true)}>{tr("O projekcie")}</Button>
             <Button
               size="small"
               variant="quiet"
               onClick={() => setPrivacyOpen(true)}
               data-testid="button-footer-privacy"
-            >
-              Polityka prywatności
-            </Button>
+            >{tr("Polityka prywatności")}</Button>
           </div>
         </div>
       </footer>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="O PhishGuard">
-        <p>
-          PhishGuard to bezpieczna przestrzeń do ćwiczenia rozpoznawania phishingu i sprawdzania
-          podejrzanych wiadomości e-mail we własnym tempie.
-        </p>
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={tr("O PhishGuard")}>
+        <p>{tr("PhishGuard to bezpieczna przestrzeń do ćwiczenia rozpoznawania phishingu i sprawdzania podejrzanych wiadomości e-mail we własnym tempie.")}</p>
       </Modal>
 
       <Modal
         open={privacyOpen}
         onClose={() => setPrivacyOpen(false)}
-        title="Polityka prywatności"
+        title={tr("Polityka prywatności")}
       >
         <p>
-          <strong>Nie pobieramy danych osobowych i nigdzie ich nie zapisujemy.</strong>
+          <strong>{tr("Nie pobieramy danych osobowych i nigdzie ich nie zapisujemy.")}</strong>
         </p>
-        <p>
-          Wszystkie ćwiczenia i analizy wiadomości działają wyłącznie doraźnie na Twoje żądanie —
-          nie gromadzimy danych użytkowników, nie tworzymy profili i nie przechowujemy sprawdzanych
-          treści ani zrzutów ekranu.
-        </p>
+        <p>{tr("Wszystkie ćwiczenia i analizy wiadomości działają wyłącznie doraźnie na Twoje żądanie — nie gromadzimy danych użytkowników, nie tworzymy profili i nie przechowujemy sprawdzanych treści ani zrzutów ekranu.")}</p>
       </Modal>
     </div>
   );
@@ -217,17 +214,10 @@ function WelcomePage() {
       <section className="welcome-section" aria-labelledby="welcome-title">
         <div className="container welcome-grid">
           <div className="welcome-inner">
-            <h1 id="welcome-title">Zanim klikniesz — sprawdź.</h1>
-            <p className="welcome-description">
-              PhishGuard to kompleksowe, całkowicie bezpłatne narzędzie, które przygotuje Cię do
-              rozpoznawania phishingu w codziennej poczcie. Przejdź praktyczne szkolenie, sprawdź się
-              w realistycznym teście skrzynki i zdobądź imienny certyfikat ukończenia
-              gotowy do dodania do CV — a na co dzień chroń swoją skrzynkę lekkim pluginem do
-              przeglądarki.
-            </p>
+            <h1 id="welcome-title">{tr("Zanim klikniesz — sprawdź.")}</h1>
+            <p className="welcome-description">{tr("PhishGuard to kompleksowe, całkowicie bezpłatne narzędzie, które przygotuje Cię do rozpoznawania phishingu w codziennej poczcie. Przejdź praktyczne szkolenie, sprawdź się w realistycznym teście skrzynki i zdobądź imienny certyfikat ukończenia gotowy do dodania do CV — a na co dzień chroń swoją skrzynkę lekkim pluginem do przeglądarki.")}</p>
             <div className="welcome-actions">
-              <Button href="/szkolenie" data-testid="link-start-training">
-                Rozpocznij szkolenie <ArrowRight size={18} aria-hidden="true" />
+              <Button href="/szkolenie" data-testid="link-start-training">{tr("Rozpocznij szkolenie ")}<ArrowRight size={18} aria-hidden="true" />
               </Button>
             </div>
           </div>
@@ -245,8 +235,8 @@ function TrainingPage() {
       <section className="subpage-section" aria-labelledby="training-title">
         <div className="container">
           <div className="subpage-header">
-            <h1 id="training-title">Szkolenie</h1>
-            <p>Krok po kroku przećwicz sprawdzanie i obsługę podejrzanych wiadomości.</p>
+            <h1 id="training-title">{tr("Szkolenie")}</h1>
+            <p>{tr("Krok po kroku przećwicz sprawdzanie i obsługę podejrzanych wiadomości.")}</p>
           </div>
           <TrainingModule />
         </div>
@@ -261,11 +251,8 @@ function SimulationPage() {
       <section className="subpage-section sim-page-section" aria-labelledby="simulation-title">
         <div className="container">
           <div className="subpage-header sim-page-header">
-            <h1 id="simulation-title">Test</h1>
-            <p>
-              Sprawdzaj nadawcę i linki, a następnie zaakceptuj bezpieczne wiadomości lub zgłoś
-              phishing.
-            </p>
+            <h1 id="simulation-title">{tr("Test")}</h1>
+            <p>{tr("Sprawdzaj nadawcę i linki, a następnie zaakceptuj bezpieczne wiadomości lub zgłoś phishing.")}</p>
           </div>
           <SimulationModule />
         </div>
@@ -280,8 +267,8 @@ function CheckEmailPage() {
       <section className="subpage-section" aria-labelledby="check-email-title">
         <div className="container">
           <div className="subpage-header">
-            <h1 id="check-email-title">Sprawdź maila</h1>
-            <p>Wybierz przykład lub wklej wiadomość, aby ocenić nadawcę, treść i linki.</p>
+            <h1 id="check-email-title">{tr("Sprawdź maila")}</h1>
+            <p>{tr("Wybierz przykład lub wklej wiadomość, aby ocenić nadawcę, treść i linki.")}</p>
           </div>
           <MailAnalyzer />
         </div>

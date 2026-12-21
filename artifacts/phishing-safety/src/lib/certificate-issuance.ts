@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 export const MAX_CERTIFICATE_ISSUANCES = 2;
 
 const STORAGE_KEY_PREFIX = 'phishguard:cert-issuance:';
@@ -179,7 +180,7 @@ export function validateCertificateNameCorrection(
     return {
       allowed: false,
       reason: 'empty',
-      message: 'Wpisz imię i nazwisko, aby zapisać poprawkę.',
+      message: tr("Wpisz imię i nazwisko, aby zapisać poprawkę."),
     };
   }
 
@@ -188,7 +189,7 @@ export function validateCertificateNameCorrection(
       allowed: false,
       reason: 'unchanged',
       message:
-        'Nie wprowadzono żadnych zmian. Popraw imię i nazwisko lub anuluj edycję.',
+        tr("Nie wprowadzono żadnych zmian. Popraw imię i nazwisko lub anuluj edycję."),
     };
   }
 
@@ -199,7 +200,7 @@ export function validateCertificateNameCorrection(
     return {
       allowed: false,
       reason: 'empty',
-      message: 'Wpisz poprawne imię i nazwisko (co najmniej litery lub cyfry).',
+      message: tr("Wpisz poprawne imię i nazwisko (co najmniej litery lub cyfry)."),
     };
   }
 
@@ -295,7 +296,7 @@ export function validateCertificateNameCorrection(
     allowed: false,
     reason: 'different_person',
     message:
-      'Nowe dane zbyt mocno różnią się od pierwotnie wystawionego imienia i nazwiska. Możesz poprawić literówkę, polskie znaki, kolejność lub brakujący człon — aby wystawić certyfikat dla innej osoby, ukończ nową symulację.',
+      tr("Nowe dane zbyt mocno różnią się od pierwotnie wystawionego imienia i nazwiska. Możesz poprawić literówkę, polskie znaki, kolejność lub brakujący człon — aby wystawić certyfikat dla innej osoby, ukończ nową symulację."),
   };
 }
 

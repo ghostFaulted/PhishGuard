@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   analyzeMail,
@@ -55,39 +56,39 @@ const BLANK_MAIL: MailFormState = {
 
 export const samples = [
   {
-    name: "PayPal — podobna domena",
+    name: tr("PayPal — podobna domena"),
     displayName: "PayPal",
     emailAddress: "info@paypa1.example",
-    subject: "Powiadomienie o koncie",
-    body: "Drogi Kliencie,\n\nWykryliśmy nietypową aktywność na Twoim koncie. Potwierdź dane w ciągu 24 godzin pod adresem: http://paypa1.example/konto",
+    subject: tr("Powiadomienie o koncie"),
+    body: tr("Drogi Kliencie,\n\nWykryliśmy nietypową aktywność na Twoim koncie. Potwierdź dane w ciągu 24 godzin pod adresem: http://paypa1.example/konto"),
   },
   {
-    name: "Amazon — myląca subdomena",
+    name: tr("Amazon — myląca subdomena"),
     displayName: "Amazon",
     emailAddress: "kontakt@sklep.example",
-    subject: "Status przesyłki",
-    body: "Aktualny status zamówienia: https://arnazon.sklep.example/paczka",
+    subject: tr("Status przesyłki"),
+    body: tr("Aktualny status zamówienia: https://arnazon.sklep.example/paczka"),
   },
   {
-    name: "Faktura — dokument z makrami",
-    displayName: "Rozliczenia",
+    name: tr("Faktura — dokument z makrami"),
+    displayName: tr("Rozliczenia"),
     emailAddress: "biuro@firma.example",
-    subject: "Faktura za listopad",
-    body: "Szanowny Kliencie,\n\nW załączniku przesyłamy plik faktura.xlsm. Włącz makra, aby wyświetlić zestawienie.",
+    subject: tr("Faktura za listopad"),
+    body: tr("Szanowny Kliencie,\n\nW załączniku przesyłamy plik faktura.xlsm. Włącz makra, aby wyświetlić zestawienie."),
   },
   {
-    name: "Reklama — skrócony link",
-    displayName: "Klub zakupowy",
+    name: tr("Reklama — skrócony link"),
+    displayName: tr("Klub zakupowy"),
     emailAddress: "oferty@klub.example",
-    subject: "Wyprzedaż! 70% rabatu",
-    body: "Tylko dziś! Sprawdź promocje w naszym katalogu: https://bit.ly/przyklad-testowy",
+    subject: tr("Wyprzedaż! 70% rabatu"),
+    body: tr("Tylko dziś! Sprawdź promocje w naszym katalogu: https://bit.ly/przyklad-testowy"),
   },
   {
-    name: "InPost — oficjalna domena",
+    name: tr("InPost — oficjalna domena"),
     displayName: "InPost",
     emailAddress: "kontakt@inpost.pl",
-    subject: "Przesyłka odebrana",
-    body: "Dzień dobry,\n\nPotwierdzamy odbiór paczki. Dziękujemy za skorzystanie z naszych usług.\nhttps://inpost.pl",
+    subject: tr("Przesyłka odebrana"),
+    body: tr("Dzień dobry,\n\nPotwierdzamy odbiór paczki. Dziękujemy za skorzystanie z naszych usług.\nhttps://inpost.pl"),
   },
 ];
 
@@ -108,55 +109,55 @@ const NEXT_STEPS_BY_RISK: Record<
 > = {
   high: [
     {
-      title: "Nie klikaj linków ani załączników",
-      detail: "nie odpowiadaj na wiadomość i nie podawaj żadnych haseł ani danych płatniczych.",
+      title: tr("Nie klikaj linków ani załączników"),
+      detail: tr("nie odpowiadaj na wiadomość i nie podawaj żadnych haseł ani danych płatniczych."),
     },
     {
-      title: "Sprawdź sprawę samodzielnie",
-      detail: "wejdź na oficjalną stronę firmy wpisując adres ręcznie lub zadzwoń na jej sprawdzony numer.",
+      title: tr("Sprawdź sprawę samodzielnie"),
+      detail: tr("wejdź na oficjalną stronę firmy wpisując adres ręcznie lub zadzwoń na jej sprawdzony numer."),
     },
     {
-      title: "Zgłoś i usuń wiadomość",
-      detail: "oznacz ją jako phishing w poczcie; jeśli już podałeś dane, pilnie zmień hasło i skontaktuj się z bankiem.",
+      title: tr("Zgłoś i usuń wiadomość"),
+      detail: tr("oznacz ją jako phishing w poczcie; jeśli już podałeś dane, pilnie zmień hasło i skontaktuj się z bankiem."),
     },
   ],
   medium: [
     {
-      title: "Wstrzymaj się z klikaniem",
-      detail: "nie loguj się przez link z tej wiadomości, dopóki nie potwierdzisz jej autentyczności.",
+      title: tr("Wstrzymaj się z klikaniem"),
+      detail: tr("nie loguj się przez link z tej wiadomości, dopóki nie potwierdzisz jej autentyczności."),
     },
     {
-      title: "Zweryfikuj nadawcę innym kanałem",
-      detail: "skontaktuj się z firmą przez oficjalną stronę, aplikację lub znany Ci numer telefonu.",
+      title: tr("Zweryfikuj nadawcę innym kanałem"),
+      detail: tr("skontaktuj się z firmą przez oficjalną stronę, aplikację lub znany Ci numer telefonu."),
     },
     {
-      title: "W razie wątpliwości usuń maila",
-      detail: "wiarygodne instytucje nie wymuszają natychmiastowych działań pod presją czasu.",
+      title: tr("W razie wątpliwości usuń maila"),
+      detail: tr("wiarygodne instytucje nie wymuszają natychmiastowych działań pod presją czasu."),
     },
   ],
   low: [
     {
-      title: "Zwróć uwagę na kontekst",
-      detail: "upewnij się, że znasz nadawcę i spodziewałeś się tej wiadomości.",
+      title: tr("Zwróć uwagę na kontekst"),
+      detail: tr("upewnij się, że znasz nadawcę i spodziewałeś się tej wiadomości."),
     },
     {
-      title: "Wrażliwe sprawy załatwiaj bezpośrednio",
-      detail: "do logowania lub płatności zawsze wchodź na oficjalną stronę samodzielnie.",
+      title: tr("Wrażliwe sprawy załatwiaj bezpośrednio"),
+      detail: tr("do logowania lub płatności zawsze wchodź na oficjalną stronę samodzielnie."),
     },
   ],
 };
 
 const API_ERROR_MESSAGES: Record<string, string> = {
   invalid_request:
-    "Nie udało się przesłać treści do analizy AI — pokazujemy ocenę lokalną.",
+    tr("Nie udało się przesłać treści do analizy AI — pokazujemy ocenę lokalną."),
   input_too_large:
-    "Wiadomość jest za długa dla analizy AI — pokazujemy ocenę lokalną.",
+    tr("Wiadomość jest za długa dla analizy AI — pokazujemy ocenę lokalną."),
   model_unavailable:
-    "Analiza AI jest chwilowo niedostępna — pokazujemy ocenę lokalną.",
+    tr("Analiza AI jest chwilowo niedostępna — pokazujemy ocenę lokalną."),
   overloaded:
-    "Analiza AI jest chwilowo zajęta — pokazujemy ocenę lokalną.",
+    tr("Analiza AI jest chwilowo zajęta — pokazujemy ocenę lokalną."),
   analysis_timeout:
-    "Analiza AI przekroczyła limit czasu — pokazujemy ocenę lokalną.",
+    tr("Analiza AI przekroczyła limit czasu — pokazujemy ocenę lokalną."),
 };
 
 interface HighlightSegment {
@@ -232,12 +233,12 @@ function PlainTextPreview({
   return (
     <div
       className="mail-preview-box"
-      aria-label="Nieaktywny podgląd wiadomości z podświetlonymi fragmentami"
+      aria-label={tr("Nieaktywny podgląd wiadomości z podświetlonymi fragmentami")}
       data-testid="mail-safe-preview"
     >
       <div className="mail-preview-header">
-        <strong>Podgląd wiadomości (tylko tekst)</strong>
-        <span>Linki są nieaktywne — nic się nie uruchomi.</span>
+        <strong>{tr("Podgląd wiadomości (tylko tekst)")}</strong>
+        <span>{tr("Linki są nieaktywne — nic się nie uruchomi.")}</span>
       </div>
       {visibleFields.map((field) => {
         const allForField = signals.flatMap((s) =>
@@ -316,8 +317,7 @@ function AnalysisSupplement({
               onClick={onToggleDetails}
               data-testid="button-toggle-details"
             >
-              <span>
-                Podgląd wiadomości{report.domains.length > 0 ? ` i wykryte domeny (${report.domains.length})` : ""}
+              <span>{tr("Podgląd wiadomości")}{report.domains.length > 0 ? tr(" i wykryte domeny ({0})", (report.domains.length)) : ""}
               </span>
               <ChevronDown
                 size={16}
@@ -337,7 +337,7 @@ function AnalysisSupplement({
                 {report.domains.length > 0 && (
                   <div className="mail-domains-block">
                     <h4>
-                      <Globe size={15} aria-hidden="true" /> Wykryte domeny ({report.domains.length})
+                      <Globe size={15} aria-hidden="true" />{tr(" Wykryte domeny (")}{report.domains.length})
                     </h4>
                     {report.domains.map(({ details: d, field, brandMatch: b }) => (
                       <div key={`${field}-${d.host}`} className="mail-row">
@@ -345,15 +345,14 @@ function AnalysisSupplement({
                           <strong>{d.host}</strong>
                           <span className="mail-row-field">{FIELD_LABELS[field]}</span>
                         </div>
-                        <p>
-                          Domena główna: {d.registrableDomain ?? "nieustalona"}
+                        <p>{tr("Domena główna: ")}{d.registrableDomain ?? tr("nieustalona")}
                           {b &&
                             ` · ${b.brand}: ${
                               b.kind === "official"
                                 ? "oficjalna domena"
                                 : b.kind === "lookalike"
-                                  ? "podobna pisownia (ryzyko podszywania się)"
-                                  : "nazwa marki w innej domenie"
+                                  ? tr("podobna pisownia (ryzyko podszywania się)")
+                                  : tr("nazwa marki w innej domenie")
                             }`}
                         </p>
                       </div>
@@ -372,8 +371,7 @@ function AnalysisSupplement({
           data-testid="what-to-do-section"
         >
           <h3 id="what-to-do-heading">
-            <CheckCircle2 size={18} aria-hidden="true" /> Co zrobić teraz
-          </h3>
+            <CheckCircle2 size={18} aria-hidden="true" />{tr(" Co zrobić teraz")}</h3>
           <ul className="mail-checklist">
             {nextSteps.map((step) => (
               <li key={step.title}>
@@ -503,7 +501,7 @@ export function MailAnalyzer() {
     setOcr({
       status: "running",
       progress: 5,
-      statusLabel: "Odczytywanie obrazu…",
+      statusLabel: tr("Odczytywanie obrazu…"),
       fileName: file.name,
     });
 
@@ -549,21 +547,21 @@ export function MailAnalyzer() {
       setOcr({
         status: "done",
         progress: 100,
-        statusLabel: "Tekst został wpisany do pól poniżej.",
+        statusLabel: tr("Tekst został wpisany do pól poniżej."),
         fileName: file.name,
         quality: parsed.quality,
         confidence: parsed.confidence,
         detectedLinksCount: parsed.detectedLinksCount,
         message:
           parsed.warning ??
-          "Tekst został wpisany do pól poniżej. Sprawdź go i kliknij „Analizuj maila”.",
+          tr("Tekst został wpisany do pól poniżej. Sprawdź go i kliknij „Analizuj maila”."),
       });
     } catch (error) {
       if (controller.signal.aborted) return;
       const message =
         error instanceof Error && error.message
           ? error.message
-          : "Nie udało się odczytać tekstu z obrazu. Spróbuj wyraźniejszy zrzut PNG/JPG lub wklej tekst ręcznie.";
+          : tr("Nie udało się odczytać tekstu z obrazu. Spróbuj wyraźniejszy zrzut PNG/JPG lub wklej tekst ręcznie.");
       setOcr({
         status: "error",
         progress: 0,
@@ -614,7 +612,7 @@ export function MailAnalyzer() {
           kind: "error",
           message:
             API_ERROR_MESSAGES[code] ??
-            "Analiza AI jest chwilowo niedostępna — pokazujemy ocenę lokalną.",
+            tr("Analiza AI jest chwilowo niedostępna — pokazujemy ocenę lokalną."),
         });
         return;
       }
@@ -631,7 +629,7 @@ export function MailAnalyzer() {
       setModel({
         kind: "error",
         message:
-          "Analiza AI jest chwilowo niedostępna — pokazujemy ocenę lokalną.",
+          tr("Analiza AI jest chwilowo niedostępna — pokazujemy ocenę lokalną."),
       });
     }
   }
@@ -702,16 +700,13 @@ export function MailAnalyzer() {
             <div className="mail-ocr-head">
               <div className="mail-ocr-copy">
                 <label htmlFor={fileInputId} className="mail-ocr-title">
-                  <ImageUp size={16} aria-hidden="true" /> Odczytaj ze zrzutu ekranu
-                </label>
-                <span className="mail-ocr-sub">PNG lub JPG — tekst wpisze się do pól poniżej</span>
+                  <ImageUp size={16} aria-hidden="true" />{tr(" Odczytaj ze zrzutu ekranu")}</label>
+                <span className="mail-ocr-sub">{tr("PNG lub JPG — tekst wpisze się do pól poniżej")}</span>
               </div>
               <label
                 htmlFor={fileInputId}
                 className={`button button-secondary button-small mail-upload-trigger${ocr.status === "running" ? " is-disabled" : ""}`}
-              >
-                Wybierz zrzut
-              </label>
+              >{tr("Wybierz zrzut")}</label>
               <input
                 ref={fileInputRef}
                 id={fileInputId}
@@ -744,12 +739,11 @@ export function MailAnalyzer() {
                     onClick={cancelOcr}
                     data-testid="button-cancel-ocr"
                   >
-                    <X size={13} aria-hidden="true" /> Anuluj
-                  </button>
+                    <X size={13} aria-hidden="true" />{tr(" Anuluj")}</button>
                 </div>
                 <ProgressBar
                   value={ocr.progress}
-                  label={`Postęp rozpoznawania tekstu ze zrzutu: ${ocr.progress}%`}
+                  label={tr("Postęp rozpoznawania tekstu ze zrzutu: {0}%", (ocr.progress))}
                 />
               </div>
             )}
@@ -784,13 +778,13 @@ export function MailAnalyzer() {
           </div>
 
           <label className="mail-field">
-            <span>Przykładowa wiadomość <em className="mail-field-opt">(opcjonalnie)</em></span>
+            <span>{tr("Przykładowa wiadomość ")}<em className="mail-field-opt">{tr("(opcjonalnie)")}</em></span>
             <select
               value={sample}
               onChange={(e) => selectSample(e.target.value)}
               data-testid="select-sample"
             >
-              <option value="">Własna wiadomość</option>
+              <option value="">{tr("Własna wiadomość")}</option>
               {samples.map((s, i) => (
                 <option key={s.name} value={i}>
                   {s.name}
@@ -803,13 +797,13 @@ export function MailAnalyzer() {
             <label className="mail-field">
               <span>
                 {FIELD_LABELS.displayName}{" "}
-                <em className="mail-field-opt">(opcjonalnie)</em>
+                <em className="mail-field-opt">{tr("(opcjonalnie)")}</em>
               </span>
               <input
                 type="text"
                 value={mail.displayName}
                 onChange={(e) => updateField("displayName", e.target.value)}
-                placeholder="np. PayPal, InPost"
+                placeholder={tr("np. PayPal, InPost")}
                 data-testid="input-display-name"
               />
             </label>
@@ -819,7 +813,7 @@ export function MailAnalyzer() {
                 type="text"
                 value={mail.emailAddress}
                 onChange={(e) => updateField("emailAddress", e.target.value)}
-                placeholder="np. adres@firma.pl"
+                placeholder={tr("np. adres@firma.pl")}
                 data-testid="input-email-address"
               />
             </label>
@@ -831,7 +825,7 @@ export function MailAnalyzer() {
               type="text"
               value={mail.subject}
               onChange={(e) => updateField("subject", e.target.value)}
-              placeholder="Temat wiadomości"
+              placeholder={tr("Temat wiadomości")}
               data-testid="input-subject"
             />
           </label>
@@ -842,7 +836,7 @@ export function MailAnalyzer() {
               rows={5}
               value={mail.body}
               onChange={(e) => updateField("body", e.target.value)}
-              placeholder="Wklej treść wiadomości oraz widoczne linki…"
+              placeholder={tr("Wklej treść wiadomości oraz widoczne linki…")}
               data-testid="input-body"
             />
           </label>
@@ -852,8 +846,8 @@ export function MailAnalyzer() {
             <div className="mail-mode-copy" id={localModeLabelId}>
               <Lock size={14} aria-hidden="true" />
               <span>
-                <strong>Tryb tylko lokalny</strong>
-                <small> — bez wysyłania treści na serwer</small>
+                <strong>{tr("Tryb tylko lokalny")}</strong>
+                <small>{tr(" — bez wysyłania treści na serwer")}</small>
               </span>
             </div>
             <button
@@ -885,8 +879,7 @@ export function MailAnalyzer() {
               <span className="mail-privacy-box-icon" aria-hidden="true">
                 {privacyAccepted && <Check size={13} strokeWidth={3} />}
               </span>
-              <span>
-                Akceptuję politykę prywatności <small>(dane nie są zapisywane)</small>
+              <span>{tr("Akceptuję politykę prywatności ")}<small>{tr("(dane nie są zapisywane)")}</small>
               </span>
             </button>
 
@@ -895,9 +888,7 @@ export function MailAnalyzer() {
               className="mail-text-link"
               onClick={() => setPrivacyModalOpen(true)}
               data-testid="button-open-privacy-policy"
-            >
-              Zasady
-            </button>
+            >{tr("Zasady")}</button>
           </div>
 
           <div className="mail-form-actions">
@@ -911,20 +902,17 @@ export function MailAnalyzer() {
               }
               title={
                 !privacyAccepted
-                  ? "Najpierw zaakceptuj politykę prywatności"
+                  ? tr("Najpierw zaakceptuj politykę prywatności")
                   : undefined
               }
               data-testid="button-analyze-mail"
             >
               {model?.kind === "pending" ? (
                 <>
-                  <LoaderCircle size={16} className="mail-spin" aria-hidden="true" />{" "}
-                  Analizuję…
-                </>
+                  <LoaderCircle size={16} className="mail-spin" aria-hidden="true" />{" "}{tr("Analizuję…")}</>
               ) : (
                 <>
-                  <ScanSearch size={16} aria-hidden="true" /> Analizuj maila
-                </>
+                  <ScanSearch size={16} aria-hidden="true" />{tr(" Analizuj maila")}</>
               )}
             </Button>
 
@@ -934,8 +922,7 @@ export function MailAnalyzer() {
               onClick={clearAll}
               data-testid="button-clear-mail"
             >
-              <Trash2 size={15} aria-hidden="true" /> Wyczyść
-            </Button>
+              <Trash2 size={15} aria-hidden="true" />{tr(" Wyczyść")}</Button>
           </div>
         </form>
         </Card>
@@ -971,11 +958,8 @@ export function MailAnalyzer() {
           ) : (
             <div className="mail-empty" data-testid="mail-report-empty">
               <Mail size={36} aria-hidden="true" />
-              <h3>Wynik pojawi się tutaj</h3>
-              <p>
-                Wklej wiadomość, wybierz przykład lub wgraj zrzut ekranu, a potem
-                kliknij „Analizuj maila”.
-              </p>
+              <h3>{tr("Wynik pojawi się tutaj")}</h3>
+              <p>{tr("Wklej wiadomość, wybierz przykład lub wgraj zrzut ekranu, a potem kliknij „Analizuj maila”.")}</p>
             </div>
           )}
         </Card>
@@ -984,26 +968,16 @@ export function MailAnalyzer() {
       <Modal
         open={privacyModalOpen}
         onClose={() => setPrivacyModalOpen(false)}
-        title="Polityka prywatności PhishGuard"
+        title={tr("Polityka prywatności PhishGuard")}
       >
         <div className="mail-privacy-modal-body">
           <p>
-            <strong>Nie pobieramy danych osobowych i nigdzie ich nie zapisujemy.</strong>
+            <strong>{tr("Nie pobieramy danych osobowych i nigdzie ich nie zapisujemy.")}</strong>
           </p>
           <ul>
-            <li>
-              Nie zbieramy imion, adresów e-mail użytkowników, haseł ani żadnych
-              innych danych osobowych.
-            </li>
-            <li>
-              Treść wklejonej wiadomości oraz zrzuty ekranu są przetwarzane
-              wyłącznie jednorazowo na potrzeby analizy i nie są archiwizowane ani
-              przekazywane podmiotom trzecim.
-            </li>
-            <li>
-              W trybie tylko lokalnym wszystko odbywa się w Twojej przeglądarce —
-              po wyczyszczeniu formularza lub zamknięciu karty dane znikają.
-            </li>
+            <li>{tr("Nie zbieramy imion, adresów e-mail użytkowników, haseł ani żadnych innych danych osobowych.")}</li>
+            <li>{tr("Treść wklejonej wiadomości oraz zrzuty ekranu są przetwarzane wyłącznie jednorazowo na potrzeby analizy i nie są archiwizowane ani przekazywane podmiotom trzecim.")}</li>
+            <li>{tr("W trybie tylko lokalnym wszystko odbywa się w Twojej przeglądarce — po wyczyszczeniu formularza lub zamknięciu karty dane znikają.")}</li>
           </ul>
         </div>
       </Modal>

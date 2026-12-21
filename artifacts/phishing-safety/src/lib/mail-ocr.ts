@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 export const MAX_SCREENSHOT_BYTES = 10 * 1024 * 1024; // 10 MB
 
 const ALLOWED_MIME_TYPES = new Set(["image/png", "image/jpeg"]);
@@ -28,27 +29,27 @@ export interface FileValidationResult {
 
 export function validateScreenshotBasics(file: File): FileValidationResult {
   if (!file) {
-    return { ok: false, message: "Nie wybrano pliku ze zrzutem ekranu." };
+    return { ok: false, message: tr("Nie wybrano pliku ze zrzutem ekranu.") };
   }
   const hasAllowedMime = file.type ? ALLOWED_MIME_TYPES.has(file.type) : false;
   const hasAllowedExt = ALLOWED_EXTENSIONS.test(file.name);
   if (!hasAllowedMime && !hasAllowedExt) {
     return {
       ok: false,
-      message: "Obsługujemy wyłącznie obrazy PNG oraz JPG (JPEG).",
+      message: tr("Obsługujemy wyłącznie obrazy PNG oraz JPG (JPEG)."),
     };
   }
   if (file.size === 0) {
     return {
       ok: false,
-      message: "Wybrany plik jest pusty. Wybierz poprawny zrzut ekranu.",
+      message: tr("Wybrany plik jest pusty. Wybierz poprawny zrzut ekranu."),
     };
   }
   if (file.size > MAX_SCREENSHOT_BYTES) {
     return {
       ok: false,
       message:
-        "Plik jest za duży (maksymalnie 10 MB). Zmniejsz lub przytnij zrzut ekranu i spróbuj ponownie.",
+        tr("Plik jest za duży (maksymalnie 10 MB). Zmniejsz lub przytnij zrzut ekranu i spróbuj ponownie."),
     };
   }
   return { ok: true };
@@ -82,14 +83,14 @@ export async function validateScreenshotSignature(
       return {
         ok: false,
         message:
-          "Zawartość pliku nie odpowiada formatowi PNG ani JPG. Wybierz poprawny zrzut ekranu.",
+          tr("Zawartość pliku nie odpowiada formatowi PNG ani JPG. Wybierz poprawny zrzut ekranu."),
       };
     }
     return { ok: true };
   } catch {
     return {
       ok: false,
-      message: "Nie udało się odczytać wybranego pliku w przeglądarce.",
+      message: tr("Nie udało się odczytać wybranego pliku w przeglądarce."),
     };
   }
 }
@@ -206,7 +207,7 @@ export function parseOcrEmailText(
       confidence,
       quality: "unreadable",
       warning:
-        "Obraz jest zbyt nieczytelny lub nie zawiera wyraźnego tekstu wiadomości. Nie uzupełniliśmy pól, aby uniknąć mylącego wyniku. Wgraj ostrzejszy zrzut ekranu albo wklej treść ręcznie.",
+        tr("Obraz jest zbyt nieczytelny lub nie zawiera wyraźnego tekstu wiadomości. Nie uzupełniliśmy pól, aby uniknąć mylącego wyniku. Wgraj ostrzejszy zrzut ekranu albo wklej treść ręcznie."),
       detectedLinksCount: 0,
       rawText: normalized,
     };
@@ -288,7 +289,7 @@ export function parseOcrEmailText(
     ...(isLowQuality
       ? {
           warning:
-            "Jakość odczytu ze zrzutu jest umiarkowana. Sprawdź i popraw pola formularza (zwłaszcza adres nadawcy i widoczne linki) przed uruchomieniem analizy.",
+            tr("Jakość odczytu ze zrzutu jest umiarkowana. Sprawdź i popraw pola formularza (zwłaszcza adres nadawcy i widoczne linki) przed uruchomieniem analizy."),
         }
       : {}),
     detectedLinksCount,
@@ -298,21 +299,21 @@ export function parseOcrEmailText(
 
 function mapTesseractStatus(status: string): string {
   if (status.includes("loading tesseract core")) {
-    return "Ładowanie silnika OCR w przeglądarce…";
+    return tr("Ładowanie silnika OCR w przeglądarce…");
   }
   if (status.includes("initializing tesseract")) {
-    return "Inicjalizacja OCR…";
+    return tr("Inicjalizacja OCR…");
   }
   if (status.includes("loading language")) {
-    return "Pobieranie słowników (polski i angielski)…";
+    return tr("Pobieranie słowników (polski i angielski)…");
   }
   if (status.includes("initializing api")) {
-    return "Przygotowywanie odczytu…";
+    return tr("Przygotowywanie odczytu…");
   }
   if (status.includes("recognizing text")) {
-    return "Odczytywanie tekstu ze zrzutu…";
+    return tr("Odczytywanie tekstu ze zrzutu…");
   }
-  return "Przetwarzanie zrzutu ekranu…";
+  return tr("Przetwarzanie zrzutu ekranu…");
 }
 
 export async function runBrowserOcr(
@@ -326,14 +327,14 @@ export async function runBrowserOcr(
   }
 
   if (signal?.aborted) {
-    throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+    throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
   }
 
-  onProgress(5, "Ładowanie modułu OCR w przeglądarce…");
+  onProgress(5, tr("Ładowanie modułu OCR w przeglądarce…"));
   const { createWorker } = await import("tesseract.js");
 
   if (signal?.aborted) {
-    throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+    throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
   }
 
   let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
@@ -358,15 +359,15 @@ export async function runBrowserOcr(
     });
 
     if (signal?.aborted) {
-      throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+      throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
     }
 
     const result = await worker.recognize(file);
     if (signal?.aborted) {
-      throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+      throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
     }
 
-    onProgress(100, "Zakończono odczyt tekstu.");
+    onProgress(100, tr("Zakończono odczyt tekstu."));
     return parseOcrEmailText(
       result.data.text ?? "",
       typeof result.data.confidence === "number" ? result.data.confidence : 0,
@@ -427,10 +428,10 @@ export async function runServerOcr(
   }
 
   if (signal?.aborted) {
-    throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+    throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
   }
 
-  onProgress(20, "Przesyłanie zrzutu do szybkiego OCR na serwerze…");
+  onProgress(20, tr("Przesyłanie zrzutu do szybkiego OCR na serwerze…"));
 
   const contentType =
     file.type === "image/png" || file.type === "image/jpeg"
@@ -444,7 +445,7 @@ export async function runServerOcr(
     ? AbortSignal.any([signal, timeoutSignal])
     : timeoutSignal;
 
-  onProgress(55, "Poprawa kontrastu i odczyt tekstu na serwerze…");
+  onProgress(55, tr("Poprawa kontrastu i odczyt tekstu na serwerze…"));
 
   const baseUrl = import.meta.env?.BASE_URL ?? "/";
   const response = await fetch(`${baseUrl}api/ocr`, {
@@ -456,7 +457,7 @@ export async function runServerOcr(
   });
 
   if (signal?.aborted) {
-    throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+    throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
   }
 
   if (!response.ok) {
@@ -469,13 +470,13 @@ export async function runServerOcr(
     }
     const messages: Record<string, string> = {
       invalid_image:
-        "Serwer nie mógł odczytać tego pliku jako PNG lub JPG. Wybierz inny zrzut ekranu.",
+        tr("Serwer nie mógł odczytać tego pliku jako PNG lub JPG. Wybierz inny zrzut ekranu."),
       input_too_large:
-        "Plik przekracza limit 10 MB. Zmniejsz lub przytnij zrzut ekranu.",
+        tr("Plik przekracza limit 10 MB. Zmniejsz lub przytnij zrzut ekranu."),
       overloaded:
-        "Serwer OCR przetwarza teraz inne zrzuty. Spróbuj ponownie za chwilę lub przełącz na tryb lokalny.",
+        tr("Serwer OCR przetwarza teraz inne zrzuty. Spróbuj ponownie za chwilę lub przełącz na tryb lokalny."),
       ocr_timeout:
-        "Odczyt zrzutu trwał zbyt długo. Spróbuj przyciąć obraz lub przełącz na tryb lokalny.",
+        tr("Odczyt zrzutu trwał zbyt długo. Spróbuj przyciąć obraz lub przełącz na tryb lokalny."),
     };
     const fallbackEligible =
       response.status >= 500 ||
@@ -484,7 +485,7 @@ export async function runServerOcr(
       code === "ocr_timeout";
     throw new ServerOcrError(
       messages[code] ??
-        "Serwer OCR jest chwilowo niedostępny. Możesz przełączyć na tryb lokalny w przeglądarce lub wkleić tekst ręcznie.",
+        tr("Serwer OCR jest chwilowo niedostępny. Możesz przełączyć na tryb lokalny w przeglądarce lub wkleić tekst ręcznie."),
       {
         status: response.status,
         code: code || `http_${response.status}`,
@@ -497,7 +498,7 @@ export async function runServerOcr(
     text?: unknown;
     confidence?: unknown;
   };
-  onProgress(100, "Zakończono odczyt tekstu.");
+  onProgress(100, tr("Zakończono odczyt tekstu."));
   return parseOcrEmailText(
     typeof data.text === "string" ? data.text : "",
     typeof data.confidence === "number" ? data.confidence : 0,
@@ -526,7 +527,7 @@ export async function runServerOcrWithFallback(
     }
     onProgress(
       10,
-      "Serwer OCR jest chwilowo niedostępny — przełączam na odczyt w przeglądarce…",
+      tr("Serwer OCR jest chwilowo niedostępny — przełączam na odczyt w przeglądarce…"),
     );
     return await browserOcr(file, onProgress, signal);
   }

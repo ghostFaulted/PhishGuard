@@ -1,6 +1,33 @@
+# PhishGuard — email protection extension
+
+A bilingual Manifest V3 extension for Chrome/Edge, Firefox, and Safari (via Xcode conversion). It checks only the visible, open Gmail or Outlook message locally; no mailbox connection, email API, or message upload.
+
+## Getting started
+
+Install repository dependencies, then run:
+
+```sh
+pnpm --filter @workspace/phishing-safety run extension:build
+sh extension/package.sh
+```
+
+Open your browser's extensions page, enable developer mode, and load the unpacked `extension` directory in Chrome/Edge. The packaging script also creates Firefox and Safari packages and copies all three ZIPs into `artifacts/phishing-safety/public/`. Firefox can load its temporary add-on via `about:debugging`; Safari uses the included Xcode conversion helper.
+
+The popup and settings offer an EN/PL toggle; English is the default. The choice is stored locally, separately from the website. It updates warning banners, badges, notifications and analysis explanations without changing the underlying risk scores. Browser-managed metadata follows the browser's locale.
+
+Only the open message and visible attachment names are checked. The extension does not read attachment contents, closed emails, or store message data. The absence of a warning does not prove a message is safe.
+
+## Test
+
+```sh
+pnpm --filter @workspace/mail-safety exec tsx --test ../../extension/test/*.test.ts
+```
+
+---
+
 # PhishGuard — rozszerzenie do poczty
 
-Polskojęzyczne rozszerzenie Manifest V3 dla Chrome i Microsoft Edge. Sprawdza lokalnie tylko widoczną, otwartą wiadomość w Gmailu lub Outlooku. Nie łączy kont pocztowych i nie wysyła analizowanej treści.
+Dwujęzyczne rozszerzenie Manifest V3 dla Chrome, Microsoft Edge, Firefox i Safari (po konwersji Xcode). Domyślny język to angielski; wybierz EN/PL w panelu lub ustawieniach. Sprawdza lokalnie tylko widoczną, otwartą wiadomość w Gmailu lub Outlooku. Nie łączy kont pocztowych i nie wysyła analizowanej treści.
 
 ## Przygotowanie
 
