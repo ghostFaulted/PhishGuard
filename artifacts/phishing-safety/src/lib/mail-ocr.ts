@@ -302,18 +302,18 @@ function mapTesseractStatus(status: string): string {
     return tr("Ładowanie silnika OCR w przeglądarce…");
   }
   if (status.includes("initializing tesseract")) {
-    return "Inicjalizacja OCR…";
+    return tr("Inicjalizacja OCR…");
   }
   if (status.includes("loading language")) {
     return tr("Pobieranie słowników (polski i angielski)…");
   }
   if (status.includes("initializing api")) {
-    return "Przygotowywanie odczytu…";
+    return tr("Przygotowywanie odczytu…");
   }
   if (status.includes("recognizing text")) {
-    return "Odczytywanie tekstu ze zrzutu…";
+    return tr("Odczytywanie tekstu ze zrzutu…");
   }
-  return "Przetwarzanie zrzutu ekranu…";
+  return tr("Przetwarzanie zrzutu ekranu…");
 }
 
 export async function runBrowserOcr(
@@ -327,14 +327,14 @@ export async function runBrowserOcr(
   }
 
   if (signal?.aborted) {
-    throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+    throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
   }
 
   onProgress(5, tr("Ładowanie modułu OCR w przeglądarce…"));
   const { createWorker } = await import("tesseract.js");
 
   if (signal?.aborted) {
-    throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+    throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
   }
 
   let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
@@ -359,12 +359,12 @@ export async function runBrowserOcr(
     });
 
     if (signal?.aborted) {
-      throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+      throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
     }
 
     const result = await worker.recognize(file);
     if (signal?.aborted) {
-      throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+      throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
     }
 
     onProgress(100, tr("Zakończono odczyt tekstu."));
@@ -428,7 +428,7 @@ export async function runServerOcr(
   }
 
   if (signal?.aborted) {
-    throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+    throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
   }
 
   onProgress(20, tr("Przesyłanie zrzutu do szybkiego OCR na serwerze…"));
@@ -445,7 +445,7 @@ export async function runServerOcr(
     ? AbortSignal.any([signal, timeoutSignal])
     : timeoutSignal;
 
-  onProgress(55, "Poprawa kontrastu i odczyt tekstu na serwerze…");
+  onProgress(55, tr("Poprawa kontrastu i odczyt tekstu na serwerze…"));
 
   const baseUrl = import.meta.env?.BASE_URL ?? "/";
   const response = await fetch(`${baseUrl}api/ocr`, {
@@ -457,7 +457,7 @@ export async function runServerOcr(
   });
 
   if (signal?.aborted) {
-    throw new DOMException("Anulowano odczyt zrzutu.", "AbortError");
+    throw new DOMException(tr("Anulowano odczyt zrzutu."), "AbortError");
   }
 
   if (!response.ok) {
