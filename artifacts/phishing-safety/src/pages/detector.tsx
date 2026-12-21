@@ -47,9 +47,9 @@ const ERROR_MESSAGES: Record<string, string> = {
 };
 
 const SCORE_LABELS = {
-  legitimate: 'Wiarygodna',
+  legitimate: tr("Wiarygodna"),
   spam: 'Spam',
-  fraud: 'Oszustwo',
+  fraud: tr("Oszustwo"),
 } as const;
 
 function getFriendlyError(error: unknown) {

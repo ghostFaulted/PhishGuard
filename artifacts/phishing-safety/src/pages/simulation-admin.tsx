@@ -1,4 +1,4 @@
-import { tr } from "../lib/i18n";
+import { tr, trDisplay } from "../lib/i18n";
 import { type FormEvent, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -34,10 +34,10 @@ const columns = [
 ] as const;
 const csvHeaders = [...columns];
 const labels: Record<string,string> = {
-  senderName:tr("Nazwa nadawcy"),senderEmail:'Adres nadawcy',senderExplanation:tr("Wyjaśnienie nadawcy"),
-  recipient:tr("Odbiorca"),subject:tr("Temat"),body:tr("Treść wiadomości"),receivedAt:'Data otrzymania',
+  senderName:tr("Nazwa nadawcy"),senderEmail:tr("Adres nadawcy"),senderExplanation:tr("Wyjaśnienie nadawcy"),
+  recipient:tr("Odbiorca"),subject:tr("Temat"),body:tr("Treść wiadomości"),receivedAt:tr("Data otrzymania"),
   links:tr("Linki — JSON"),attachments:tr("Załączniki — JSON"),verdict:tr("Ocena"),clues:tr("Wskazówki — JSON"),
-  tips:'Dobre praktyki — JSON',category:'Kategoria',difficulty:'Poziom',active:'Aktywny',
+  tips:tr("Dobre praktyki — JSON"),category:tr("Kategoria"),difficulty:tr("Poziom"),active:tr("Aktywny"),
 };
 
 function getErrorMessage(error: unknown) {
@@ -45,7 +45,7 @@ function getErrorMessage(error: unknown) {
   const status = e?.status ?? e?.response?.status;
   if (status === 429) {
     const retry = e?.response?.headers?.get?.('Retry-After') ?? e?.headers?.get?.('Retry-After');
-    return tr("Zbyt wiele prób. Spróbuj ponownie później{0}.", (retry ? ` — ponów za ${retry} s` : ''));
+    return tr("Zbyt wiele prób. Spróbuj ponownie później{0}.", (retry ? tr(" — ponów za {0} s", retry) : ''));
   }
   if (status === 401 || status === 403) return tr("Nie udało się uwierzytelnić. Sprawdź hasło lub uprawnienia.");
   if (status === 503) return tr("Panel administracyjny jest niedostępny. Sprawdź jego konfigurację i spróbuj później.");
@@ -117,8 +117,8 @@ function parseImportFile(name: string, text: string) {
     const normalized = header.map((v) => v.trim());
     const missing = csvHeaders.filter((h) => !normalized.includes(h));
     const extra = normalized.filter((h, index) => !csvHeaders.includes(h as typeof csvHeaders[number]) || normalized.indexOf(h) !== index);
-    if (missing.length) errors.push({ row:1, field:'nagłówek', message:tr("Brak kolumn: {0}.", (missing.join(', '))) });
-    if (extra.length) errors.push({ row:1, field:'nagłówek', message:tr("Nieznane lub powtórzone kolumny: {0}.", (extra.join(', '))) });
+    if (missing.length) errors.push({ row:1, field:tr("nagłówek"), message:tr("Brak kolumn: {0}.", (missing.join(', '))) });
+    if (extra.length) errors.push({ row:1, field:tr("nagłówek"), message:tr("Nieznane lub powtórzone kolumny: {0}.", (extra.join(', '))) });
     body.forEach((cells, idx) => {
       const rowNo = idx + 2;
       if (cells.length !== header.length) {
@@ -140,7 +140,7 @@ function parseImportFile(name: string, text: string) {
         obj.active = activeValue === 'true';
         scenarios.push(obj as unknown as AdminScenarioInput);
       } catch {
-        errors.push({ row:rowNo, field:'JSON w komórce', message:tr("Nie można odczytać pola links, attachments, clues lub tips.") });
+        errors.push({ row:rowNo, field:tr("JSON w komórce"), message:tr("Nie można odczytać pola links, attachments, clues lub tips.") });
       }
     });
   }
@@ -224,7 +224,7 @@ function ScenarioEditor({ scenario, onClose, onSave, busy }: {
       </div>
       {jsonError && <p className="admin-notice" role="alert" data-testid="status-editor-json-error">{jsonError}</p>}
     </div>
-    <div className="admin-dialog-actions"><button type="button" className="admin-button" onClick={onClose} data-testid="button-cancel-editor">{tr("Anuluj")}</button><button className="admin-button primary" disabled={busy} data-testid="button-save-scenario"><Check size={15}/>{busy?'Zapisywanie…':tr("Zapisz scenariusz")}</button></div>
+    <div className="admin-dialog-actions"><button type="button" className="admin-button" onClick={onClose} data-testid="button-cancel-editor">{tr("Anuluj")}</button><button className="admin-button primary" disabled={busy} data-testid="button-save-scenario"><Check size={15}/>{busy?tr("Zapisywanie…"):tr("Zapisz scenariusz")}</button></div>
   </form></div>;
 }
 
@@ -256,14 +256,14 @@ function ImportDialog({ onClose, onDone }: { onClose:()=>void; onDone:()=>void }
   return <div className="admin-overlay"><section className="admin-dialog" aria-labelledby="import-title" data-testid="dialog-import">
     <div className="admin-dialog-head"><div><h2 id="import-title">{tr("Importuj scenariusze")}</h2><p>{tr("Najpierw sprawdź zawartość — dopiero potem zatwierdź zapis.")}</p></div><button className="admin-icon-button" onClick={onClose} aria-label={tr("Zamknij import")} data-testid="button-close-import"><X size={18}/></button></div>
     <div className="admin-dialog-body">
-      <div className="admin-file"><FileUp size={18}/><input type="file" accept=".json,.csv,application/json,text/csv" onChange={(e)=>{setFile(e.target.files?.[0]??null);setParsed(null);setPreview(null);setLocalError('')}} data-testid="input-import-file"/><button className="admin-button" type="button" onClick={runPreview} disabled={!file||previewMutation.isPending} data-testid="button-preview-import"><RotateCw size={14}/>{previewMutation.isPending?'Walidacja…':tr("Sprawdź plik")}</button></div>
+      <div className="admin-file"><FileUp size={18}/><input type="file" accept=".json,.csv,application/json,text/csv" onChange={(e)=>{setFile(e.target.files?.[0]??null);setParsed(null);setPreview(null);setLocalError('')}} data-testid="input-import-file"/><button className="admin-button" type="button" onClick={runPreview} disabled={!file||previewMutation.isPending} data-testid="button-preview-import"><RotateCw size={14}/>{previewMutation.isPending?tr("Walidacja…"):tr("Sprawdź plik")}</button></div>
       <p className="admin-caution" style={{marginTop:9}}>{tr("JSON: tablica rekordów lub obiekt z polem scenarios. CSV: nagłówek wymagany; pola złożone jako JSON w komórkach. Limit 5 MB i 500 rekordów.")}</p>
       {localError&&<p className="admin-notice" role="alert" data-testid="status-import-error">{localError}</p>}
       {preview&&<div className="import-summary" data-testid="status-import-preview"><div className="import-stat"><strong>{preview.validCount}</strong>{tr(" poprawnych")}</div><div className="import-stat"><strong>{preview.duplicateCount}</strong>{tr(" duplikatów")}</div><div className="import-stat"><strong>{errors.length}</strong>{tr(" błędów")}</div></div>}
-      {errors.length>0&&<div className="import-errors" role="list" aria-label={tr("Błędy walidacji")} data-testid="list-import-errors">{errors.map((error,i)=><div className="import-error" key={`${error.row}-${error.field}-${i}`} data-testid={`error-import-${i}`}><strong>{tr("Wiersz ")}{error.row||'—'}</strong><span>{error.field}</span><span>{error.message}</span></div>)}</div>}
+      {errors.length>0&&<div className="import-errors" role="list" aria-label={tr("Błędy walidacji")} data-testid="list-import-errors">{errors.map((error,i)=><div className="import-error" key={`${error.row}-${error.field}-${i}`} data-testid={`error-import-${i}`}><strong>{tr("Wiersz ")}{error.row||'—'}</strong><span>{error.field}</span><span>{trDisplay(error.message)}</span></div>)}</div>}
       {preview&&errors.length===0&&<p className="admin-notice info" data-testid="status-import-ready">{tr("Podgląd zakończony. ")}{preview.validCount}{tr(" rekordów zostanie przekazanych do importu.")}</p>}
     </div>
-    <div className="admin-dialog-actions"><button className="admin-button" onClick={onClose} data-testid="button-cancel-import">{tr("Zamknij")}</button><button className="admin-button primary" onClick={commit} disabled={!preview||!!errors.length||importMutation.isPending} data-testid="button-commit-import"><Upload size={15}/>{importMutation.isPending?'Importowanie…':tr("Zatwierdź import")}</button></div>
+    <div className="admin-dialog-actions"><button className="admin-button" onClick={onClose} data-testid="button-cancel-import">{tr("Zamknij")}</button><button className="admin-button primary" onClick={commit} disabled={!preview||!!errors.length||importMutation.isPending} data-testid="button-commit-import"><Upload size={15}/>{importMutation.isPending?tr("Importowanie…"):tr("Zatwierdź import")}</button></div>
   </section></div>;
 }
 
@@ -325,7 +325,7 @@ export default function SimulationAdmin() {
       <section className="admin-toolbar" aria-label={tr("Filtrowanie biblioteki")}>
         <div className="admin-search"><Search size={16}/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder={tr("Szukaj nadawcy, tematu lub kategorii…")} aria-label={tr("Szukaj scenariuszy")} data-testid="input-scenario-search"/></div>
         <select className="admin-control" value={activeFilter} onChange={(e)=>setActiveFilter(e.target.value as typeof activeFilter)} aria-label={tr("Filtr statusu")} data-testid="select-active-filter"><option value="all">{tr("Wszystkie statusy")}</option><option value="active">{tr("Aktywne")}</option><option value="inactive">{tr("Nieaktywne")}</option></select>
-        <div className="admin-count" data-testid="text-scenario-count">{count} {count===1?'rekord':count>=2&&count<=4?'rekordy':tr("rekordów")}</div>
+        <div className="admin-count" data-testid="text-scenario-count">{count} {count===1?tr("rekord"):count>=2&&count<=4?tr("rekordy"):tr("rekordów")}</div>
       </section>
       <section className="admin-list" aria-label={tr("Lista scenariuszy")}>
         <div className="admin-list-head"><span>{tr("Nadawca / temat")}</span><span>{tr("Kategoria")}</span><span>{tr("Poziom")}</span><span>Status</span><span>{tr("Akcje")}</span></div>
@@ -334,11 +334,11 @@ export default function SimulationAdmin() {
           !scenarios.data?.items.length?<div className="admin-empty" data-testid="status-scenario-empty"><div className="admin-empty-mark"><ClipboardList size={21}/></div><h2>{search||activeFilter!=='all'?tr("Nie znaleziono scenariuszy"):tr("Biblioteka jest gotowa na pierwszy wpis")}</h2><p>{search||activeFilter!=='all'?tr("Zmień frazę wyszukiwania lub filtr statusu."):tr("Dodaj pierwszy przykład albo zaimportuj przygotowany plik JSON lub CSV.")}</p>{!search&&activeFilter==='all'&&<button className="admin-button primary" onClick={()=>setEditor({scenario:blankScenario()})} data-testid="button-create-first"><CirclePlus size={16}/>{tr(" Dodaj scenariusz")}</button>}</div>:
           scenarios.data.items.map((item)=> <article className="scenario-row" key={item.id} data-testid={`row-scenario-${item.id}`}>
             <div className="scenario-main"><strong title={item.subject} data-testid={`text-scenario-subject-${item.id}`}>{item.subject}</strong><span>{item.senderName} · {item.senderEmail}</span></div>
-            <div className="scenario-category">{item.category}</div><div className="scenario-level">{item.difficulty==='beginner'?tr("Początkujący"):item.difficulty==='intermediate'?tr("Średni"):'Zaawansowany'}</div>
-            <span className={`status-pill ${item.active?'on':''}`} data-testid={`status-scenario-${item.id}`}>{item.active?'Aktywny':'Nieaktywny'}</span>
+            <div className="scenario-category">{item.category}</div><div className="scenario-level">{item.difficulty==='beginner'?tr("Początkujący"):item.difficulty==='intermediate'?tr("Średni"):tr("Zaawansowany")}</div>
+            <span className={`status-pill ${item.active?'on':''}`} data-testid={`status-scenario-${item.id}`}>{item.active?tr("Aktywny"):tr("Nieaktywny")}</span>
             <div className="scenario-actions">
-              <button className="admin-icon-button" aria-label={`Edytuj ${item.subject}`} title={tr("Edytuj")} onClick={()=>setEditor({scenario:item,id:item.id})} data-testid={`button-edit-${item.id}`}><Pencil size={15}/></button>
-              <button className="admin-icon-button" aria-label={item.active?'Dezaktywuj':'Aktywuj'} title={item.active?'Dezaktywuj':'Aktywuj'} onClick={()=>update.mutate({id:item.id,data:{active:!item.active}},{onSuccess:invalidate,onError:(e)=>setNotice(getErrorMessage(e))})} data-testid={`button-toggle-active-${item.id}`}>{item.active?<Archive size={15}/>:<Check size={15}/>}</button>
+              <button className="admin-icon-button" aria-label={tr("Edytuj {0}", (item.subject))} title={tr("Edytuj")} onClick={()=>setEditor({scenario:item,id:item.id})} data-testid={`button-edit-${item.id}`}><Pencil size={15}/></button>
+              <button className="admin-icon-button" aria-label={item.active?tr("Dezaktywuj"):tr("Aktywuj")} title={item.active?tr("Dezaktywuj"):tr("Aktywuj")} onClick={()=>update.mutate({id:item.id,data:{active:!item.active}},{onSuccess:invalidate,onError:(e)=>setNotice(getErrorMessage(e))})} data-testid={`button-toggle-active-${item.id}`}>{item.active?<Archive size={15}/>:<Check size={15}/>}</button>
               <button className="admin-icon-button remove" aria-label={tr("Usuń {0}", (item.subject))} title={tr("Usuń")} onClick={()=>setDeleteTarget(item)} data-testid={`button-delete-${item.id}`}><Trash2 size={15}/></button>
             </div>
           </article>)}
@@ -349,7 +349,7 @@ export default function SimulationAdmin() {
       </div>
     </main>
     {editor&&<ScenarioEditor scenario={editor.scenario} onClose={()=>setEditor(null)} onSave={save} busy={create.isPending||update.isPending}/>}
-    {deleteTarget&&<div className="admin-overlay"><section className="admin-dialog compact" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" data-testid="dialog-delete-confirm"><div className="admin-dialog-head"><div><h2 id="delete-title">{tr("Usunąć scenariusz?")}</h2><p>{tr("Tej operacji nie można cofnąć.")}</p></div><button className="admin-icon-button" onClick={()=>setDeleteTarget(null)} aria-label={tr("Zamknij potwierdzenie")} data-testid="button-close-delete"><X size={18}/></button></div><div className="admin-dialog-body"><p style={{margin:0,color:'#526d6d'}}>{tr("Zostanie usunięty wpis ")}<strong>{deleteTarget.subject}</strong>{tr(" od ")}{deleteTarget.senderName}.</p></div><div className="admin-dialog-actions"><button className="admin-button" onClick={()=>setDeleteTarget(null)} data-testid="button-cancel-delete">{tr("Zachowaj")}</button><button className="admin-button danger" disabled={remove.isPending} onClick={()=>remove.mutate({id:deleteTarget.id},{onSuccess:()=>{setDeleteTarget(null);invalidate()},onError:(e)=>{setNotice(getErrorMessage(e));setDeleteTarget(null)}})} data-testid="button-confirm-delete"><Trash2 size={15}/>{remove.isPending?'Usuwanie…':tr("Usuń scenariusz")}</button></div></section></div>}
+    {deleteTarget&&<div className="admin-overlay"><section className="admin-dialog compact" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" data-testid="dialog-delete-confirm"><div className="admin-dialog-head"><div><h2 id="delete-title">{tr("Usunąć scenariusz?")}</h2><p>{tr("Tej operacji nie można cofnąć.")}</p></div><button className="admin-icon-button" onClick={()=>setDeleteTarget(null)} aria-label={tr("Zamknij potwierdzenie")} data-testid="button-close-delete"><X size={18}/></button></div><div className="admin-dialog-body"><p style={{margin:0,color:'#526d6d'}}>{tr("Zostanie usunięty wpis ")}<strong>{deleteTarget.subject}</strong>{tr(" od ")}{deleteTarget.senderName}.</p></div><div className="admin-dialog-actions"><button className="admin-button" onClick={()=>setDeleteTarget(null)} data-testid="button-cancel-delete">{tr("Zachowaj")}</button><button className="admin-button danger" disabled={remove.isPending} onClick={()=>remove.mutate({id:deleteTarget.id},{onSuccess:()=>{setDeleteTarget(null);invalidate()},onError:(e)=>{setNotice(getErrorMessage(e));setDeleteTarget(null)}})} data-testid="button-confirm-delete"><Trash2 size={15}/>{remove.isPending?tr("Usuwanie…"):tr("Usuń scenariusz")}</button></div></section></div>}
     {importOpen&&<ImportDialog onClose={()=>setImportOpen(false)} onDone={()=>{setImportOpen(false);invalidate();setNotice(tr("Import scenariuszy zakończony."))}}/>}
   </div>;
 }
