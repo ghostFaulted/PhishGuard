@@ -12,3 +12,7 @@ test('English UI and server display templates translate while preserving values'
   assert.equal(trDisplay('Domena podszywa się pod PayPal'), 'Domain impersonates PayPal');
   assert.equal(trDisplay('example.invalid'), 'example.invalid');
 });
+test('rule-generated urgency and URL-shortener warning titles are translated', () => {
+  assert.equal(trDisplay('Silna presja czasu i wymuszanie natychmiastowej reakcji'), 'Strong time pressure and demand for immediate action');
+  assert.equal(trDisplay('Link prowadzi przez skracacz'), 'Link uses a URL shortener');
+});
