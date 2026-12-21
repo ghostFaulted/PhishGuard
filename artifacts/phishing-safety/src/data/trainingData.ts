@@ -317,7 +317,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         [
           {
             text: tr("Wchodzę na spotkanie i nie mogę odebrać. "),
-            redFlagLabel: 'Blokowanie oddzwonienia',
+            redFlagLabel: tr("Blokowanie oddzwonienia"),
           },
           {
             text: tr("Sprawdź notatkę i zleć przelew ekspresowy przed 14:00."),
@@ -374,7 +374,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         [
           {
             text: tr("Wrzuć załączoną umowę (stawki i numery PESEL) do darmowego czatu AI bez logowania i odeślij 5 punktów."),
-            redFlagLabel: 'Poufne dane w publicznym AI',
+            redFlagLabel: tr("Poufne dane w publicznym AI"),
           },
         ],
         [{ text: tr("Dzięki! Kamil") }],
@@ -432,7 +432,7 @@ export const TRAINING_STEPS: readonly TrainingStep[] = [
         [
           {
             text: tr("Zatwierdź dzisiejszy przelew przed 16:00 — jestem poza zasięgiem, więc nie dzwoń."),
-            redFlagLabel: 'Presja czasu i blokowanie kontaktu',
+            redFlagLabel: tr("Presja czasu i blokowanie kontaktu"),
           },
         ],
         [{ text: tr("Dokumenty czekają w portalu oraz w załączniku poniżej.") }],
