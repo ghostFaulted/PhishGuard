@@ -317,7 +317,7 @@ function AnalysisSupplement({
               onClick={onToggleDetails}
               data-testid="button-toggle-details"
             >
-              <span>{tr("Podgląd wiadomości")}{report.domains.length > 0 ? ` i wykryte domeny (${report.domains.length})` : ""}
+              <span>{tr("Podgląd wiadomości")}{report.domains.length > 0 ? tr(" i wykryte domeny ({0})", (report.domains.length)) : ""}
               </span>
               <ChevronDown
                 size={16}
@@ -345,7 +345,7 @@ function AnalysisSupplement({
                           <strong>{d.host}</strong>
                           <span className="mail-row-field">{FIELD_LABELS[field]}</span>
                         </div>
-                        <p>{tr("Domena główna: ")}{d.registrableDomain ?? "nieustalona"}
+                        <p>{tr("Domena główna: ")}{d.registrableDomain ?? tr("nieustalona")}
                           {b &&
                             ` · ${b.brand}: ${
                               b.kind === "official"
@@ -501,7 +501,7 @@ export function MailAnalyzer() {
     setOcr({
       status: "running",
       progress: 5,
-      statusLabel: "Odczytywanie obrazu…",
+      statusLabel: tr("Odczytywanie obrazu…"),
       fileName: file.name,
     });
 

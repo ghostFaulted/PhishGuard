@@ -40,7 +40,7 @@ const PLATFORM_CONFIGS: Record<PlatformId, PlatformConfig> = {
   windows: {
     id: 'windows',
     label: 'Windows',
-    eyebrow: 'Windows · Chrome, Microsoft Edge i Firefox',
+    eyebrow: tr("Windows · Chrome, Microsoft Edge i Firefox"),
     lead: tr("Sprawdzaj podejrzane wiadomości lokalnie w Gmailu i Outlooku w swojej przeglądarce na Windows."),
     downloads: [
       {
@@ -90,7 +90,7 @@ const PLATFORM_CONFIGS: Record<PlatformId, PlatformConfig> = {
   apple: {
     id: 'apple',
     label: 'Apple',
-    eyebrow: 'Apple macOS · Safari (oraz Chrome, Edge, Firefox)',
+    eyebrow: tr("Apple macOS · Safari (oraz Chrome, Edge, Firefox)"),
     lead: tr("Zainstaluj wtyczkę PhishGuard w Apple Safari na macOS lub wybierz gotową paczkę dla Chrome, Edge albo Firefox na Macu."),
     downloads: [
       {
@@ -153,7 +153,7 @@ const PLATFORM_CONFIGS: Record<PlatformId, PlatformConfig> = {
   linux: {
     id: 'linux',
     label: 'Linux',
-    eyebrow: 'Linux · Chrome, Chromium, Brave, Edge i Firefox',
+    eyebrow: tr("Linux · Chrome, Chromium, Brave, Edge i Firefox"),
     lead: tr("Sprawdzaj podejrzane wiadomości lokalnie w Gmailu i Outlooku w przeglądarkach opartych na Chromium lub w Firefoxie na systemie Linux."),
     downloads: [
       {
@@ -174,7 +174,7 @@ const PLATFORM_CONFIGS: Record<PlatformId, PlatformConfig> = {
       { id: 'linux-chrome', label: 'Chrome / Chromium / Brave', value: 'chrome://extensions' },
       { id: 'linux-edge', label: 'Microsoft Edge (Linux)', value: 'edge://extensions' },
       { id: 'linux-firefox', label: 'Mozilla Firefox (Linux)', value: 'about:debugging#/runtime/this-firefox' },
-      { id: 'linux-unzip', label: tr("Rozpakowanie w terminalu"), value: 'unzip ~/Pobrane/phishguard-extension.zip -d ~/phishguard-extension' },
+      { id: 'linux-unzip', label: tr("Rozpakowanie w terminalu"), value: tr("unzip ~/Pobrane/phishguard-extension.zip -d ~/phishguard-extension") },
     ],
     steps: [
       {
@@ -300,7 +300,7 @@ export function ExtensionDownloadFab() {
     const copied = await copyTextToClipboard(target.value);
     if (copied) {
       setCopiedId(target.id);
-      setCopyStatusMessage(`Skopiowano ${target.value} dla ${target.label}.`);
+      setCopyStatusMessage(tr("Skopiowano {0} dla {1}.", (target.value), (target.label)));
     } else {
       setCopiedId(null);
       setCopyStatusMessage(tr("Nie udało się skopiować automatycznie. Zaznacz ręcznie {0}.", (target.value)));
@@ -457,7 +457,7 @@ export function ExtensionDownloadFab() {
                       type="button"
                       className={`extension-copy-btn${isCopied ? ' is-copied' : ''}`}
                       onClick={() => handleCopy(target)}
-                      aria-label={`Skopiuj ${target.value} dla ${target.label}`}
+                      aria-label={tr("Skopiuj {0} dla {1}", (target.value), (target.label))}
                       data-testid={`button-copy-${target.id}-url`}
                     >
                       {isCopied ? (

@@ -390,8 +390,8 @@ export function EmailViewer({
                     {activeFolder === 'spam'
                       ? 'Spam'
                       : activeFolder === 'archive'
-                        ? 'Archiwum'
-                        : 'Odebrane'}
+                        ? tr("Archiwum")
+                        : tr("Odebrane")}
                   </span>
                 )}
               </div>

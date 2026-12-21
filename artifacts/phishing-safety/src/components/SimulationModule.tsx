@@ -67,21 +67,21 @@ const ACTION_LABELS: Record<SimulationActionKey, string> = {
   'inspect-sender': tr("Sprawdzono nadawcę"),
   'inspect-link': tr("Podejrzano adres linku"),
   'inspect-attachment': tr("Sprawdzono załącznik"),
-  accept: 'Zaakceptowano (bezpieczna)',
+  accept: tr("Zaakceptowano (bezpieczna)"),
   report: tr("Zgłoszono phishing (podejrzana)"),
   'click-link': tr("Kliknięto link (symulacja)"),
 };
 
 const FOLDER_LABELS: Record<MailFolder, string> = {
-  inbox: 'Odebrane',
-  accepted: 'Zaakceptowane',
+  inbox: tr("Odebrane"),
+  accepted: tr("Zaakceptowane"),
   reported: tr("Zgłoszone"),
 };
 
 const DIFFICULTY_LABELS: Record<SimulationPlayableScenario['difficulty'], string> = {
   beginner: tr("Podstawowy"),
   intermediate: tr("Średniozaawansowany"),
-  advanced: 'Zaawansowany',
+  advanced: tr("Zaawansowany"),
 };
 
 const VERDICT_LABELS: Record<SimulationAnswerInputDecision, string> = {
@@ -1108,7 +1108,7 @@ export function SimulationModule() {
           <span className={`mail-live-dot${allArrived ? ' is-idle' : ''}`} aria-hidden="true" />
           <span data-testid="simulation-live-status">
             {allArrived
-              ? `Odebrano wszystkie (${arrivedCount}/${scenarios.length})`
+              ? tr("Odebrano wszystkie ({0}/{1})", (arrivedCount), (scenarios.length))
               : tr("Poczta na żywo · {0} z {1}", (arrivedCount), (scenarios.length))}
           </span>
           {!allArrived && folderCounts.inbox < MAX_INBOX_CONCURRENT && (
@@ -1290,7 +1290,7 @@ export function SimulationModule() {
                         )}
                         {sc.senderName}
                       </span>
-                      <span className="mail-row-time">{sc.receivedAt || 'Teraz'}</span>
+                      <span className="mail-row-time">{sc.receivedAt || tr("Teraz")}</span>
                     </div>
                     <div className="mail-row-subject">{sc.subject}</div>
                     <div className="mail-row-bottom">

@@ -392,7 +392,7 @@ export function TrainingModule() {
       <div className="training-topbar">
         <div className="training-topbar-row">
           <span className="training-step-count" data-testid="training-step-counter">
-            {isSummary ? 'Podsumowanie' : `Krok ${progress.stepIndex + 1} z ${totalSteps}`}
+            {isSummary ? tr("Podsumowanie") : tr("Krok {0} z {1}", (progress.stepIndex + 1), (totalSteps))}
           </span>
           <span className="training-step-percent" aria-hidden="true">
             {progressPercent}%
@@ -454,7 +454,7 @@ export function TrainingModule() {
               >
                 <div className="training-feedback-head">
                   <span className={`training-feedback-badge is-${activeFeedback.tone}`}>
-                    {activeFeedback.tone === 'recommended' ? '✓ Poprawna reakcja' : tr("✕ Zmień decyzję")}
+                    {activeFeedback.tone === 'recommended' ? tr("✓ Poprawna reakcja") : tr("✕ Zmień decyzję")}
                   </span>
                   {stepDone && (
                     <span className="training-feedback-badge">

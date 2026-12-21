@@ -244,7 +244,7 @@ function renderCertificateDataUrl(
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 48px "Chakra Petch", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Potwierdzenie zdobytych kompetencji', leftX, 264);
+  ctx.fillText(tr("Potwierdzenie zdobytych kompetencji"), leftX, 264);
 
   // 6. Recipient block
   ctx.fillStyle = '#ffffff';
@@ -306,9 +306,9 @@ function renderCertificateDataUrl(
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#98a8a0';
   ctx.font = '600 15px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('WYSTAWCA', leftX, metaTopY + 42);
+  ctx.fillText(tr("WYSTAWCA"), leftX, metaTopY + 42);
   ctx.fillText(tr("DATA UKOŃCZENIA"), leftX + 260, metaTopY + 42);
-  ctx.fillText('NUMER CERTYFIKATU', leftX + 580, metaTopY + 42);
+  ctx.fillText(tr("NUMER CERTYFIKATU"), leftX + 580, metaTopY + 42);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 24px "Chakra Petch", "Plus Jakarta Sans", sans-serif';
@@ -414,7 +414,7 @@ function renderCertificateDataUrl(
 
   ctx.fillStyle = '#2dff72';
   ctx.font = '700 15px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('CERTIFIED', cx, cy + 66);
+  ctx.fillText(tr("CERTYFIKOWANO"), cx, cy + 66);
 
   ctx.restore();
 
@@ -442,7 +442,7 @@ function triggerPngDownload(dataUrl: string, recipientName: string) {
     .toLowerCase()
     .replace(/[^a-z0-9ąćęłńóśźż]+/gi, '-')
     .replace(/^-|-$/g, '');
-  link.download = `certyfikat-phishguard-${safeFile || 'uczestnik'}.png`;
+  link.download = tr("certyfikat-phishguard-{0}.png", safeFile || tr("uczestnik"));
   link.href = dataUrl;
   link.click();
 }
@@ -504,7 +504,7 @@ function openPrintIframeWithDataUrl(dataUrl: string, recipientName: string) {
     </style>
   </head>
   <body>
-    <img src="${dataUrl}" alt="Certyfikat PhishGuard" />
+    <img src="${dataUrl}" alt="${tr("Certyfikat PhishGuard")}" />
   </body>
 </html>`);
   doc.close();
@@ -627,7 +627,7 @@ export function CertificateSection({
       ? issuedName
       : draftName || issuedName || tr("Imię i nazwisko");
   const previewCertCode =
-    !isPreviewDraft && issuedCertCode ? issuedCertCode : 'DO WYSTAWIENIA';
+    !isPreviewDraft && issuedCertCode ? issuedCertCode : tr("DO WYSTAWIENIA");
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -944,7 +944,7 @@ export function CertificateSection({
             ? tr("Podgląd roboczy")
             : isEditingCorrection
               ? tr("Podgląd poprawki")
-              : 'Certyfikat wystawiony'}
+              : tr("Certyfikat wystawiony")}
         </span>
         <span className="cert-preview-caption">
           {!hasIssued
@@ -1024,7 +1024,7 @@ export function CertificateSection({
                 <div className="cert-hex-inner">
                   <ShieldCheck size={34} strokeWidth={2.2} />
                   <strong>{COMPANY_NAME}</strong>
-                  <span>CERTIFIED</span>
+                  <span>{tr("CERTYFIKOWANO")}</span>
                 </div>
               </div>
             </div>

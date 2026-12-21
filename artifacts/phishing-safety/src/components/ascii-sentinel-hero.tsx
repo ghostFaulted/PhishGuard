@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 import { useEffect, useRef } from 'react';
 
 const GLYPHS_SPARSE = '.:·';
@@ -366,9 +367,9 @@ export function AsciiSentinelHero() {
     >
       <canvas ref={canvasRef} className="ascii-sentinel-canvas" />
       <div className="ascii-sentinel-meta">
-        <span>CYBER SECURITY · 2026</span>
+        <span>{tr("CYBERBEZPIECZEŃSTWO · 2026")}</span>
         <span className="ascii-sentinel-live">
-          <i /> LIVE SCAN
+          <i /> {tr("SKANOWANIE NA ŻYWO")}
         </span>
       </div>
     </div>
